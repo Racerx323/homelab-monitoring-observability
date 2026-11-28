@@ -1,0 +1,5 @@
+# Candidate additions to the EXISTING [J1-SVMF] section; do not duplicate it.
+# Bind updated main config/helper hashes in the existing contact enable marker
+# under its exclusive lock, with protected backups and recovery in the review.
+    ntpviz_health.contacts ntp_mailrise
+    ntpviz_health.unknown_limit 0

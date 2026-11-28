@@ -24,7 +24,7 @@ def message(raw):
     state,host,plugin,warnings,criticals,unknowns=rows;state=state.upper()
     if state not in ('OK','WARNING','CRITICAL','UNKNOWN'):raise ValueError('unknown alert state')
     if host not in ('j2-svntp1','J1-SVMF') or not re.fullmatch(r'[A-Za-z0-9_]{1,96}',plugin):raise ValueError('unreviewed alert origin')
-    if host=='J1-SVMF' and plugin!='ntp_transport_j2':raise ValueError('unreviewed master alert')
+    if host=='J1-SVMF' and plugin not in {'ntp_transport_j2', 'ntpviz_health'}:raise ValueError('unreviewed master alert')
     if host=='j2-svntp1' and plugin not in GRAPHS:raise ValueError('unreviewed node graph')
     if any(not re.fullmatch(r'[A-Za-z0-9_ ]{0,2048}',x) for x in (warnings,criticals,unknowns)):raise ValueError('invalid field names')
     msg=EmailMessage();msg['From']='munin@local.theama.co'

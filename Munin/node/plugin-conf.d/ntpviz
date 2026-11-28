@@ -1,0 +1,3 @@
+# Candidate for J1-SVMF only. Reads public status and native unit properties.
+[ntpviz_health]
+user munin

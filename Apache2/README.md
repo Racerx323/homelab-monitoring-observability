@@ -1,4 +1,14 @@
-# Munin Apache component
+# Apache component
+
+This directory also owns the candidate
+[ntpviz static vhost](configs/002-ntpviz.local.theama.co-ssl.conf).
+It is not permanently deployed. The bounded V4 trial passed native parsing,
+private dual-stack HTML/PNG and last-good restoration, then removed the site. Plotting and collection belong to
+[homelab-ntp](../../homelab-ntp/ntpsec/ntpviz/); Apache publication configuration
+belongs here. The candidate uses existing HTTPS listeners and a separate
+document root. Certificate coverage, native parsing and private access must be rechecked
+at permanent admission. DNS and fleet ingress remain with their owners;
+the candidate does not authorize their modification.
 
 This component owns the [Munin vhost](configs/001-munin.theama.co-ssl.conf),
 its [minimal IPv6 access proposal](docs/munin-ipv6-access-review.md) and the

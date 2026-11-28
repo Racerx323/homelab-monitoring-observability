@@ -1,0 +1,88 @@
+#!/usr/bin/python3
+"""Independent local ntpviz status reader. No raw statistics or key access."""
+import json
+import math
+import os
+from pathlib import Path
+import stat
+import subprocess
+import sys
+import time
+
+FIELDS = ('healthy', 'scheduler', 'cleanup', 'publication_age', 'input_age')
+
+
+def document(path):
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(fd, 'rb') as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > 65536:
+            raise ValueError('unsafe status')
+        return json.load(stream)
+
+
+def number(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        raise ValueError('invalid timestamp')
+    return value
+
+
+def evaluate(value, now, enabled, timer_active, service_active, service_result, overlap=None):
+    if value['schema'] != 1:
+        raise ValueError('status schema mismatch')
+    started = number(value['started_epoch'])
+    success = number(value['last_success_epoch'])
+    latest = number(value['latest_input_epoch'])
+    if not 0 < latest <= now + 30 or not 0 < success <= now + 30 or not 0 < started <= now + 30:
+        raise ValueError('invalid status times')
+    scheduled = enabled == 'enabled' and timer_active == 'active'
+    running = 'finished_epoch' not in value
+    cleanup = value['cleanup_ok'] is True
+    healthy = value['success'] is True and cleanup
+    if running:
+        # An ordinary in-flight run does not erase last-good health. A killed or
+        # overlong invocation cannot remain healthy based on an old status file.
+        healthy = (value.get('previous_healthy') is True and now - started <= 300 and
+                   service_active == 'activating')
+        cleanup = value.get('previous_cleanup_ok') is True
+    healthy = healthy and service_result == 'success'
+    if overlap is not None and number(overlap['epoch']) > success:
+        healthy = False
+    return dict(healthy=int(healthy), scheduler=int(scheduled), cleanup=int(cleanup),
+                publication_age=max(0, now - success), input_age=max(0, now - latest))
+
+
+def properties(unit):
+    result = subprocess.run(['/usr/bin/systemctl', 'show', unit, '--no-pager',
+                             '--property=ActiveState,UnitFileState,Result'],
+                            capture_output=True, text=True, timeout=5, check=True)
+    return dict(line.split('=', 1) for line in result.stdout.splitlines() if '=' in line)
+
+
+def main():
+    if sys.argv[1:] == ['config']:
+        print('graph_title ntpviz recurring publication health\ngraph_category ntp\ngraph_vlabel state / seconds\ngraph_args --lower-limit 0')
+        for field in FIELDS:
+            print(f'{field}.label {field.replace("_", " ")}\n{field}.type GAUGE\n{field}.min 0')
+            if field.endswith('_age'):
+                print(f'{field}.warning 5400\n{field}.critical 7200')
+            else:
+                print(f'{field}.critical 1:1')
+        return
+    values = {name: 'U' for name in FIELDS}
+    try:
+        root = Path(os.environ.get('status_root', '/var/lib/ntpviz-status'))
+        value = document(root / 'status.json')
+        timer = properties('ntpviz-render.timer')
+        service = properties('ntpviz-render.service')
+        overlap = document(root / 'overlap.json') if (root / 'overlap.json').exists() else None
+        values = evaluate(value, time.time(), timer['UnitFileState'], timer['ActiveState'],
+                          service['ActiveState'], service['Result'], overlap)
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        values['healthy'] = 0  # Uncommissioned/malformed is never OK.
+    for name in FIELDS:
+        print(f'{name}.value {values[name]}')
+
+
+if __name__ == '__main__':
+    main()

@@ -63,3 +63,5 @@ python3 -I -B "$munin_root/tests/test_generic_transport.py"
 python3 -I -B "$munin_root/tests/test_generic_update.py"
 python3 -I -B "$munin_root/tests/test_ntp_resume.py"
 printf 'Munin scaffold and NTP candidate validation passed\n'
+
+python3 -I -B "$munin_root/tests/test_ntpviz_health.py"
