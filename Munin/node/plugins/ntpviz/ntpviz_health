@@ -60,8 +60,11 @@ def properties(unit):
 
 
 def main():
+    replacement = Path(sys.argv[0]).name == 'ntpviz_health_j2_svntp'
+    unit = 'ntpviz-render-j2-svntp' if replacement else 'ntpviz-render'
+    title = 'j2-svntp ntpviz' if replacement else 'ntpviz'
     if sys.argv[1:] == ['config']:
-        print('graph_title ntpviz recurring publication health\ngraph_category ntp\ngraph_vlabel state / seconds\ngraph_args --lower-limit 0')
+        print(f'graph_title {title} recurring publication health\ngraph_category ntp\ngraph_vlabel state / seconds\ngraph_args --lower-limit 0')
         for field in FIELDS:
             print(f'{field}.label {field.replace("_", " ")}\n{field}.type GAUGE\n{field}.min 0')
             if field.endswith('_age'):
@@ -71,10 +74,11 @@ def main():
         return
     values = {name: 'U' for name in FIELDS}
     try:
-        root = Path(os.environ.get('status_root', '/var/lib/ntpviz-status'))
+        root = (Path('/var/lib/ntpviz-status-j2-svntp') if replacement
+                else Path(os.environ.get('status_root', '/var/lib/ntpviz-status')))
         value = document(root / 'status.json')
-        timer = properties('ntpviz-render.timer')
-        service = properties('ntpviz-render.service')
+        timer = properties(unit + '.timer')
+        service = properties(unit + '.service')
         overlap = document(root / 'overlap.json') if (root / 'overlap.json').exists() else None
         values = evaluate(value, time.time(), timer['UnitFileState'], timer['ActiveState'],
                           service['ActiveState'], service['Result'], overlap)

@@ -18,7 +18,27 @@ second deployable copy of a Munin plugin, plugin setting, or master entry.
 Host inventory selects a profile explicitly; this component defines what that
 profile installs. Do not infer selection from a hostname or copy every plugin
 onto every node. The Caddy profile is a deferred candidate. There is no
-accepted base profile. The j2-svntp1 runtime and bounded expanded master
+accepted base profile. `scripts/render_fleet_node.py` now renders the selected NTP
+profile in foundation-only (29 generic readers) or integrated (33 readers) form.
+The existing `scripts/install_ntp_node.py` also supports an explicit
+`ntp-foundation` profile for fresh pre-NTP installation. It protects bootstrap
+time service, selects the canonical generic readers and retains guarded startup
+and failure containment. Isolated native installation/containment checks pass;
+this is not an accepted host assignment or proof of target plugin fitness.
+The node installer waits for `dpkg` without a kill deadline and writes its stdout
+and stderr to private operation files from launch. Diagnostics retain their
+120-second bound. A controller interruption leaves package outcome uncertain;
+recovery refuses service or policy changes until that outcome is reconciled.
+Reserve time before starting package work; never replay it to obtain a receipt.
+`scripts/prepare_fleet_install.py` binds the authenticated local package manifest,
+explicit host/listener/poller inputs and current bootstrap state, then invokes
+the same preflight as apply. APT provenance must be established before calling
+it; the helper does not download or independently authenticate packages. The manifest
+may use archive basenames or absolute paths directly inside the declared package
+cache. After verifying the original manifest digest, preparation normalizes those
+paths to basenames for the installation spec. Other directories, traversal,
+noncanonical paths and duplicate filenames are rejected; package versions,
+architectures and hashes must still match the actual archives exactly. The j2-svntp1 runtime and bounded expanded master
 collection are accepted; delivery remains open. Inventory now selects `ntp`
 for `j2-svntp1`; that desired assignment does not deploy it. The
 [NTP candidate](node/profiles/ntp/README.md) now has an explicit metric/privilege

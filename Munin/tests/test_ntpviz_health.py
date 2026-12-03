@@ -4,6 +4,9 @@ import importlib.util
 from pathlib import Path
 import unittest
 import tempfile
+import contextlib
+import io
+from unittest.mock import patch
 
 path = Path(__file__).resolve().parents[1] / 'node/plugins/ntpviz/ntpviz_health'
 loader = importlib.machinery.SourceFileLoader('ntpviz_health', str(path))
@@ -16,6 +19,24 @@ class Health(unittest.TestCase):
     def sample(self):
         return dict(schema=1, started_epoch=900, finished_epoch=920, success=True,
                     cleanup_ok=True, last_success_epoch=920, latest_input_epoch=890)
+
+    def test_graph_identity_selects_status_and_both_units(self):
+        for name, suffix, expected in [('ntpviz_health', '', 1),
+                                       ('ntpviz_health_j2_svntp', '-j2-svntp', 0)]:
+            def properties(unit):
+                active = 'inactive' if unit == 'ntpviz-render-j2-svntp.timer' else 'active'
+                return dict(ActiveState=active, UnitFileState='enabled', Result='success')
+
+            with patch.object(plugin.sys, 'argv', [name]), patch.dict(plugin.os.environ, {}, clear=True), \
+                    patch.object(plugin, 'document', return_value=self.sample()) as read, \
+                    patch.object(plugin, 'properties', side_effect=properties) as lookup, \
+                    patch.object(plugin.time, 'time', return_value=1000), \
+                    contextlib.redirect_stdout(io.StringIO()) as output:
+                plugin.main()
+            self.assertEqual(read.call_args_list[0].args, (Path('/var/lib/ntpviz-status' + suffix + '/status.json'),))
+            self.assertEqual([call.args[0] for call in lookup.call_args_list],
+                             ['ntpviz-render' + suffix + '.timer', 'ntpviz-render' + suffix + '.service'])
+            self.assertIn(f'scheduler.value {expected}', output.getvalue().splitlines())
 
     def test_success_failure_disabled_and_overlap(self):
         value = self.sample()

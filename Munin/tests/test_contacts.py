@@ -36,6 +36,8 @@ def inactive_baseline():
     raw = re.sub(rb'(?m)^contacts none\n(?=contact\.ntp_mailrise\.command )', b'', raw)
     raw = re.sub(rb'(?m)^contact\.ntp_mailrise\.(?:command|text|max_messages) [^\n]*\n', b'', raw)
     raw = re.sub(rb'(?m)^([ \t]*ntp_transport_j2\.contacts) ntp_mailrise$', rb'\1 none', raw)
+    # Reconstruct the state before the later ntpviz contact onboarding.
+    raw = raw.replace(b'    ntpviz_health.contacts ntp_mailrise\n', b'')
     graphs = b'|'.join(re.escape(name.encode()) for name in sorted(c.GRAPHS))
     return re.sub(rb'(?m)^[ \t]*(?:'+graphs+rb')\.contacts ntp_mailrise\n', b'', raw)
 
@@ -141,7 +143,7 @@ class Contacts(unittest.TestCase):
         before = inactive_baseline()
         for bad in (before + b'\n[j2-svntp1]\n', b'contacts none\n'+before,
                     b'contact.foreign.command mail\n'+before,
-                    before.replace(b'contacts none', b'contacts foreign', 1)):
+                    before.replace(b'ntp_transport_j2.contacts none', b'ntp_transport_j2.contacts foreign', 1)):
             with self.subTest(bad=bad[-40:]), self.assertRaises(ValueError):
                 c.render(bad)
 

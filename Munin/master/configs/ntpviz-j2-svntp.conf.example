@@ -1,0 +1,3 @@
+[J1-SVMF]
+    ntpviz_health_j2_svntp.contacts none
+    ntpviz_health_j2_svntp.unknown_limit 0

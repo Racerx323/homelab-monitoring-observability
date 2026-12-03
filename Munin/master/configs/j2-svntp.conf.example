@@ -1,0 +1,7 @@
+# Add one replacement stanza to the admitted master configuration.
+[j2-svntp]
+    address 10.1.0.50
+    port 4949
+    use_node_name yes
+    contacts none
+    unknown_limit 0

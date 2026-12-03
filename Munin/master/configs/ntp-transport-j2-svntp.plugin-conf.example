@@ -1,0 +1,4 @@
+[ntp_transport_j2_svntp]
+user munin
+group munin
+timeout 60

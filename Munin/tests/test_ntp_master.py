@@ -52,6 +52,20 @@ class MasterTests(unittest.TestCase):
             self.assertEqual(connection.source,(endpoint[2],0));self.assertEqual(connection.target,(endpoint[1],4949))
             self.assertEqual(len([x for x in connection.sent if x.startswith('fetch ')]),len(t.PLUGINS))
 
+    def test_replacement_has_one_identity_for_both_families(self):
+        for endpoint in t.REPLACEMENT_ENDPOINTS:
+            connection = Protocol(transcript().replace(b'j2-svntp1', b'j2-svntp', 1))
+            self.assertEqual(t.check(endpoint, lambda *args: connection), 1)
+            self.assertEqual(connection.source, (endpoint[2], 0))
+            self.assertEqual(connection.target, (endpoint[1], 4949))
+            self.assertIn('list j2-svntp', connection.sent)
+            with self.assertRaises(ValueError):
+                t.check(endpoint, lambda *args: Protocol(transcript()))
+        self.assertNotIn('mail.label', t.config(True))
+        with patch.object(t, 'check', return_value=1) as probe:
+            self.assertEqual(t.fetch(True), 'v4.value 1\nv6.value 1')
+            self.assertCountEqual([call.args[0] for call in probe.call_args_list], t.REPLACEMENT_ENDPOINTS)
+
     def test_partial_identity_missing_plugin_invalid_value_and_duplicate_fail(self):
         raw=transcript('1')
         for data in (raw.replace(b'j2-svntp1',b'foreign',1),raw.replace(b'ntp_jobs ',b'',1),

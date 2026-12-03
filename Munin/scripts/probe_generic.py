@@ -2,11 +2,14 @@
 """Source-bound native node acceptance, including explicitly cold seed samples."""
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import re
 import socket
 import time
 
 
-def probe(endpoint, names, validate_fields, seed=False, connect=socket.socket, timing=False):
+def probe(endpoint, names, validate_fields, seed=False, connect=socket.socket, timing=False, hostname='j2-svntp1'):
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.-]{0,62}', hostname):
+        raise ValueError('invalid node hostname')
     family, target, source = endpoint
     started = time.monotonic()
     deadline = started+25
@@ -41,12 +44,12 @@ def probe(endpoint, names, validate_fields, seed=False, connect=socket.socket, t
                     rows.append(text)
                 raise ValueError('unterminated native frame')
 
-            if line() != '# munin node at j2-svntp1':
+            if line() != '# munin node at '+hostname:
                 raise ValueError('node identity mismatch')
             send('cap multigraph')
             if 'multigraph' not in line().split():
                 raise ValueError('multigraph capability missing')
-            send('list j2-svntp1')
+            send('list '+hostname)
             reported = line().split()
             if len(reported) != len(set(reported)) or set(reported) != set(names):
                 raise ValueError('exact node selection mismatch')
@@ -88,10 +91,10 @@ def probe(endpoint, names, validate_fields, seed=False, connect=socket.socket, t
             'seed_only': seed, 'plugins': records, 'complete': True}
 
 
-def both(endpoints, names, validate_fields, seed=False, timing=False):
+def both(endpoints, names, validate_fields, seed=False, timing=False, hostname='j2-svntp1'):
     def run(endpoint):
         try:
-            return probe(endpoint, names, validate_fields, seed, timing=timing)
+            return probe(endpoint, names, validate_fields, seed, timing=timing, hostname=hostname)
         except Exception as error:
             return {'source': endpoint[2], 'target': endpoint[1], 'complete': False, 'error': str(error)}
     with ThreadPoolExecutor(max_workers=2) as pool:

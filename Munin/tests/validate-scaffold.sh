@@ -51,6 +51,7 @@ grep -Fxq 'latency_ms.value U' <<<"$failed_output"
 
 python3 -I -B "$munin_root/tests/test_ntp_metrics.py"
 python3 -I -B "$munin_root/tests/test_ntp_installer.py"
+python3 -I -B "$munin_root/tests/test_fleet_node.py"
 python3 -I -B "$munin_root/tests/test_ntp_master.py"
 python3 -I -B "$munin_root/tests/test_contacts.py"
 python3 -I -B "$munin_root/tests/test_master_qualification.py"

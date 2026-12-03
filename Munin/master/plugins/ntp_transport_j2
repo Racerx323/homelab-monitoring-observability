@@ -17,10 +17,19 @@ PLUGINS=set(['acpi', 'cpu', 'cpuspeed', 'df', 'df_inode', 'diskstats', 'entropy'
 PLUGIN_SETS=(frozenset(['acpi', 'cpu', 'cpuspeed', 'df', 'df_inode', 'diskstats', 'entropy', 'forks', 'fw_packets', 'if_err_eth0', 'if_err_wlan0', 'if_eth0', 'if_wlan0', 'interrupts', 'irqstats', 'load', 'memory', 'netstat', 'nfs4_client', 'nfs_client', 'ntp_health', 'ntp_jobs', 'ntp_statistics', 'ntp_storage', 'open_files', 'open_inodes', 'proc_pri', 'processes', 'swap', 'threads', 'uptime', 'users', 'vmstat']),)
 ENDPOINTS=((socket.AF_INET,'10.1.0.51','10.1.3.83'),
            (socket.AF_INET6,'fd36:5aa8:6971:1::51','fd36:5aa8:6971:1::83'))
+REPLACEMENT_ENDPOINTS=((socket.AF_INET,'10.1.0.50','10.1.3.83'),
+                       (socket.AF_INET6,'fd36:5aa8:6971:1::50','fd36:5aa8:6971:1::83'))
+
 STATUS=Path('/var/lib/munin/ntp-alerts/status.json')
 
 
 def check(endpoint,connect=socket.socket):
+    if endpoint in REPLACEMENT_ENDPOINTS:
+        hostname = 'j2-svntp'
+    elif endpoint in ENDPOINTS:
+        hostname = 'j2-svntp1'
+    else:
+        raise ValueError('unconfigured transport endpoint')
     family,target,source=endpoint;deadline=time.monotonic()+25
     with connect(family,socket.SOCK_STREAM) as connection:
         connection.settimeout(3);connection.bind((source,0));connection.connect((target,4949))
@@ -42,10 +51,10 @@ def check(endpoint,connect=socket.socket):
                     if size>262144 or text.startswith('# Unknown'):raise ValueError('invalid protocol frame')
                     rows.append(text)
                 raise ValueError('unterminated protocol frame')
-            if line()!='# munin node at j2-svntp1':raise ValueError('node identity mismatch')
+            if line()!='# munin node at '+hostname:raise ValueError('node identity mismatch')
             send('cap multigraph')
             if 'multigraph' not in line().split():raise ValueError('multigraph capability missing')
-            send('list j2-svntp1')
+            send('list '+hostname)
             selected=set(line().split())
             if selected not in PLUGIN_SETS:raise ValueError('plugin set mismatch')
             for plugin in sorted(selected):
@@ -90,8 +99,10 @@ def submission_status(path=STATUS):
     except (OSError,ValueError,TypeError):return 'U'
 
 
-def config():
-    return '''graph_title j2-svntp1 scheduled transport and alert submission
+def config(replacement=False):
+    title = ('j2-svntp scheduled transport' if replacement else
+             'j2-svntp1 scheduled transport and alert submission')
+    fields = f'''graph_title {title}
 graph_category ntp
 graph_vlabel state
 graph_args --lower-limit 0 --upper-limit 1
@@ -100,22 +111,24 @@ v4.type GAUGE
 v4.critical 1:1
 v6.label IPv6 full protocol
 v6.type GAUGE
-v6.critical 1:1
-mail.label Last alert SMTP submission (not delivery)
-mail.type GAUGE
-mail.critical 1:1'''
+v6.critical 1:1'''
+    if replacement:
+        return fields
+    return fields + '\nmail.label Last alert SMTP submission (not delivery)\nmail.type GAUGE\nmail.critical 1:1'
 
 
-def fetch():
+def fetch(replacement=False):
     def safe(endpoint):
         try:return check(endpoint)
         except (OSError,ValueError,TimeoutError):return 0
-    with ThreadPoolExecutor(max_workers=2) as pool:values=list(pool.map(safe,ENDPOINTS))
-    return f'v4.value {values[0]}\nv6.value {values[1]}\nmail.value {submission_status()}'
+    with ThreadPoolExecutor(max_workers=2) as pool:values=list(pool.map(safe,REPLACEMENT_ENDPOINTS if replacement else ENDPOINTS))
+    fields = f'v4.value {values[0]}\nv6.value {values[1]}'
+    return fields if replacement else fields + f'\nmail.value {submission_status()}'
 
 
 if __name__=='__main__':
     if os.geteuid()!=pwd.getpwnam('munin').pw_uid or os.getegid()!=grp.getgrnam('munin').gr_gid:
         raise SystemExit('ntp_transport_j2 requires munin:munin')
     if sys.argv[1:] not in ([],['config']):raise SystemExit('only config/fetch supported')
-    print(config() if sys.argv[1:] else fetch())
+    replacement = Path(sys.argv[0]).name == 'ntp_transport_j2_svntp'
+    print(config(replacement) if sys.argv[1:] else fetch(replacement))

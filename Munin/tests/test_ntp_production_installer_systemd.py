@@ -16,6 +16,7 @@ assert Path('/proc/1/comm').read_text().strip()=='systemd','systemd PID 1 requir
 SPEC=importlib.util.spec_from_file_location('installer','/source/scripts/install_ntp_node.py')
 m=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(m)
 CASE=sys.argv[1]
+FOUNDATION=len(sys.argv)>2 and sys.argv[2]=='foundation'
 assert CASE in ('success','dpkg-failure','guarded-failure','configured-failure','started-failure','foreign-policy','foreign-guard','foreign-config','resume-recovery','activation-drift','held-recovery')
 os.umask(0o077)
 ROOT=Path('/var/lib/munin-production-qualification');ROOT.mkdir(mode=0o700)
@@ -41,7 +42,8 @@ old_policy=policy.read_bytes()
 manifest=json.loads(Path('/inputs/manifest.json').read_text())
 packages=[next(p for p in manifest['packages'] if p['package']==name) for name in ('munin-common','munin-plugins-core','munin-node')]
 names=['node/profiles/ntp/profile.json','node/plugin-conf.d/ntp.conf','node/plugins/ntp/ntp_metrics.py']+['node/plugins/ntp/'+p for p in m.CUSTOM_PLUGINS]
-spec={'schema':1,'operation_id':'production-'+CASE,'profile':'ntp','fixture':True,
+if FOUNDATION:names=['node/profiles/ntp/profile.json']
+spec={'schema':1,'operation_id':'production-'+CASE,'profile':'ntp-foundation' if FOUNDATION else 'ntp','fixture':True,
       'hostname':socket.gethostname(),'boot_id':Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
       'architecture':'amd64','source_root':'/source','package_root':'/inputs','packages':packages,
       'policy_before_sha256':m.sha(old_policy),
@@ -50,9 +52,18 @@ spec={'schema':1,'operation_id':'production-'+CASE,'profile':'ntp','fixture':Tru
       'artifacts':{name:m.sha((Path('/source')/name).read_bytes()) for name in names},
       'listen_addresses':['127.0.0.1','::1'],'allow_addresses':['127.0.0.1','::1'],
       'protected_files':{p:m.sha(Path(p).read_bytes()) for p in ('/etc/ntp.conf','/usr/local/bin/ntpq')}}
+if FOUNDATION:spec['protected_files']={}
 inventory=run(['/usr/bin/dpkg-query','-W','-f=${binary:Package}\t${Version}\t${Architecture}\t${db:Status-Abbrev}\n'])
 spec['package_inventory_sha256']=m.sha(inventory.encode())
 probe=m.Installer(spec,'preparing');spec['service_identity']=probe.identity()
+if FOUNDATION:
+    prepared=ROOT/'prepared-foundation'
+    run(['/usr/bin/python3','-I','-B','/source/scripts/prepare_fleet_install.py',
+         '--source','/source','--packages','/inputs','--output',str(prepared),
+         '--hostname',socket.gethostname(),'--listen','127.0.0.1','--listen','::1',
+         '--allow','127.0.0.1','--allow','::1','--fixture',
+         '--manifest','/inputs/manifest.json','--manifest-sha256',m.sha(Path('/inputs/manifest.json').read_bytes())])
+    spec=json.loads((prepared/'spec.json').read_text())
 raw=m.encoded(spec);digest=m.sha(raw);(ROOT/'spec.json').write_bytes(raw)
 
 
@@ -85,7 +96,7 @@ try:
     instance.install()
     assert CASE=='success','fault injection missed'
     checks['actual_installer_started']=True
-    for name in (*m.PACKAGE_PLUGINS,*m.CUSTOM_PLUGINS):
+    for name in (m.PACKAGE_PLUGINS if FOUNDATION else (*m.PACKAGE_PLUGINS,*m.CUSTOM_PLUGINS)):
         output=run(['/usr/sbin/munin-run',name,'config']);assert 'graph_title ' in output
         output=run(['/usr/sbin/munin-run',name]);assert '.value ' in output
         checks[name]=True
@@ -102,15 +113,16 @@ try:
                 assert line;lines.append(line)
             assert b'load.value ' in b''.join(lines);connection.sendall(b'quit\n')
     checks['dual_stack_protocol']=True
-    observed=Path('/var/lib/ntpq-qualification/uid').read_text().splitlines()
-    assert observed and set(observed)=={str(pwd.getpwnam('munin').pw_uid)}
-    checks['time_query_runs_as_munin']=True
-    for job,name in [('retention','/var/lib/ntpstats-retention/last-success.json'),('reporting','/var/lib/needrestart-reporting/last-success.json')]:
-        path=Path(name);path.parent.mkdir(mode=0o700,exist_ok=True)
-        path.write_text(json.dumps({'schema':1,'job':job,'status':'success','completed_epoch':time.time()}));path.chmod(0o600)
-    output=run(['/usr/sbin/munin-run','ntp_jobs'])
-    assert 'retention_evidence.value 1' in output and 'reporting_evidence.value 1' in output
-    checks['root_private_heartbeat_read']=True
+    if not FOUNDATION:
+        observed=Path('/var/lib/ntpq-qualification/uid').read_text().splitlines()
+        assert observed and set(observed)=={str(pwd.getpwnam('munin').pw_uid)}
+        checks['time_query_runs_as_munin']=True
+        for job,name in [('retention','/var/lib/ntpstats-retention/last-success.json'),('reporting','/var/lib/needrestart-reporting/last-success.json')]:
+            path=Path(name);path.parent.mkdir(mode=0o700,exist_ok=True)
+            path.write_text(json.dumps({'schema':1,'job':job,'status':'success','completed_epoch':time.time()}));path.chmod(0o600)
+        output=run(['/usr/sbin/munin-run','ntp_jobs'])
+        assert 'retention_evidence.value 1' in output and 'reporting_evidence.value 1' in output
+        checks['root_private_heartbeat_read']=True
     assert policy.read_bytes()==old_policy
     run([str(policy),'fixture-unrelated','start'],allowed=(42,));checks['unrelated_policy_preserved']=True
     instance.recover();assert instance.state['recovery']=='contained'

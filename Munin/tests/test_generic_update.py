@@ -65,6 +65,19 @@ def transcript(cold=False, health='1', names=('diskstats', 'ntp_health')):
 
 
 class UpdateTests(unittest.TestCase):
+    def test_explicit_replacement_identity_and_wrong_host_rejection(self):
+        raw=transcript(names=('cpu',)).replace(b'j2-svntp1',b'j2-svntp')
+        stream=Protocol(raw);sent=[];stream.sendall=sent.append
+        endpoint=(p.socket.AF_INET,'192.0.2.50','192.0.2.83')
+        result=p.probe(endpoint,['cpu'],q.fields,connect=lambda *args:stream,hostname='j2-svntp')
+        self.assertTrue(result['complete'])
+        self.assertIn(b'list j2-svntp\n',sent)
+        self.assertEqual(stream.source,('192.0.2.83',0))
+        with self.assertRaisesRegex(ValueError,'identity mismatch'):
+            p.probe(endpoint,['cpu'],q.fields,connect=lambda *args:Protocol(raw))
+        with self.assertRaisesRegex(ValueError,'invalid node hostname'):
+            p.probe(endpoint,['cpu'],q.fields,hostname='node\nquit')
+
     def test_timing_acceptance_requires_corrected_healthy_fields_and_seconds_plot(self):
         path=ROOT/'node/plugins/ntp/ntp_metrics.py'
         spec=importlib.util.spec_from_file_location('timing',path)

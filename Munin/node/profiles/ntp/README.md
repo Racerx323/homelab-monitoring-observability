@@ -145,3 +145,32 @@ under normal selected tally, as well as native `o` PPS-driver peers. A network
 refid of PPS, wrong SHM unit or different refid is insufficient. This corrects
 the observed false negative from requiring `o` for GPSD SHM. The correction/start
 review is separate; updating source does not restart or accept a node.
+
+## Producer success-record contract
+
+This profile expects two independent root-owned mode-0600 regular files under protected,
+non-symlink directories:
+
+| Actual completed job | Success record | Schema job |
+| --- | --- | --- |
+| NTP statistics retention rule | `/var/lib/ntpstats-retention/last-success.json` | `retention` |
+| Needrestart production reporter | `/var/lib/needrestart-reporting/last-success.json` | `reporting` |
+
+Schema 1 has `job`, `status: success` and finite `completed_epoch`, at most 4096
+bytes. Write atomically only after the actual job succeeds. Preserve locking,
+quiet successful scans, daily schedule, failure exit status and existing mail
+behavior. A lock skip, `-t` test, dry run, partial failure or global logrotate
+success must not advance the record. A quiet successful real reporter run does.
+No backdated or synthetic production records; until actual completion the reader
+must continue reporting missing evidence as a fault.
+
+The retention record must prove execution of this exact four-stream cleanup
+rule, including a successful no-op when the rule genuinely runs. A scheduled
+logrotate run that skips this trigger is not a cleanup completion. It must not
+depend on files being old enough for deletion or a postrotate hook that may not
+run. Bind completion to the actual cleanup producer. Reporter success records
+must not assert downstream delivery merely because sendmail returned zero.
+
+The [Needrestart owner](../../../../../homelab-server-configs/Needrestart/README.md#job-success-record)
+owns reporter production; the NTP retention producer owns its separate record.
+These reader requirements are not a claim that either job has run on a new host.
