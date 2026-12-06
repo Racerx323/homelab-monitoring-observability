@@ -152,7 +152,7 @@ def node(spec, now):
             'scheduled_provenance_requires_review': True}
 
 
-def log_events(raw):
+def log_events(raw, target_host='j2-svntp1'):
     """Retain only event kinds, timestamps and fixed node identifiers."""
     events = []
     for line in raw.decode(errors='replace').splitlines():
@@ -166,7 +166,7 @@ def log_events(raw):
         elif re.search(r'Munin-update finished \(', line):
             kind = 'finish'
         elif 'Munin-update finished for node' in line:
-            if re.search(r'\bj2-svntp1(?:[/:;\s]|$)', line):
+            if re.search(r'\b' + re.escape(target_host) + r'(?:[/:;\s]|$)', line):
                 kind = 'j2-finish'
             elif re.search(r'\bJ1-SVMF(?:[/:;\s]|$)', line):
                 kind = 'master-finish'
@@ -275,7 +275,7 @@ def master(spec, now):
     try:
         raw, meta = read('/var/log/munin/munin-update.log', 1048576, tail=True)
         start = max(now-7200, after)
-        events = [event for event in log_events(raw) if start <= event['epoch'] <= now]
+        events = [event for event in log_events(raw, spec.get('target_host', 'j2-svntp1')) if start <= event['epoch'] <= now]
     except (OSError, ValueError) as error:
         meta = {'finding': str(error)}
         events = []

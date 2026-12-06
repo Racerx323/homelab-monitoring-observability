@@ -87,6 +87,7 @@ def run(args):
     if not stat.S_ISDIR(st.st_mode) or st.st_uid or stat.S_IMODE(st.st_mode) != 0o700:
         raise ValueError('unsafe operation state')
     lock = os.open(state, os.O_DIRECTORY | os.O_NOFOLLOW)
+    contact_lock = None
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if args.action == 'prepare':
@@ -112,8 +113,38 @@ def run(args):
             return
         if secure(state / 'ready')[0] != raw:
             raise ValueError('missing verified admission')
+        if args.action == 'contact-binding':
+            if args.role != 'master' or (state / 'recovering').exists():
+                raise ValueError('active master publication required')
+            dest, row = rows[-1]
+            proof = state / f'candidate-{len(rows)-1}'
+            data, info = secure(dest)
+            if (not matches(dest, row, False) or sha(data) != row['sha256']
+                    or info.st_nlink != 2 or not os.path.samestat(info, proof.lstat())
+                    or not os.path.samestat(info, dest.lstat())):
+                raise ValueError('published configuration proof mismatch')
+            print(json.dumps({'config_identity': [info.st_dev, info.st_ino], 'config_sha256': row['sha256']}))
+            return
         sequence = list(enumerate(rows))
         recovering = args.action == 'recover'
+        if args.role == 'master':
+            dest, row = rows[-1]
+            restoring_config = (recovering and (state / f'intent-{len(rows)-1}').exists()
+                                and not matches(dest, row, True))
+            if args.action == 'register' or restoring_config:
+                control = Path('/var/lib/munin-ntp-contact-control')
+                # Serialize with enable/withdraw while checking the marker and replacing the config.
+                if exists(control):
+                    lock_path = control / 'lock'
+                    data, info = secure(lock_path)
+                    if data or info.st_gid or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) != 0o644:
+                        raise ValueError('unsafe contact lock')
+                    contact_lock = os.open(lock_path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+                    fcntl.flock(contact_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    if not os.path.samestat(info, os.fstat(contact_lock)) or not os.path.samestat(info, lock_path.lstat()):
+                        raise ValueError('contact lock replaced')
+                if exists(control / 'enabled.json'):
+                    raise ValueError('withdraw the active contact marker before changing its pinned configuration')
         if recovering:
             if not (state / 'recovering').exists():
                 atomic(state / 'recovering', b'recovery started\n')
@@ -163,12 +194,14 @@ def run(args):
                 raise ValueError(f'readback failed at {dest}')
             print(args.action, dest, flush=True)
     finally:
+        if contact_lock is not None:
+            os.close(contact_lock)
         os.close(lock)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['prepare', 'publish', 'register', 'recover'])
+    parser.add_argument('action', choices=['prepare', 'publish', 'register', 'recover', 'contact-binding'])
     parser.add_argument('role', choices=['node', 'master'])
     parser.add_argument('manifest', type=Path)
     parser.add_argument('digest')

@@ -143,3 +143,21 @@ messages have explicit downstream confirmations. Bounded native mail recovery an
 underlying Pushover connection cause, sustained storage budget, client/source
 persistence, coverage and final observation remain open.
 The NTP readiness checklist records the current read-only follow-up gate.
+
+## Contact integrity after incremental master registration
+
+Withdraw the enable marker under the contact lock before registering or recovering a
+master configuration. Preserve the previous marker, helper, gate and publisher state.
+After registration, run the publisher’s read-only `contact-binding master MANIFEST DIGEST`
+action as root with the reviewed manifest. It checks the protected candidate and live
+configuration share the approved inode, bytes and link count. Bind the returned
+`config_identity` and `config_sha256` in the new root-owned marker, together with the
+reviewed worker, helper and gate digests. Verify the installed gate and helper before
+enabling the marker. Read the gate as the Munin account without invoking delivery
+before accepting the change.
+
+Keep both links for the lifetime of this publication. The gate requires the approved
+device/inode pair, two links and the exact digest for this configuration. All other
+gate inputs and legacy markers retain single-link checks. During rollback, withdraw
+the marker first. Restore a marker only after its bound inputs pass readback.
+Restoring the incident’s stale marker leaves alert delivery impaired.

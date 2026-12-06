@@ -462,6 +462,9 @@ env.credentials another-secret
 2026/10/21-16:00:09 [123] [ERROR] credential=do-not-export
 '''
         rows = o.log_events(raw)
+        replacement = raw.replace(b'j2-svntp1', b'j2-svntp')
+        self.assertIn('j2-finish', [row['kind'] for row in o.log_events(replacement, 'j2-svntp')])
+        self.assertNotIn('j2-finish', [row['kind'] for row in o.log_events(raw, 'j2-svntp')])
         self.assertEqual([row['kind'] for row in rows],
                          ['start', 'j2-finish', 'master-finish', 'finish', 'fault'])
         self.assertNotIn('credential', json.dumps(rows))

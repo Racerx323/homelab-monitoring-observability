@@ -17,7 +17,7 @@ GATE = Path('/usr/local/libexec/munin-ntp-contact-gate.py')
 STATUS = Path('/var/lib/munin/ntp-alerts')
 
 
-def secure(path, mode=None, limit=1048576):
+def secure(path, mode=None, limit=1048576, config_identity=None):
     path = Path(path)
     for parent in path.parents:
         m = parent.lstat()
@@ -27,12 +27,14 @@ def secure(path, mode=None, limit=1048576):
     with os.fdopen(fd, 'rb') as stream:
         m = os.fstat(stream.fileno())
         if (not stat.S_ISREG(m.st_mode) or m.st_uid != 0 or m.st_gid != 0
-                or m.st_nlink != 1 or m.st_mode & 0o022 or m.st_size > limit
+                or m.st_nlink != (2 if config_identity is not None else 1) or m.st_mode & 0o022 or m.st_size > limit
                 or mode is not None and stat.S_IMODE(m.st_mode) != mode):
             raise ValueError('unsafe contact input')
+        if config_identity is not None and (path != CONFIG or [m.st_dev, m.st_ino] != config_identity):
+            raise ValueError('published configuration identity changed')
         raw = stream.read(limit + 1)
         after = os.fstat(stream.fileno())
-    if len(raw) > limit or (m.st_size, m.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
+    if len(raw) > limit or m.st_ctime_ns != after.st_ctime_ns or m.st_size != after.st_size:
         raise ValueError('contact input changed')
     return raw, m
 
@@ -63,11 +65,16 @@ def lock(exclusive=False):
 def enabled():
     raw, _ = secure(CONTROL/'enabled.json', 0o644, 4096)
     token = json.loads(raw)
-    if set(token) != {'operation_id', 'worker_sha256', 'config_sha256', 'helper_sha256', 'gate_sha256'}:
+    keys = {'operation_id', 'worker_sha256', 'config_sha256', 'helper_sha256', 'gate_sha256'}
+    if set(token) not in (keys, keys | {'config_identity'}):
         raise ValueError('closed contact enable marker required')
+    if 'config_identity' in token:
+        identity = token['config_identity']
+        if not isinstance(identity, list) or len(identity) != 2 or any(type(n) is not int or n < 0 for n in identity):
+            raise ValueError('invalid published configuration identity')
     for path, key, mode in ((CONFIG, 'config_sha256', 0o644),
                             (HELPER, 'helper_sha256', 0o755), (GATE, 'gate_sha256', 0o755)):
-        data, _ = secure(path, mode)
+        data, _ = secure(path, mode, config_identity=token.get('config_identity') if path == CONFIG else None)
         if hashlib.sha256(data).hexdigest() != token[key]:
             raise ValueError('enabled contact input drift')
     return token

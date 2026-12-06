@@ -37,6 +37,7 @@ def main():
         else:
             assert result.returncode != 0 and error in result.stderr, result
         print(action, result.returncode, error or 'ok', flush=True)
+        return result.stdout
 
     invoke('prepare')
     if case == 'partial':
@@ -50,7 +51,43 @@ def main():
     else:
         invoke('publish')
         if role == 'master':
+            if case == 'contact':
+                sys.path.insert(0, '/owner')
+                import ntp_contact_gate as gate
+                gate.CONTROL.mkdir(exist_ok=True)
+                (gate.CONTROL/'lock').touch(mode=0o644)
+                (gate.CONTROL/'lock').chmod(0o644)
+                marker = gate.CONTROL / 'enabled.json'
+                marker.write_text('{}')
+                invoke('register', 'withdraw the active contact marker')
+                marker.unlink()
+                lock = gate.lock(exclusive=True)
+                try:
+                    invoke('register', 'temporarily unavailable')
+                finally:
+                    gate.os.close(lock)
             invoke('register')
+            if case == 'contact':
+                binding = json.loads(invoke('contact-binding'))
+                for path in (gate.GATE, gate.HELPER):
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(path.name.encode())
+                    path.chmod(0o755)
+                token = dict(binding, operation_id='qualification', worker_sha256=digest,
+                             gate_sha256=hashlib.sha256(gate.GATE.read_bytes()).hexdigest(),
+                             helper_sha256=hashlib.sha256(gate.HELPER.read_bytes()).hexdigest())
+                for change, error in (({}, None), ({'config_sha256': '0'*64}, 'drift'),
+                                      ({'config_identity': [0, 1]}, 'identity changed')):
+                    marker.write_text(json.dumps(dict(token, **change)))
+                    marker.chmod(0o644)
+                    try:
+                        gate.enabled()
+                    except ValueError as exc:
+                        assert error and error in str(exc), exc
+                    else:
+                        assert error is None
+                invoke('recover', 'withdraw the active contact marker')
+                marker.unlink()
         for f in rows:
             assert Path(f['destination']).read_bytes() == (incoming / f['sha256']).read_bytes()
         for x in links:

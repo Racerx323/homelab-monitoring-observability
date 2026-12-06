@@ -355,9 +355,18 @@ def make_worker(base, qualifier):
                 token = {'operation_id': self.spec['operation_id'], 'worker_sha256': self.digest,
                          'config_sha256': sha(self.artifacts['config']), 'helper_sha256': sha(self.artifacts['helper']),
                          'gate_sha256': sha(self.artifacts['gate'])}
-                self.publish(CONTROL/'enabled.json', encoded(token), 0o644)
-                self.file_set()
-                gate.enabled()
+                marker = CONTROL/'enabled.json'
+                row = self.publish(marker, encoded(token), 0o644)
+                try:
+                    self.file_set()
+                    subprocess.run(['/usr/sbin/runuser', '-u', 'munin', '--', '/usr/bin/python3', '-IBc',
+                                    "import runpy; runpy.run_path('/usr/local/libexec/munin-ntp-contact-gate.py')['enabled']()"],
+                                   check=True, timeout=10)
+                except BaseException:
+                    self.check_row(row)
+                    marker.unlink()
+                    sync(CONTROL)
+                    raise
                 self.state.update(accepted=True, enable_pending=False, enabled_epoch=time.time())
                 self.save()
             finally:

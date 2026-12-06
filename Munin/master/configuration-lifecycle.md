@@ -45,6 +45,8 @@ is not reconciled until the accepted production and repository hashes agree.
 Repository changes do not authorize deployment; a live result does not authorize
 unreviewed edits. Never reseal or modify consumed execution inputs.
 
+The December 3 replacement registration changed the shared master configuration after contacts were active. Its rollback proof gave the new file a second hard link while the enable marker still pinned the preceding configuration digest. Scheduled polls and graphs continued. The peer reboot on December 5 exposed the mismatch when Munin tried to deliver the CRITICAL and OK transitions. For incremental registration and rollback, follow the [contact lock, marker and proof procedure](../docs/ntp-contact-reviews.md#contact-integrity-after-incremental-master-registration). Validate the installed gate under the Munin account before accepting alert delivery configuration.
+
 ## Cache and commissioning candidates
 
 Keep cache policy separate from baseline synchronization. The proposed cache
