@@ -26,8 +26,8 @@ SOURCES = {'runner.py': Path(__file__), 'collector.py': ROOT/'scripts/observe_nt
            'tests.py': ROOT/'tests/test_ntp_observation.py',
            'growth.py': ROOT/'scripts/observe_ntp_growth.py',
            'statistics.py': WORKSPACE/'homelab-ntp/ntpsec/scripts/run-statistics-inspection.py',
-           'growth-tests.py': ROOT/'tests/test_ntp_growth.py',
-           'contract.md': WORKSPACE/'homelab-ntp/ntpsec/docs/PRODUCTION-OBSERVATION-CONTRACT.md'}
+           'growth-tests.py': ROOT/'tests/test_ntp_growth.py'}
+PLAN = WORKSPACE/'homelab-ntp/ntpsec/docs/ntp-architecture-deployment-plan-v1.0.md'
 TARGETS = {'node': ('10.1.0.51', 'ama', '10.1.0.137', 'j2-svntp1'),
            'master': ('10.1.3.83', 'pi', 'svmf.local.theama.co', 'J1-SVMF')}
 LIMITS_SOURCES = ('/usr/share/perl5/Munin/Master/Config.pm', '/usr/share/perl5/Munin/Common/Config.pm',
@@ -59,7 +59,23 @@ GROWTH_STAGES = {'timing': 'munin-generic-timing-20261022-v2',
 GRAPHS = ['cpu', 'load', 'memory', 'uptime', 'processes', 'ntp_health', 'ntp_timing',
           'ntp_free_bytes', 'ntp_free_inodes', 'ntp_storage_read', 'ntp_stats_bytes',
           'ntp_stats_growth', 'ntp_stats_age', 'ntp_stats_read', 'ntp_job_evidence', 'ntp_job_age']
-MEMBERS = set(SOURCES)|{'known_hosts', 'ca.pem', 'spec.json', 'review.md', 'manifest.json'}
+MEMBERS = set(SOURCES)|{'contract.md', 'known_hosts', 'ca.pem', 'spec.json', 'review.md', 'manifest.json'}
+
+
+def source_files():
+    files = {name: path.read_bytes() for name, path in SOURCES.items()}
+    lines = PLAN.read_bytes().splitlines(keepends=True)
+    heading = b'#### OBS-02 statistics capacity policy'
+    starts = [i for i, line in enumerate(lines) if line.rstrip() == heading]
+    if len(starts) != 1:
+        raise ValueError('expected one OBS-02 policy section in governing plan')
+    start = starts[0]
+    end = next((i for i in range(start + 1, len(lines))
+                if re.match(rb'^#{1,4} ', lines[i])), len(lines))
+    if not b''.join(lines[start + 1:end]).strip():
+        raise ValueError('empty OBS-02 policy in governing plan')
+    files['contract.md'] = b''.join(lines[start:end])
+    return files
 
 
 def sha(raw):
@@ -1045,7 +1061,7 @@ def seal(args):
                     correction_prerequisite={'directory': str(args.node_correction.absolute()), 'archive_sha256': sha(raw),
                                              'prepared_epoch': scope['prepared_epoch']})
         spec.pop('dynamic_rrd_counts', None)
-    files = {n: p.read_bytes() for n, p in SOURCES.items()}
+    files = source_files()
     files.update({'known_hosts': known, 'ca.pem': commissioning['ca.pem'],
                   'spec.json': encoded(spec), 'review.md': review(spec).encode()})
     files['manifest.json'] = encoded({n: sha(v) for n, v in files.items()})
@@ -1111,7 +1127,7 @@ def seal_contact_metadata(args):
             'contact_expected': {'sha256': scope['before_sha256'], 'uid': 0, 'gid': 0, 'mode': 0o644, 'nlink': 1},
             'failed_activation_provenance': {'archive_sha256': sha(raw), 'result_sha256': sha(result_raw),
                                              'receipt_sha256': sha(private(args.activation/'execution.json'))}}
-    files = {n: p.read_bytes() for n, p in SOURCES.items()}
+    files = source_files()
     files.update({'known_hosts': previous['known_hosts'], 'ca.pem': b'', 'spec.json': encoded(spec), 'review.md': review(spec).encode()})
     files['manifest.json'] = encoded({n: sha(v) for n, v in files.items()})
     buffer = io.BytesIO()
@@ -1198,7 +1214,7 @@ def seal_contact_observation(args):
             'rrd_fields': {'J1-SVMF': {'ntp_transport_j2': {'mail': 'g'}}},
             'contact_state_path': '/var/lib/munin-ntp-contacts/'+original['operation_id']+'/state.json',
             'contact_provenance': provenance}
-    files = {n: p.read_bytes() for n, p in SOURCES.items()}
+    files = source_files()
     files.update({'known_hosts': previous['known_hosts'], 'ca.pem': b'',
                   'spec.json': encoded(spec), 'review.md': review(spec).encode()})
     files['manifest.json'] = encoded({n: sha(v) for n, v in files.items()})
@@ -1359,7 +1375,7 @@ def seal_growth_t0(args):
     kind = args.kind
     endpoint, user, alias, hostname = TARGETS[kind]
     now = time.time()
-    files = {n: p.read_bytes() for n, p in SOURCES.items()}
+    files = source_files()
     spec = {'schema': 1, 'purpose': 'growth-t0', 'kind': kind, 'operation_id': args.output.name,
             'endpoint': endpoint, 'user': user, 'host_key_alias': alias, 'hostname': hostname,
             'prepared_epoch': now, 'expires_epoch': now+86400, 'contract_sha256': sha(files['contract.md']),

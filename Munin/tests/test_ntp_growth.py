@@ -28,7 +28,7 @@ g.statistics = load(r.SOURCES['statistics.py'])
 
 
 def archive(spec):
-    files = {n: p.read_bytes() for n, p in r.SOURCES.items()}
+    files = r.source_files()
     files.update({'spec.json': r.encoded(spec), 'review.md': r.review(spec).encode(),
                   'known_hosts': b'local-only test', 'ca.pem': b''})
     files['manifest.json'] = r.encoded({n: r.sha(v) for n, v in files.items()})
@@ -48,7 +48,7 @@ def scope():
             'endpoint': endpoint, 'user': user, 'host_key_alias': alias, 'hostname': hostname,
             'boot_id': 'local-test', 'prepared_epoch': now, 'expires_epoch': now+3600,
             'units': {'timeservice.service': {}}, 'files': {'/etc/ntp.conf': 'a'*64},
-            'contract_sha256': r.sha(r.SOURCES['contract.md'].read_bytes()), 'growth_policy': r.GROWTH_POLICY,
+            'contract_sha256': r.sha(r.source_files()['contract.md']), 'growth_policy': r.GROWTH_POLICY,
             'growth_provenance': {key: dict.fromkeys(('archive_sha256', 'receipt_sha256', 'result_sha256', 'outcome_sha256'), 'b'*64)
                                   for key in r.GROWTH_STAGES},
             'producer_installed_epoch': now-3600, 'enabled_links': {str(i): ['link', '/local-test'] for i in range(33)}}

@@ -12,7 +12,7 @@ The [observed comparison](ntp-generic-comparison.md) retains the initial invento
 and mapping rationale; [deployment](ntp-generic-deployment.md) and
 [expanded observations](ntp-expanded-observation.md) retain acceptance. Broader
 client/access coverage, source persistence and sustained operation follow the
-[NTP observation contract](../../../homelab-ntp/ntpsec/docs/PRODUCTION-OBSERVATION-CONTRACT.md#coverage-and-persistence-reconciliation).
+[operational monitoring checks](../../../homelab-ntp/ntpsec/docs/OPERATIONS.md#statistics-monitoring-and-dashboard).
 Preserve accepted device mappings rather than rediscovering parity from stale RRDs.
 
 ## Establish the actual baseline

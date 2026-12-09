@@ -29,6 +29,13 @@ r = load('review_ntp_observation.py')
 
 
 class ObservationTests(unittest.TestCase):
+    def test_bundle_binds_only_the_governing_growth_policy(self):
+        policy = r.source_files()['contract.md']
+        self.assertIn(policy, r.PLAN.read_bytes())
+        self.assertIn(b'10 GiB', policy)
+        self.assertIn(b'free inodes', policy)
+        self.assertNotIn(b'#### Thirty-day retention', policy)
+
     def test_contact_status_reads_real_private_snapshot_without_delivery_inference(self):
         with tempfile.TemporaryDirectory() as tmp:
             status = Path(tmp)/'status.json'
@@ -68,7 +75,7 @@ class ObservationTests(unittest.TestCase):
                 'contact_state_path': '/var/lib/munin-ntp-contacts/munin-contacts-activate-20261022-v3/state.json',
                 'contact_provenance': provenance}
         def archive(scope):
-            files = {n: p.read_bytes() for n, p in r.SOURCES.items()}
+            files = r.source_files()
             files.update({'spec.json': r.encoded(scope), 'review.md': r.review(scope).encode(),
                           'known_hosts': b'local test only', 'ca.pem': b''})
             files['manifest.json'] = r.encoded({n: r.sha(v) for n, v in files.items()})
@@ -131,7 +138,7 @@ class ObservationTests(unittest.TestCase):
                 'contact_expected': {'sha256': 'a'*64, 'uid': 0, 'gid': 0, 'mode': 0o644, 'nlink': 1},
                 'failed_activation_provenance': {'archive_sha256': 'b'*64}}
         def archive(scope):
-            files = {n: p.read_bytes() for n, p in r.SOURCES.items()}
+            files = r.source_files()
             files.update({'spec.json': r.encoded(scope), 'review.md': r.review(scope).encode(),
                           'known_hosts': b'local test only', 'ca.pem': b''})
             files['manifest.json'] = r.encoded({n: r.sha(v) for n, v in files.items()})
@@ -470,7 +477,7 @@ env.credentials another-secret
         self.assertNotIn('credential', json.dumps(rows))
 
     def test_actual_stdin_bootstrap_reaches_identity_guard(self):
-        files = {n: p.read_bytes() for n, p in r.SOURCES.items()}
+        files = r.source_files()
         payload = r.payload({'kind': 'node', 'hostname': 'nonexistent-observation-host',
             'operation_id': 'munin-bootstrap-test'}, files)
         completed = subprocess.run(['python3', '-I', '-B', '-'], input=payload,

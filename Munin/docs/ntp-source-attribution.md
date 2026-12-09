@@ -5,7 +5,7 @@ provenance distinguished the native updater from the transport probe. This
 procedure's contacts-disabled stage is historical; separate contact activation
 and bounded mail recovery are now accepted. The remaining source-maintenance
 persistence obligation is tracked in the
-[coverage matrix](../../../homelab-ntp/ntpsec/docs/PRODUCTION-OBSERVATION-CONTRACT.md#coverage-and-persistence-reconciliation).
+[operational monitoring checks](../../../homelab-ntp/ntpsec/docs/OPERATIONS.md#statistics-monitoring-and-dashboard).
 Saved configuration and this one-boot capture do not prove a later renewal/reboot.
 
 ## Accepted October 22 capture

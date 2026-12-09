@@ -1,6 +1,6 @@
 # Application upgrade work ledger
 
-**Closed.** The first post-upgrade nightly restore passed and Aaron approved retirement of the 2.5.9 rollback copies. See [result](RESULT.md).
+**Next action:** Verify the December 9 scheduled backup and isolated restore on svmf before reviewing retirement of the 2.5.12 rollback copies. See [result](RESULT.md).
 
 [PLAN.md](PLAN.md) owns acceptance and recovery. This ledger owns status and next actions. Record live outcomes in RESULT.md when available.
 
@@ -11,6 +11,7 @@
 | W-003 | Resolved | Aaron approved one attempt. The playbook accepted 2.5.12 and reconciled the manifest. |
 | W-004 | Resolved | Discord showed the original confirmation as a dense block. The local revision uses fleet plain-text sections and bullets, keeps the digest in the journal and places the release URL on a separate line for Discord previews, including delivery tests. November 26: six tests passed, the approved revision was installed and its hash verified, and Apprise accepted one labeled confirmation. Timer active and enabled. Aaron confirmed delivery to email, Discord and Pushover. The supplied Discord receipt shows the section headings, version bullets and GitHub release preview. Private receipt: `check-format-dlM8tipq`. |
 | W-005 | Resolved | November 27 scheduled archive and isolated restore verified on svmf. The 2.5.9 rollback archive was present during verification. Aaron subsequently approved removal; both hosts passed cleanup readback. Private receipt: `post-upgrade-backup-tmxPr7cF/receipt`. |
+| W-006 | Resolved | December 8: installed the interactive workstation launcher and documented it in Operations. Seven local tests passed, including cancel, approved digest handoff and rejection after candidate modification. Verified PATH lookup outside the repository. Aaron used the launcher to approve the 2.5.13 upgrade. The accepted receipt matched the manifest; see the December 8 result. |
 
 ## W-003 release review and candidate
 

@@ -76,7 +76,7 @@ Recheck the captured hashes/identities during the future approved mutation;
 unknown custom paths, client refresh and fresh j2 data remain explicit scope gaps.
 
 The inventory-backed NTP node stage must pass first. Integrate the independent
-[NTP producer stage](../../../homelab-ntp/ntpsec/docs/monitoring-job-success-review.md)
+[NTP producer stage](../node/profiles/ntp/README.md#producer-success-record-contract)
 and genuine scheduled retention/reporting completions before final maintenance
 health acceptance. Missing records remain explicit faults; never fabricate,
 backdate or suppress them to obtain a green dashboard. Producer preparation and

@@ -1,5 +1,7 @@
 import importlib.util
 import json
+import hashlib
+import runpy
 from pathlib import Path
 import sqlite3
 import sys
@@ -16,6 +18,49 @@ import upgrade
 spec = importlib.util.spec_from_file_location("nightly", HERE / "operations/nightly-backup/receive.py")
 nightly = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(nightly)
+
+
+class LauncherChecks(unittest.TestCase):
+    def test_interactive_candidate_handoff(self):
+        # Stub only the playbook and discovery boundaries; exercise the launcher
+        # against real private candidate files, including a post-review edit.
+        launcher = runpy.run_path(str(HERE / "operations/application-upgrade/kuma-upgrade"))["main"]
+        for answer in ("", "changed", "y"):
+            with self.subTest(answer=answer), tempfile.TemporaryDirectory() as tmp:
+                phases = []
+                candidate = None
+
+                def phase(mode, path, selection):
+                    nonlocal candidate
+                    phases.append(mode)
+                    candidate = path
+                    if mode == "prepare":
+                        self.assertEqual(selection, "2.5.13")
+                        path.write_text(json.dumps({"old": {"release": "2.5.12"},
+                                                    "new": {"release": selection, "image": "test-pin"}}))
+                    else:
+                        self.assertEqual(selection, hashlib.sha256(path.read_bytes()).hexdigest())
+                        path.with_suffix(".receipt.json").write_text(json.dumps({
+                            "state": "accepted", "candidate_sha256": selection, "pages": [], "down": []}))
+                    return 0
+
+                def confirm(prompt):
+                    if answer == "changed":
+                        candidate.write_text("{}")
+                        return "y"
+                    return answer
+
+                info = json.dumps({"tag_name": "2.5.13", "draft": False, "prerelease": False})
+                with patch.dict(launcher.__globals__, EVIDENCE=Path(tmp), phase=phase,
+                                pins=lambda: {"release": "2.5.12"}, request=lambda url: (200, info)), \
+                        patch.object(sys, "argv", ["kuma-upgrade"]), patch.object(sys.stdin, "isatty", return_value=True), \
+                        patch("builtins.input", side_effect=confirm), patch("builtins.print"):
+                    if answer == "changed":
+                        with self.assertRaisesRegex(ValueError, "changed"):
+                            launcher()
+                    else:
+                        self.assertEqual(launcher(), 0)
+                self.assertEqual(phases, ["prepare", "apply"] if answer == "y" else ["prepare"])
 
 
 class ReleaseChecks(unittest.TestCase):

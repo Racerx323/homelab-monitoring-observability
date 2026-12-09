@@ -145,26 +145,24 @@ Confirm the labeled message at a destination, then inspect the next scheduled tr
 
 ### Prepare an application upgrade
 
-1. Review the [upstream release and migration notes](https://github.com/louislam/uptime-kuma/releases). Select a stable version with a published Linux ARM64 slim-rootless image. If it requires an intermediate upgrade or manual migration, handle that instruction as a separate release change. Check monitor types in the dashboard before scheduling. Push monitors and derived group monitors require an explicit freshness criterion before using this polling workflow.
-2. From the repository root on WSL, create a private operation directory. Set `release` to the reviewed version. Preparation contacts the public registry and writes the candidate to the workstation. The JSON includes the accepted and proposed release, immutable platform image digest, local image ID and tool hashes.
+From any directory in an interactive WSL terminal, run:
 
 ```bash
-umask 077
-install -d -m 0700 /home/aaron/code/.local-evidence/uptime-kuma
-work=$(mktemp -d /home/aaron/code/.local-evidence/uptime-kuma/application-upgrade.XXXXXXXX)
-candidate=$work/candidate.json
-ansible-playbook -i localhost, uptime-kuma/ansible/application-upgrade.yaml \
-  -e mode=prepare -e "candidate_file=$candidate" -e "selection=${release:?set the reviewed version}"
-sha256sum "$candidate"
+kuma-upgrade
 ```
 
-3. Review the printed pins against `application.release`, `application.image` and `application.local_image_id` in the [deployment manifest](../manifests/deployment.yaml). Schedule outside the 02:30 backup and host maintenance. Freeze monitor and status-page edits through acceptance. Confirm noninteractive administrative SSH from the workstation to the Pi and svmf with verified host keys. Obtain one approval for the exact candidate SHA-256, the temporary outage, the backup on svmf, the image switch and conditional data restoration.
-4. Set `approved_sha256` to the **reviewed** SHA-256. Run this command once and keep the workstation connected. The Pi worker continues independently if the workstation disconnects. It waits up to ten minutes for backup confirmation and two minutes for final workstation HTTPS confirmation, then starts recovery if needed.
+Review the proposed version, release notes, host, image and backup destination. Schedule outside the nightly backup and host maintenance, and pause administrative edits through acceptance. If upstream requires an intermediate migration, or you have push or group monitors whose freshness criteria need review, cancel and review the change separately.
+
+Press **Enter** to cancel or **y** to approve that exact candidate. Keep the workstation connected until it prints the result. An up-to-date installation exits before preparation. The launcher compares the accepted manifest pin during discovery; the Pi worker checks the running predecessor at admission. Each attempt has a private directory under `.local-evidence/uptime-kuma` with the candidate and playbook logs. Apply also writes a receipt. If interrupted during apply, inspect the receipt and Pi worker before another attempt.
+
+For a new workstation, install the [launcher](../operations/application-upgrade/kuma-upgrade) once as a symlink in a directory on PATH. From the monitoring repository root:
 
 ```bash
-ansible-playbook -i localhost, uptime-kuma/ansible/application-upgrade.yaml \
-  -e mode=apply -e "candidate_file=$candidate" -e "selection=${approved_sha256:?set the approved digest}"
+mkdir -p ~/.local/bin
+ln -s "$PWD/uptime-kuma/operations/application-upgrade/kuma-upgrade" ~/.local/bin/kuma-upgrade
 ```
+
+Use the existing workstation Ansible installation, system Python with PyYAML, and verified noninteractive administrative SSH to the Pi and svmf. The launcher invokes the same preparation and apply playbook from the checkout containing its source.
 
 ### Acceptance and recovery
 

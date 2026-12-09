@@ -9,7 +9,7 @@ remaining node/master acceptance requirements.
 
 All 15 packages selected by the accepted no-recommends simulation are already
 cached. Their exact version, architecture, size and SHA-256 match the existing
-installation manifest. The narrowed [package review manifest](../../../homelab-ntp/ntpsec/configs/munin-package-review.json)
+installation manifest. The ordered `munin` selection in the [common manifest](../../../homelab-ntp/ntpsec/configs/installation-assets.json)
 records the complete selection, including munin-common, munin-node and
 munin-plugins-core 2.0.76-5. No download or installation was needed for review.
 The retained archive inspection found maintainer scripts only in those three

@@ -1,0 +1,91 @@
+#!/usr/bin/python3 -I
+"""Review and run one pinned Kuma upgrade from the workstation."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from controller import pins
+from release import REPO, request, version
+
+REPOSITORY = HERE.parents[2]
+EVIDENCE = REPOSITORY.parent / ".local-evidence/uptime-kuma"
+
+
+def phase(mode, path, selection):
+    variables = {"mode": mode, "candidate_file": str(path), "selection": selection}
+    log = path.parent / f"{mode}.log"
+    print(f"{mode.capitalize()} log: {log}", flush=True)
+    with log.open("x") as output:
+        result = subprocess.run(
+            ["ansible-playbook", "-i", "localhost,", "uptime-kuma/ansible/application-upgrade.yaml",
+             "-e", json.dumps(variables)], cwd=REPOSITORY, stdout=output, stderr=subprocess.STDOUT,
+            env={**os.environ, "ANSIBLE_LOCAL_TEMP": str(path.parent / "ansible")})
+    return result.returncode
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.parse_args()
+    os.umask(0o077)
+    current = pins()["release"]
+    info = json.loads(request(f"https://api.github.com/repos/{REPO}/releases/latest")[1])
+    latest = info["tag_name"].removeprefix("v")
+    if info["draft"] or info["prerelease"]:
+        raise ValueError("GitHub returned an unpublished or prerelease candidate")
+    if version(latest) <= version(current):
+        print(f"Accepted version {current}. No newer stable release available.")
+        return 0
+    EVIDENCE.mkdir(parents=True, exist_ok=True, mode=0o700)
+    path = Path(tempfile.mkdtemp(prefix="application-upgrade.", dir=EVIDENCE)) / "candidate.json"
+    (path.parent / "ansible").mkdir()
+    if phase("prepare", path, latest):
+        raise RuntimeError("Preparation failed; see prepare.log")
+    raw = path.read_bytes()
+    spec = json.loads(raw)
+    if spec["old"]["release"] != current or spec["new"]["release"] != latest:
+        raise ValueError("Prepared versions differ from discovery")
+    approved = hashlib.sha256(raw).hexdigest()
+    print(f"Uptime Kuma on j2-svpi3bmf: {current} → {latest} (running version checked at admission)")
+    print(f"Release notes: https://github.com/{REPO}/releases/tag/{info['tag_name']}")
+    print(f"Image: {spec['new']['image']}\nCandidate SHA-256: {approved}")
+    print("Kuma stops for backup and restart. The backup is restored and checked on svmf.")
+    print("Failed acceptance triggers recovery. Keep this terminal open until completion.")
+    if not sys.stdin.isatty() or input("Upgrade now? [y/N] ").strip().lower() != "y":
+        print("Cancelled before apply.")
+        return 0
+    if path.read_bytes() != raw:
+        raise ValueError("Candidate changed after review; prepare and review again")
+    status = phase("apply", path, approved)
+    receipt = path.with_suffix(".receipt.json")
+    print(f"Evidence: {path.parent}")
+    if not receipt.is_file():
+        raise RuntimeError("Missing receipt; review apply.log before any further attempt")
+    result = json.loads(receipt.read_bytes())
+    state = result["state"]
+    if state in ("accepted", "restored") and result.get("candidate_sha256") == approved:
+        print(f"{state.capitalize()}. Running version: {latest if state == 'accepted' else current}")
+        if result.get("backup"):
+            print(f"Verified backup: svmf:/var/backups/uptime-kuma/{result['backup']}")
+        print(f"Pages checked: {len(result['pages'])}. Fresh DOWN monitors: {result['down']}.")
+    else:
+        print(f"Last recorded state: {state}. Inspect the receipt and apply.log before retrying.")
+    if status:
+        print("Controller reported failure. Review apply.log and the receipt.")
+    return status or int(state != "accepted" or result.get("candidate_sha256") != approved)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (KeyboardInterrupt, EOFError):
+        sys.exit("Interrupted. If apply started, inspect its evidence before another attempt.")
+    except (ValueError, OSError, RuntimeError, KeyError) as error:
+        sys.exit(str(error))

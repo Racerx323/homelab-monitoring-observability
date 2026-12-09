@@ -37,7 +37,7 @@ as a missing prerequisite; recheck current state within each new approved stage.
 | Review | Reconciled readiness | Still needed before execution |
 | --- | --- | --- |
 | [Node installation](ntp-node-installation-review.md) | Inventory/profile and master network/DNS accepted; installer payload locally qualified | v3 initially contained; separate classifier correction/start accepted all nine installed paths, literal listeners, independent IPv4/IPv6 TCP and NTP continuity. Receipt consumed; master polling remains separate |
-| [Job-success recording](../../../homelab-ntp/ntpsec/docs/monitoring-job-success-review.md) | Genuine hooks/helper installed and accepted at 12:02:25 CDT | Execution consumed; observe each actual scheduled completion independently; no jobs or synthetic records were invoked |
+| [Job-success recording](../node/profiles/ntp/README.md#producer-success-record-contract) | Genuine hooks/helper installed and accepted at 12:02:25 CDT | Execution consumed; observe each actual scheduled completion independently; no jobs or synthetic records were invoked |
 | [Master acceptance](ntp-master-acceptance-review.md) | Commissioning and exact repository reconciliation accepted; contacts none | October 21 16:00 observation accepts three scheduled cycles, fresh RRD updates and all 40 dual-family HTTPS requests. Both maintenance records absent (0/U), mail U; actual canonical source attribution, limits/transitions, delivered alerts, client coverage and persistence remain open |
 
 Node and producer preparation can proceed independently. Node acceptance may
