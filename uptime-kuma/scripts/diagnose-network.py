@@ -170,7 +170,7 @@ def preflight(expected):
     if data_dir.st_uid != 1000 or data_dir.st_gid != 1000 or stat.S_IMODE(data_dir.st_mode) != 0o700:
         raise ValueError('data ownership drift')
     props = successful(['systemctl', 'show', UNIT, '--property=MemoryHigh,MemoryMax,MemorySwapMax'])
-    if any(value not in props.splitlines() for value in ('MemoryHigh=268435456', 'MemoryMax=335544320', 'MemorySwapMax=0')):
+    if any(value not in props.splitlines() for value in ('MemoryHigh=infinity', 'MemoryMax=infinity', 'MemorySwapMax=infinity')):
         raise ValueError('application resource limit drift')
     for unit in ('uptime-kuma-network-diagnostic-containment.timer',
                  'uptime-kuma-network-diagnostic-containment.service',

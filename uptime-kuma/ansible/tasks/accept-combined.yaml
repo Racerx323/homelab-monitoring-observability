@@ -6,15 +6,15 @@
       - -c
       - |
         import json,pathlib,subprocess,time
-        expected={'uptime-kuma.service':(268435456,335544320),'uptime-kuma-loopback.service':(None,16777216)}
+        expected={'uptime-kuma.service':('max','max','max'),'uptime-kuma-loopback.service':(None,'16777216','0')}
         result={}
-        for unit,(high,maximum) in expected.items():
+        for unit,(high,maximum,swap) in expected.items():
             props=dict(x.split('=',1) for x in subprocess.check_output(['systemctl','show',unit,'--property=ActiveState,NRestarts,ControlGroup'],text=True).splitlines())
             assert props['ActiveState']=='active' and props['NRestarts']=='0', unit
             group=pathlib.Path('/sys/fs/cgroup')/props['ControlGroup'].lstrip('/')
             values={name:(group/name).read_text().strip() for name in ['memory.high','memory.max','memory.swap.max','memory.current','memory.peak','memory.events']}
-            assert int(values['memory.max'])==maximum and values['memory.swap.max']=='0', unit
-            if high is not None: assert int(values['memory.high'])==high, unit
+            assert values['memory.max']==maximum and values['memory.swap.max']==swap, unit
+            if high is not None: assert values['memory.high']==high, unit
             events=dict(line.split() for line in values['memory.events'].splitlines())
             assert all(events.get(k)=='0' for k in ['max','oom','oom_kill']), (unit,events)
             result[unit]=values

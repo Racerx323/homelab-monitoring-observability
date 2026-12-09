@@ -20,9 +20,9 @@
       - (kuma_runtime_observation.stdout | from_json).release == application.release
       - (kuma_runtime_observation.stdout | from_json).uid == application.uid
       - (kuma_runtime_observation.stdout | from_json).read_only_root
-      - (kuma_runtime_observation.stdout | from_json).limits['memory.max'] | int == resources.memory_max | human_to_bytes
-      - (kuma_runtime_observation.stdout | from_json).limits['memory.high'] | int == resources.memory_high | human_to_bytes
-      - (kuma_runtime_observation.stdout | from_json).limits['memory.swap.max'] == '0'
+      - (kuma_runtime_observation.stdout | from_json).limits['memory.max'] == 'max'
+      - (kuma_runtime_observation.stdout | from_json).limits['memory.high'] == 'max'
+      - (kuma_runtime_observation.stdout | from_json).limits['memory.swap.max'] == 'max'
       - (kuma_runtime_observation.stdout | from_json).limits['pids.max'] | int == resources.tasks_max
       - ((kuma_runtime_observation.stdout | from_json).limits['cpu.max'].split()[0] | int) / ((kuma_runtime_observation.stdout
         | from_json).limits['cpu.max'].split()[1] | int) == (resources.cpu_quota | regex_replace('%', '') | int)
@@ -48,7 +48,6 @@
       - (kuma_runtime_observation.stdout | from_json).counts.notification == 0
       - not (kuma_runtime_observation.stdout | from_json).authentication_disabled
       - (kuma_runtime_observation.stdout | from_json).memory_events.oom_kill == 0
-      - (kuma_runtime_observation.stdout | from_json).limits['memory.current'] | int < resources.memory_max | human_to_bytes
       - (kuma_runtime_observation.stdout | from_json).radio | selectattr('type', 'in', ['wlan', 'bluetooth']) |
         rejectattr('soft', 'equalto', 'blocked') | list | length == 0
       - (kuma_runtime_observation.stdout | from_json).network.methods == ['auto', 'auto']

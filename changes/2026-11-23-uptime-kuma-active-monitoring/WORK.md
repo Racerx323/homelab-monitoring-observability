@@ -97,3 +97,7 @@ Aaron approved activation on November 24. The installed service, timer and recei
 ## First scheduled backup accepted
 
 On November 25 at 02:30:18 CST the timer on svmf triggered the receiver. The service exited 0 and its invocation ID matched the restore journal entry for `2026-11-25.tar`. The archive was a 5,488,640-byte regular file owned by `kuma-backup`, mode 0600. The isolated restore counted 15 monitors, one status page, four groups, 15 memberships and 14 notification assignments, matching the attended baseline. At 02:47 CST the verifier recorded dashboard HTTP 200 and an enabled, active timer. Private receipt: `operational-receipts/nightly-activation-l5EgpUrl/first-scheduled.json`.
+
+## W-006 December 9 memory policy — Resolved
+
+Aaron authorized removal of the application memory limits after the dashboard stalled. The systemd reload updated the unit properties but left the running service cgroup capped. Applied the same settings directly to its three kernel controls and verified the container, service and parent slice. The main PID stayed stable. The previous Quadlet was saved beside the installed source with a timestamped suffix.

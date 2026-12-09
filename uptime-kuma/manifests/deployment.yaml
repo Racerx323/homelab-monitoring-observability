@@ -41,9 +41,10 @@ runtime:
     - golang-github-containers-common=0.62.2+ds1-2
     - libsubid5=1:4.17.4-2
 resources:
-  memory_high: 256M
-  memory_max: 320M
-  memory_swap_max: '0'
+  memory_high: infinity
+  memory_max: infinity
+  memory_swap_max: infinity
+  restore_memory_max: 320M
   cpu_quota: 200%
   tasks_max: 256
   tmpfs_size: 64m

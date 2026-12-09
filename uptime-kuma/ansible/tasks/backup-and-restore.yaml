@@ -126,7 +126,7 @@
         cmd: '{{ playbook_dir }}/../scripts/check-restore.py --image {{ application.local_image_id }} --archive
           {{ backup.node_directory }}/data.tar --archive-sha256 {{ kuma_backup_archive.stat.checksum }} --work-root
           {{ backup.restore_work_root }} --expected-active-users {{ (kuma_runtime_observation.stdout | from_json).counts.active_users
-          }} --expected-release {{ application.release }} --memory {{ resources.memory_max | lower }} --timezone
+          }} --expected-release {{ application.release }} --memory {{ resources.restore_memory_max | lower }} --timezone
           {{ application.timezone }}'
         executable: /usr/bin/python3
       register: kuma_restore_result

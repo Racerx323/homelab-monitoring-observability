@@ -37,3 +37,7 @@ Prepare one nightly off-node copy of the Pi’s complete Kuma data on svmf. Use 
 ## Execution and recovery
 
 The [accepted result](RESULT.md) records completion of this plan. For subsequent changes, review the affected checks, observation window, resource thresholds, alert destinations and recovery before activation. Preserve the manually configured monitors and status-page groups. Before applying a change, verify current settings and the recovery copy. If checks target the wrong service, alerts misroute, or the workload breaches the agreed limits, pause the new monitor, detach its notification route and verify dashboard health and prior configuration. A test must preserve service availability.
+
+## December 9 memory policy
+
+AC-005: Let Linux manage Kuma memory and swap on the dedicated Pi. Verify the persistent Quadlet and running cgroup hierarchy, Socket.IO and monitor activity. Preserve the auxiliary service budgets. Recovery would reapply the previous Quadlet and its three limits.

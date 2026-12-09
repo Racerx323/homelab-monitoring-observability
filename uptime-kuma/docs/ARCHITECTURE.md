@@ -27,12 +27,10 @@ existing services and radio-block policy. Network ownership remains with
 `homelab-network`; the application installer must not silently allocate or
 replace a LAN address. A missing intended address blocks final backend exposure.
 
-Accepted initial container budget: 256 MiB memory pressure threshold, 320 MiB
-hard memory limit, no container swap, at most two CPU cores of aggregate time,
-and 256 tasks. These are starting limits for the service foundation, not a claim
-about supported monitor count. Require a working memory cgroup controller and
-native target enforcement before accepting those limits. Any required boot
-correction and reboot must be part of the approved maintenance operation.
+Linux manages memory and swap for the Kuma service and its notification processes
+on the dedicated Pi. The service has no memory throttle, hard memory ceiling or
+swap ceiling. CPU quota is 200% and the task limit is 256. The loopback proxy,
+maintenance jobs and isolated restores have separate resource budgets.
 
 Use the upstream slim image without embedded Chromium or MariaDB. Do not build
 Node.js dependencies on the Pi. Use SQLite on local ext4 storage; no external
@@ -104,8 +102,7 @@ probe, and do not introduce load/ping/temperature reset triggers. Configuration
 adoption and real watchdog-expiry recovery proof remain separate claims.
 
 Include all resident foundation processes in the Pi's measured resource budget.
-The combined initial budget caps Kuma at 320 MiB and the
-needrestart scan at 96 MiB, plus a 16 MiB native loopback proxy. Require at least
+The needrestart scan has a 96 MiB limit and the native loopback proxy has a 16 MiB limit. Require at least
 624 MiB available before starting the stopped services; admit each scan separately
 using the staged policy below, preserving the 96 MiB observed reserve. This is an initial service-only
 budget, not monitor-load capacity proof. The earlier standalone Kuma startup
@@ -262,8 +259,7 @@ acceptance requirements; it never creates an administrator or edits application
 data to satisfy a precondition.
 
 The approved staged admission policy starts the stopped services only with at
-least 624 MiB available. Service caps remain Kuma 320 MiB and
-loopback proxy 16 MiB; the remaining allowance is a 96 MiB host reserve. Preserve
+least 624 MiB available. The loopback proxy has a 16 MiB ceiling. The host reserve target is 96 MiB. Preserve
 cumulative pressure counters, healthy requests, no max/OOM/OOM-kill events and no
 increasing pressure counters during settled acceptance. Actual Pi acceptance is
 required; local AMD64 fixtures establish only their exercised behavior.
@@ -286,7 +282,7 @@ average readings into a pass, or retry admission until a passing sample appears.
 
 Transient stages are serialized; restore never runs beside the source and the
 schedule is enabled last. The separate 32 MiB observer is active only for scans,
-not concurrently with restore or ingress. Core service caps, no-swap controls,
+not concurrently with restore or ingress. The auxiliary service caps,
 required foundation components and radio/network policy remain unchanged.
 
 This replaces the former 720 MiB simultaneous-cap admission model. It accepts

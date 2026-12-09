@@ -96,12 +96,25 @@ not authorize a restart or configuration change.
 ```bash
 sudo systemctl status uptime-kuma.service uptime-kuma-firewall.service --no-pager
 sudo podman logs --tail 100 uptime-kuma
-sudo systemctl show uptime-kuma.service -p NRestarts -p MemoryCurrent -p MemoryMax
+sudo systemctl show uptime-kuma.service -p NRestarts -p MemoryCurrent -p MemoryHigh -p MemoryMax -p MemorySwapMax
 sudo nft list table inet uptime_kuma
 ```
 
+On the dedicated Pi, expect `infinity` for all three Kuma memory limits. Monitor
+`MemAvailable` in `/proc/meminfo` and host OOM events during heavy workloads.
+After changing the Quadlet, verify the running cgroup as well. A systemd reload
+can update the displayed properties before the kernel limits take effect.
+
+```bash
+cg="/sys/fs/cgroup$(systemctl show uptime-kuma.service -p ControlGroup --value)"
+cat "$cg/memory.high" "$cg/memory.max" "$cg/memory.swap.max"
+```
+
+Expect `max` on all three lines. The loopback proxy and isolated restore checks
+retain their own limits.
+
 The service requires UID 1000, local persistent data, a read-only root filesystem,
-bounded resources/logs and no runtime socket mount. Record unexpected restarts,
+bounded CPU, task count and logs and no runtime socket mount. Record unexpected restarts,
 OOM events, guard changes, published addresses or management-routing changes in
 the ledger before dependent maintenance.
 
@@ -255,8 +268,7 @@ and dual-stack container network continue to govern backend access.
 
 Preflight requires the exact stopped diagnostic residue and existing guards,
 no new proxy units or conflicting permit, an installed root-owned systemd proxy
-binary and 528 MiB available. The 320 MiB application and 96 MiB observer caps
-remain unchanged; add 16 MiB for the proxy and retain the 96 MiB host reserve.
+binary and 528 MiB available. The diagnostic observer has a 96 MiB cap. Allow 16 MiB for the proxy and retain the 96 MiB host reserve.
 New continuations use staged admission, requiring later combined target
 qualification rather than inferring capacity from an isolated trial.
 

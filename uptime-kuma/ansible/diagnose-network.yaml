@@ -181,9 +181,9 @@
               - "'Restart=no' in kuma_diag_effective.stdout_lines"
               - "'RuntimeMaxUSec=4min' in kuma_diag_effective.stdout_lines"
               - "'TimeoutStopUSec=20s' in kuma_diag_effective.stdout_lines"
-              - "'MemoryHigh=268435456' in kuma_diag_effective.stdout_lines"
-              - "'MemoryMax=335544320' in kuma_diag_effective.stdout_lines"
-              - "'MemorySwapMax=0' in kuma_diag_effective.stdout_lines"
+              - "'MemoryHigh=infinity' in kuma_diag_effective.stdout_lines"
+              - "'MemoryMax=infinity' in kuma_diag_effective.stdout_lines"
+              - "'MemorySwapMax=infinity' in kuma_diag_effective.stdout_lines"
         - name: Arm independent native containment before issuing a permit
           ansible.builtin.command:
             argv:
