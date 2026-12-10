@@ -24,7 +24,7 @@ native Munin/Apache host svmf; Apprise/Mailrise remain Podman services there.
 | --- | --- | --- |
 | Network | Static master 10.1.3.83/22 and fd36:5aa8:6971:1::83/64; actual .83/::83 NTP route sources, RA global/default route and original generated ULA retained | [Committed 09:58:00 CDT](/home/aaron/code/.local-evidence/homelab-network/current/svmf-static-network-20261021-v1/outcome.md), archive 935f60fd1dab11fa3a209efb98be40b3657143c2b9148065a8640db0ac160b8e; physical reboot/renewal persistence unobserved |
 | DNS | munin/svmf A .83, AAAA ::83 and canonical IPv4/IPv6 PTR to svmf; node/loopback/VIP family answers and paired DNS/Caddy health passed | [Accepted 10:12:30 CDT](/home/aaron/code/.local-evidence/homelab-dns/current/munin-svmf-dns-deployment-20261021-v1/outcome.md), archive 81d6544c533baa2592c9e63c093f2be2f403400309ffc244fb0561840a827e30; client cache/FQDN SSH refresh unaccepted |
-| Dashboard transport | Native Apache, verified HTTPS for munin.local.theama.co on 443; HTML, /static/style-new.css and sampled CGI PNG passed both intended literals | Network terminal checks above; [vhost authority](../../Apache2/configs/001-munin.theama.co-ssl.conf); sampled graph does not prove freshness or j2 metrics |
+| Dashboard transport | Native Apache, verified HTTPS for munin.local.theama.co on 443; HTML, /static/style-new.css and sampled CGI PNG passed both intended literals | Network terminal checks above; [vhost authority](../../../homelab-server-configs/Apache2/configs/001-munin.theama.co-ssl.conf); sampled graph does not prove freshness or j2 metrics |
 
 These consumed operations require no replay. The old generated ULA is retained
 for existing consumers, but is excluded from new node allowlists. The exact

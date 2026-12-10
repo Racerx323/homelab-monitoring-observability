@@ -7,10 +7,10 @@ and guarded backend are accepted; the Caddy route and private HTTPS application 
 
 The [Munin component](Munin/README.md) contains node plugin source, plugin
 settings, candidate profiles, and the master-configuration contract. The
-`Apache2/` directory owns the supplied Munin vhost and its
-[IPv6 access review](Apache2/docs/munin-ipv6-access-review.md). Its four ULA ACL
+`homelab-server-configs/Apache2` directory owns the supplied Munin vhost and its
+[IPv6 access review](../homelab-server-configs/Apache2/docs/munin-ipv6-access-review.md). Its four ULA ACL
 additions were deployed through an approved
-[sealed Apache transaction](Apache2/docs/acl-deployment.md), with sampled
+[sealed Apache transaction](../homelab-server-configs/Apache2/docs/acl-deployment.md), with sampled
 IPv4/IPv6 HTML/CSS/PNG acceptance. That consumed approval grants no further
 live authority; static networking, DNS and fleet monitoring remain separate.
 

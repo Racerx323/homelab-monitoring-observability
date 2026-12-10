@@ -30,8 +30,8 @@ for new node allowlists/polling. No replay of network or DNS deployment is neede
 Physical reboot/renewal persistence and external client refresh remain open.
 
 Munin is served by native Apache, with the repository-owned
-[vhost](../../Apache2/configs/001-munin.theama.co-ssl.conf) and accepted
-[IPv6 ACL deployment](../../Apache2/docs/acl-deployment.md). Verified HTTPS on
+[vhost](../../../homelab-server-configs/Apache2/configs/001-munin.theama.co-ssl.conf) and accepted
+[IPv6 ACL deployment](../../../homelab-server-configs/Apache2/docs/acl-deployment.md). Verified HTTPS on
 443 for `munin.local.theama.co` passed through both intended literals after
 static-network commit: `/`, `/static/style-new.css` and the sampled
 `/munin-cgi/munin-cgi-graph/J1-SVMF/J1-SVMF/apache_accesses-day.png`.

@@ -117,7 +117,7 @@ ExecStart=/usr/bin/rrdcached -g -m 0660 -l unix:/run/munin-rrdcached/rrdcached.s
     key.chmod(0o600);(certdir/'STAR_local_theama_co.ca-bundle').write_bytes(cert.read_bytes())
     run(['a2enmod','ssl','rewrite','fcgid']);run(['a2dissite','000-default'])
     vhost=Path('/etc/apache2/sites-available/001-munin.theama.co-ssl.conf')
-    vhost.write_bytes((ROOT.parent/'Apache2/configs/001-munin.theama.co-ssl.conf').read_bytes())
+    vhost.write_bytes((ROOT.parents[1]/'homelab-server-configs/Apache2/configs/001-munin.theama.co-ssl.conf').read_bytes())
     link=Path('/etc/apache2/sites-enabled')/vhost.name
     if not link.exists():link.symlink_to(vhost)
     run(['systemctl','restart','munin-node.service']);run(['systemctl','restart','apache2.service'])
