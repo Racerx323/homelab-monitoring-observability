@@ -74,7 +74,7 @@ copies of fleet configuration. Installing Kuma does not establish host readiness
 | Requirement | Configuration authority | Required disposition |
 | --- | --- | --- |
 | needrestart | [Needrestart](../../../homelab-server-configs/Needrestart/README.md) | Install package and owner script/cron policy; qualify Debian 13 and Pi 3B+ kernel reporting before enabling daily 05:30 execution. No Pi 5 kernel filter by inference. |
-| msmtp | [Fleet mail owner](../../../homelab-dns/msmtp/docs/FLEET_AUDIT_STANDARDIZATION_PROMPT.md) | Install msmtp and the sendmail-compatible frontend. Resolve consumer account selection explicitly; preserve unrelated accounts and aliases. |
+| msmtp | [Fleet mail owner](../../../homelab-server-configs/msmtp/docs/FLEET_AUDIT_STANDARDIZATION_PROMPT.md) | Install msmtp and the sendmail-compatible frontend. Resolve consumer account selection explicitly; preserve unrelated accounts and aliases. |
 | watchdog | [Fleet watchdog policy](../../../homelab-server-configs/watchdog/docs/FLEET-POLICY.md) | Discover hardware and current device owner; prefer qualified systemd manager coverage. A Debian watchdog daemon is an exception requiring exclusive ownership, not an automatic additional package. |
 | Notification transport | [Apprise API and Mailrise](../../../homelab-notification/apprise-api/README.md) | Consume the existing shared services; do not deploy duplicate notification servers on this Pi. |
 

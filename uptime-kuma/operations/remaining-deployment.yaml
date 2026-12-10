@@ -94,7 +94,7 @@ installation:
     - perl-openssl-defaults=7+b2
     - podman=5.4.2+ds1-2+b2
 fleet_server_root: '{{ playbook_dir }}/../../../homelab-server-configs'
-fleet_mail_root: '{{ playbook_dir }}/../../../homelab-dns'
+fleet_mail_root: '{{ fleet_server_root }}'
 preserve_accepted_prerequisites: true
 preserve_installed_foundation: true
 continuation:

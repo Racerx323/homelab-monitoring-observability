@@ -26,6 +26,10 @@ restoration. Keep the accepted mirror separate from future candidates. The
 [synchronizer](../scripts/sync_master_baseline.py) imports verified private
 captures after scanning their exact bytes and reports drift without target access.
 
+The master loads the [J2-svpi3bmf registration](configs/munin-conf.d/j2-svpi3bmf.conf)
+from `/etc/munin/munin-conf.d/j2-svpi3bmf.conf`. The include keeps the main
+configuration's alert-gate inode and digest intact.
+
 [Registration/contact configuration](configs/j2-svntp1.conf.example) and
 [plugin privileges](configs/ntp-transport.plugin-conf.example) are merge inputs,
 not complete replacements for `/etc/munin/munin.conf` or existing node settings.
