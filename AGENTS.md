@@ -30,7 +30,11 @@ Munin artifacts.
   master mutation, package installation, or restart. Obtain one scoped approval
   for each live node or master stage. That approval may cover its exact
   preflight, change, readback, polling, and rollback path; it does not authorize
-  another stage. Do not require command-by-command approval within that scope.
+  another stage. A single proposal may enumerate separately bounded node
+  stages in pilot order when each is explicitly covered and the runner allows
+  it. Verify capacity and acceptance before advancing. Halt on failure. List
+  permitted corrections up front. Preserve exact bundle and single-use gates.
+  Supply verified identities from the reviewed record without a second prompt.
   Apply node changes one node at a time. Keep operation evidence separate from
   architecture docs. Define a hash-bound deployment bundle only when a live
   installer and its approval workflow exist.

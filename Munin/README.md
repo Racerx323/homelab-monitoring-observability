@@ -44,6 +44,13 @@ for `j2-svntp1`; that desired assignment does not deploy it. The
 [NTP candidate](node/profiles/ntp/README.md) now has an explicit metric/privilege
 selection and locally qualified installer payload. No hosts are selected here.
 
+For first installations and updates, present the node or master stage,
+its archive identity, peer requirements and recovery limits together.
+Bind the operator reply to the exact reviewed archive. Supply its digest
+from the retained review when invoking the frozen runner. Stop on drift,
+expiry or consumption. Do not ask for an extra checksum confirmation.
+Node acceptance does not authorize contact activation or test delivery.
+
 When a deployment workflow is approved, it should install custom plugin source
 as executable files under `/usr/local/munin/lib/plugins`, link only the selected
 names into `/etc/munin/plugins`, install the selected settings into

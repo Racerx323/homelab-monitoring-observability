@@ -6,6 +6,11 @@ Use [operations](docs/OPERATIONS.md) to prepare an installation or recover it.
 The [change record](../changes/2026-12-14-netdata/WORK.md) tracks qualification
 and rollout. Definitions here do not establish live service.
 
+For fresh installations and updates, supply the package comparison tool
+with the expected digest from the independently reviewed record. Use the
+same identity for the covered comparison without another operator prompt.
+A match alone grants no installation or removal authority.
+
 Inventory and package preparation belong to
 [server configuration](../../homelab-server-configs/foundation/README.md#netdata).
 The adjacent checkout must retain that repository name.
