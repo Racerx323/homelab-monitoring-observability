@@ -1,0 +1,7 @@
+[stream]
+    enabled = yes
+    destination = {{ fqdn }}:{{ fleet.stream_port }}:SSL
+    api key = {{ peer.key }}
+    ssl skip certificate verification = no
+    CAfile = /etc/netdata/ssl/parent-ca.pem
+    enable compression = yes

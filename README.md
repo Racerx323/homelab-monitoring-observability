@@ -1,6 +1,10 @@
 # Homelab monitoring and observability
 
-This repository owns fleet Munin configuration and the
+The [Netdata](netdata/README.md) Parent runs on svmf. Caddy serves the
+[LAN dashboard](https://netdata.local.theama.co) over IPv4 and IPv6.
+Sign in through Netdata Cloud to view charts. Child enrollment is pending.
+
+This repository also owns fleet Munin configuration and the
 [Uptime Kuma application](uptime-kuma/README.md). Munin profiles remain candidates
 unless their component records state live acceptance. Uptime Kuma service foundation
 and guarded backend are accepted; the Caddy route and private HTTPS application acceptance are accepted; DNS and ordinary-name HTTPS over both address families were accepted November 12, 2026. There is no Prometheus, Grafana, or Alertmanager configuration here.

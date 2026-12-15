@@ -1,0 +1,51 @@
+---
+# Import only after the caller has reviewed the full delta, established
+# package controls, disabled independent updates and staged a private cache.
+- name: Load selected Netdata package identities
+  ansible.builtin.include_vars:
+    file: "{{ netdata_component }}/manifests/packages.yaml"
+    name: netdata_packages
+
+- name: Resolve host-specific Netdata roots
+  ansible.builtin.import_tasks: "{{ fleet_server_root }}/foundation/ansible/netdata.yaml"
+  vars:
+    netdata_phase: prepare
+
+- name: Check single-host scope and signed package selection
+  ansible.builtin.assert:
+    that:
+      - ansible_play_hosts_all | length == 1
+      - inventory_hostname == foundation.inventory_key
+      - netdata_version == netdata_packages.version
+      - netdata_archives is match('^/[^ ]+/$')
+      - netdata_reviewed_delta | length > 0
+
+- name: Verify Agent and updater containment
+  ansible.builtin.import_tasks: start-guard.yaml
+
+- name: Recheck all archives inside the guarded window
+  ansible.builtin.import_tasks: check-cache.yaml
+
+- name: Simulate offline installation against the approved cache
+  ansible.builtin.command:
+    argv: "{{ ['apt-get', '--simulate', '--no-download', '--no-remove', '-o', 'Dir::Cache::archives=' + netdata_archives, 'install'] + netdata_roots.stdout_lines }}"
+  environment:
+    LC_ALL: C
+  changed_when: false
+  register: netdata_simulation
+
+- name: Stop on package drift
+  ansible.builtin.assert:
+    that:
+      - netdata_simulation.stdout_lines | select('match', '^(Inst|Conf|Remv) ') | list == netdata_reviewed_delta
+      - netdata_reviewed_delta | select('match', '^Inst ') | list | length == netdata_review.archives_sha256 | length
+      - netdata_reviewed_delta | select('match', '^Remv ') | list | length == 0
+
+- name: Apply the reviewed offline selection under existing package controls
+  ansible.builtin.command:
+    argv: "{{ ['apt-get', '--yes', '--no-download', '--no-remove', '-o', 'Dir::Cache::archives=' + netdata_archives, 'install'] + netdata_roots.stdout_lines }}"
+  environment:
+    LC_ALL: C
+    DEBIAN_FRONTEND: noninteractive
+    NEEDRESTART_SUSPEND: '1'
+  changed_when: true

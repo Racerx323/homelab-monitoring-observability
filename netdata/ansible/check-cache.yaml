@@ -1,0 +1,9 @@
+---
+- name: Check every reviewed archive and reject unreviewed cache entries
+  ansible.builtin.script:
+    cmd: >-
+      {{ (netdata_component + '/verify_cache.py') | quote }}
+      {{ netdata_archives | quote }} {{ netdata_review.archives_sha256 | to_json | quote }}
+      {{ netdata_reviewed_delta | to_json | quote }}
+    executable: /usr/bin/python3
+  changed_when: false

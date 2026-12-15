@@ -1,0 +1,11 @@
+---
+- name: Parse configuration tasks without executing them
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    fleet_server_root: "{{ playbook_dir }}/../../../homelab-server-configs"
+  tasks:
+    - name: Parse the complete guarded Parent phase
+      ansible.builtin.import_tasks: ../ansible/bound-parent.yaml
+      when: false

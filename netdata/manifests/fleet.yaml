@@ -1,0 +1,5 @@
+---
+pilot: j2-svpi4mf
+parent_ipv4: 10.1.3.83
+admin_port: 19998
+stream_port: 19999

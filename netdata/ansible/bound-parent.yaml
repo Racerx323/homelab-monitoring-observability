@@ -1,0 +1,91 @@
+---
+# Import after admission, before the existing contained package phase.
+- name: Require the admitted Parent and distinct recovery baseline
+  ansible.builtin.assert:
+    that:
+      - ansible_play_hosts_all | length == 1
+      - inventory_hostname == 'svmf'
+      - ansible_hostname | lower == 'j1-svmf'
+      - foundation.inventory_key == inventory_hostname
+      - netdata_before is abs
+      - netdata_observation_dir is abs
+      - not ansible_check_mode
+
+- name: Inspect current package identities without changing selections
+  ansible.builtin.command:
+    argv: [/usr/bin/dpkg-query, -W, '-f=${Package}\t${Architecture}\t${Version}\t${db:Status-Abbrev}\n']
+    expand_argument_vars: false
+  register: netdata_current
+  changed_when: false
+  no_log: true
+
+- name: Allocate a fresh controller readback file
+  ansible.builtin.tempfile:
+    state: file
+    path: "{{ netdata_observation_dir }}"
+    prefix: current-
+  delegate_to: localhost
+  become: false
+  register: netdata_current_file
+
+- name: Check admitted package baseline against the native receipt
+  block:
+    - name: Preserve the current inventory privately
+      ansible.builtin.copy:
+        dest: "{{ netdata_current_file.path }}"
+        content: "{{ netdata_current.stdout }}\n"
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+      no_log: true
+
+    - name: Check independent admission and transaction digests
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        checksum_algorithm: sha256
+        follow: false
+      loop:
+        - {path: "{{ netdata_before }}", sha: "{{ netdata_before_sha256 }}"}
+        - {path: "{{ netdata_review_path }}", sha: "{{ netdata_review_sha256 }}"}
+      register: netdata_binding_input
+      delegate_to: localhost
+      become: false
+      failed_when: not netdata_binding_input.stat.isreg | default(false) or netdata_binding_input.stat.checksum != item.sha
+
+    - name: Derive approved actions from retained evidence
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -B
+          - "{{ netdata_component }}/bind_parent.py"
+          - "{{ netdata_binding }}"
+          - "{{ netdata_review_path }}"
+          - "{{ netdata_native_receipts }}"
+          - "{{ netdata_binding_sha256 }}"
+          - --before
+          - "{{ netdata_before }}"
+          - --current
+          - "{{ netdata_current_file.path }}"
+      register: netdata_bound
+      delegate_to: localhost
+      become: false
+      changed_when: false
+
+    - name: Prevent caller overrides of the verified delta
+      ansible.builtin.set_fact:
+        netdata_reviewed_delta: "{{ (netdata_bound.stdout | from_json).netdata_reviewed_delta }}"
+
+    - name: Confirm effective comparison
+      ansible.builtin.assert:
+        that: netdata_reviewed_delta == (netdata_bound.stdout | from_json).netdata_reviewed_delta
+
+  always:
+    - name: Retire the temporary readback only
+      ansible.builtin.file:
+        path: "{{ netdata_current_file.path }}"
+        state: absent
+      delegate_to: localhost
+      become: false
+
+- name: Run the verified contained package phase
+  ansible.builtin.import_tasks: parent-packages.yaml

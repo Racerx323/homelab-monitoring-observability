@@ -1,0 +1,107 @@
+---
+# The service masks persist after the temporary denial is retired.
+- name: Refuse an existing start policy including a broken symlink
+  ansible.builtin.stat:
+    path: /usr/sbin/policy-rc.d
+    follow: false
+  register: prior_policy
+  failed_when: prior_policy.stat.exists
+
+- name: Reserve private staging beside the policy destination
+  ansible.builtin.tempfile:
+    state: directory
+    path: /usr/sbin
+    prefix: .netdata-policy-
+  register: policy_stage
+
+- name: Limit the temporary policy to this package window
+  block:
+    - name: Stage the exact foundation denial
+      ansible.builtin.copy:
+        src: "{{ fleet_server_root }}/foundation/templates/deny-package-starts"
+        dest: "{{ policy_stage.path }}/deny"
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Capture the owned denial identity
+      ansible.builtin.stat:
+        path: "{{ policy_stage.path }}/deny"
+        checksum_algorithm: sha256
+      register: owned_policy
+
+    - name: Publish without replacing a concurrently created policy
+      ansible.builtin.command:
+        argv: [/usr/bin/ln, -T, "{{ policy_stage.path }}/deny", /usr/sbin/policy-rc.d]
+      register: policy_link
+      changed_when: true
+
+    - name: Run guarded package tasks
+      ansible.builtin.import_tasks: install.yaml
+
+    - name: Check boot continuity after package changes
+      ansible.builtin.command:
+        argv: [/usr/bin/cat, /proc/sys/kernel/random/boot_id]
+      register: netdata_boot_after
+      changed_when: false
+      failed_when: netdata_boot_after.rc != 0 or netdata_boot_after.stdout != netdata_admitted_boot
+
+    - name: Stop on package audit residue
+      ansible.builtin.command:
+        argv: [/usr/bin/dpkg, --audit]
+      register: netdata_audit
+      changed_when: false
+      failed_when: netdata_audit.rc != 0 or netdata_audit.stdout != '' or netdata_audit.stderr != ''
+
+    - name: Verify the installed set against every approved archive
+      ansible.builtin.command:
+        argv: >-
+          {{ ['/usr/bin/dpkg-query', '-W',
+              '-f=${db:Status-Eflag} ${db:Status-Status} ${Package}_${Version}_${Architecture}.deb\n']
+             + (netdata_review.archives_sha256.keys() | map('split', '_') | map('first') | list) }}
+        expand_argument_vars: false
+      register: netdata_readback
+      changed_when: false
+      failed_when: >-
+        netdata_readback.rc != 0 or
+        netdata_readback.stdout_lines | sort !=
+        netdata_review.archives_sha256.keys() | map('regex_replace', '^', 'ok installed ') | sort
+
+    - name: Configure with persistent masks and policy still present
+      ansible.builtin.import_tasks: configure.yaml
+
+  always:
+    - name: Remove only the unchanged denial created by this operation
+      when: policy_link is defined and policy_link is changed and policy_link is succeeded
+      block:
+        - name: Hold cleanup on unexpected policy identity or content
+          ansible.builtin.stat:
+            path: /usr/sbin/policy-rc.d
+            follow: false
+            checksum_algorithm: sha256
+          register: current_policy
+          failed_when: >-
+            not current_policy.stat.isreg | default(false) or
+            current_policy.stat.dev != owned_policy.stat.dev or
+            current_policy.stat.inode != owned_policy.stat.inode or
+            current_policy.stat.checksum != owned_policy.stat.checksum or
+            current_policy.stat.uid != owned_policy.stat.uid or
+            current_policy.stat.gid != owned_policy.stat.gid or
+            current_policy.stat.mode != owned_policy.stat.mode
+
+        - name: Restore the original absent policy
+          ansible.builtin.file:
+            path: /usr/sbin/policy-rc.d
+            state: absent
+
+        - name: Confirm temporary policy removal
+          ansible.builtin.stat:
+            path: /usr/sbin/policy-rc.d
+            follow: false
+          register: restored_policy
+          failed_when: restored_policy.stat.exists
+
+    - name: Retire only this window's staging directory
+      ansible.builtin.file:
+        path: "{{ policy_stage.path }}"
+        state: absent

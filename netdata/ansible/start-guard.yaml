@@ -1,0 +1,40 @@
+---
+- name: Check the foundation start denial without executing target code
+  ansible.builtin.stat:
+    path: /usr/sbin/policy-rc.d
+    follow: false
+    checksum_algorithm: sha256
+  register: netdata_policy
+  failed_when: >-
+    not netdata_policy.stat.isreg | default(false) or
+    netdata_policy.stat.uid != 0 or netdata_policy.stat.gid != 0 or
+    netdata_policy.stat.mode != '0755' or
+    netdata_policy.stat.checksum !=
+    (lookup('ansible.builtin.file', fleet_server_root + '/foundation/templates/deny-package-starts', rstrip=false) | hash('sha256'))
+
+- name: Reject masks Debian's helper could remove
+  ansible.builtin.stat:
+    path: /var/lib/systemd/deb-systemd-helper-masked/netdata.service
+    follow: false
+  register: netdata_owned_mask
+  failed_when: netdata_owned_mask.stat.exists
+
+- name: Require persistent masks through package configuration
+  ansible.builtin.stat:
+    path: "/etc/systemd/system/{{ item }}"
+    follow: false
+  loop: [netdata.service, netdata-updater.service, netdata-updater.timer]
+  register: netdata_persistent_mask
+  failed_when: >-
+    not netdata_persistent_mask.stat.islnk | default(false) or
+    netdata_persistent_mask.stat.lnk_target != '/dev/null'
+
+- name: Confirm effective startup and updater containment
+  ansible.builtin.command:
+    argv: [systemctl, show, "{{ item }}", -p, ActiveState, -p, LoadState]
+  loop: [netdata.service, netdata-updater.service, netdata-updater.timer]
+  register: netdata_mask
+  changed_when: false
+  failed_when: >-
+    netdata_mask.rc != 0 or 'ActiveState=inactive' not in netdata_mask.stdout_lines
+    or 'LoadState=masked' not in netdata_mask.stdout_lines

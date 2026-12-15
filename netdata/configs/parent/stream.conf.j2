@@ -1,0 +1,14 @@
+[stream]
+    enabled = no
+{% for name, peer in peers.items() %}
+
+# {{ name }}
+[{{ peer.key }}]
+    enabled = yes
+    allow from = {{ peer.sources | join(' ') }}
+    db = dbengine
+    health enabled = yes
+    enable compression = yes
+    enable replication = yes
+    replication period = 1h
+{% endfor %}

@@ -1,0 +1,65 @@
+---
+# Imported by the admitted, single-host operation after sources, backups
+# and persistent masks are established. Ends contained, without activation.
+- name: Load the exact approved review bytes on the controller
+  ansible.builtin.set_fact:
+    netdata_review_text: "{{ lookup('ansible.builtin.file', netdata_review_path, rstrip=false) }}"
+
+- name: Verify externally bound review identity
+  ansible.builtin.assert:
+    that:
+      - netdata_review_text | hash('sha256') == netdata_review_sha256
+      - ansible_play_hosts_all | length == 1
+      - inventory_hostname == 'svmf'
+      - foundation.inventory_key == inventory_hostname
+      - not ansible_check_mode
+
+- name: Read the verified package closure
+  ansible.builtin.set_fact:
+    netdata_review: "{{ netdata_review_text | from_yaml }}"
+
+- name: Require the reviewed Parent and release
+  ansible.builtin.assert:
+    that:
+      - netdata_review.inventory_key == inventory_hostname
+      - netdata_candidate is abs
+      - netdata_candidate | basename == inventory_hostname
+      - "'netdata' in foundation.host_components"
+      - netdata_review.hostname | lower == ansible_hostname | lower
+      - netdata_review.release == ansible_distribution_release
+      - netdata_review.architecture == 'arm64'
+      - ansible_architecture == 'aarch64'
+      - netdata_review.archives_sha256 | length > 0
+      - netdata_archives is match('^/[a-zA-Z0-9_./-]+/$')
+      - netdata_reviewed_delta | length > 0
+
+- name: Check continuity before temporary controls
+  ansible.builtin.command:
+    argv: [/usr/bin/cat, /proc/sys/kernel/random/boot_id]
+  register: netdata_boot
+  changed_when: false
+  failed_when: netdata_boot.rc != 0 or netdata_boot.stdout != netdata_admitted_boot
+
+- name: Verify the full cache before changing controls
+  ansible.builtin.import_tasks: check-cache.yaml
+
+- name: Require the reviewed render before changing controls
+  ansible.builtin.stat:
+    path: "{{ netdata_candidate }}/{{ item.key }}"
+    checksum_algorithm: sha256
+    follow: false
+  delegate_to: localhost
+  become: false
+  loop: "{{ netdata_review.render_sha256 | dict2items }}"
+  register: netdata_render
+  failed_when: not netdata_render.stat.isreg | default(false) or netdata_render.stat.checksum != item.value
+
+- name: Require the operator's verified handoff before package mutation
+  ansible.builtin.command:
+    argv: [/usr/bin/python3, -B, "{{ netdata_component }}/verify_parent_tls.py", "{{ netdata_candidate }}", "{{ netdata_leaf_sha256 }}"]
+  delegate_to: localhost
+  become: false
+  changed_when: false
+
+- name: Apply packages and configuration inside the guarded window
+  ansible.builtin.import_tasks: package-window.yaml

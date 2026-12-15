@@ -1,0 +1,37 @@
+---
+- name: Qualify the common preparation tasks locally
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    fleet_server_root: "{{ playbook_dir }}/../../../homelab-server-configs"
+    ansible_architecture: aarch64
+    ansible_hostname: J1-SVMF
+    ansible_distribution_release: bookworm
+    netdata_version: '1.2.3'
+    netdata_phase: prepare
+    foundation:
+      inventory_key: svmf
+      host_components: [netdata]
+  tasks:
+    - name: Load the shared preparation path
+      ansible.builtin.import_tasks: "{{ fleet_server_root }}/foundation/ansible/netdata.yaml"
+    - name: Check the exact package input
+      ansible.builtin.assert:
+        that: netdata_roots.stdout_lines == ['netdata:arm64=1.2.3', 'netdata-plugin-systemd-journal:arm64=1.2.3', 'netdata-plugin-go:arm64=1.2.3']
+    - name: Check that wrong hosts stop before selection
+      block:
+        - name: Attempt mismatched host selection
+          ansible.builtin.import_tasks: "{{ fleet_server_root }}/foundation/ansible/netdata.yaml"
+          vars:
+            ansible_hostname: wrong-host
+      rescue:
+        - name: Require identity rejection
+          ansible.builtin.assert:
+            that: "'ansible_hostname' in ansible_failed_result.assertion"
+        - name: Record rejection
+          ansible.builtin.set_fact:
+            wrong_host_rejected: true
+    - name: Require failed selection
+      ansible.builtin.assert:
+        that: wrong_host_rejected | default(false)

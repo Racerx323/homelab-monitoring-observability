@@ -1,0 +1,91 @@
+---
+# Import only inside a single-host operation with verified backup and
+# first-start controls. No package installation or service start here.
+- name: Verify installed package and host selection before configuration
+  ansible.builtin.import_tasks: "{{ fleet_server_root }}/foundation/ansible/netdata.yaml"
+  vars:
+    netdata_phase: accept
+
+- name: Require a single selected host and its reviewed private files
+  ansible.builtin.assert:
+    that:
+      - ansible_play_hosts_all | length == 1
+      - inventory_hostname == foundation.inventory_key
+      - netdata_candidate | basename == foundation.inventory_key
+      - netdata_candidate is abs
+      - (netdata_host.netdata.profile == 'parent') == (inventory_hostname == 'svmf')
+      - lookup('ansible.builtin.file', netdata_candidate + '/inventory-key') == inventory_hostname
+
+- name: Verify Agent and updater containment
+  ansible.builtin.import_tasks: start-guard.yaml
+
+- name: Verify the reviewed wildcard pair on the controller before transfer
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/python3
+      - -B
+      - "{{ netdata_component }}/verify_parent_tls.py"
+      - "{{ netdata_candidate }}"
+      - "{{ netdata_leaf_sha256 }}"
+  delegate_to: localhost
+  become: false
+  changed_when: false
+  when: netdata_host.netdata.profile == 'parent'
+
+- name: Check Parent TLS access (initial)
+  ansible.builtin.script:
+    cmd: "{{ (netdata_component + '/check_parent_access.py') | quote }} initial"
+    executable: /usr/bin/python3
+  changed_when: false
+  when: netdata_host.netdata.profile == 'parent'
+
+- name: Create managed Netdata configuration directories
+  ansible.builtin.file:
+    path: "/etc/netdata/{{ item }}"
+    owner: root
+    group: netdata
+    mode: '0750'
+    state: directory
+  loop: [ssl, go.d]
+
+- name: Check Parent TLS access (ready)
+  ansible.builtin.script:
+    cmd: "{{ (netdata_component + '/check_parent_access.py') | quote }} ready"
+    executable: /usr/bin/python3
+  changed_when: false
+  when: netdata_host.netdata.profile == 'parent'
+
+- name: Install reviewed host configuration and role-specific trust files
+  ansible.builtin.copy:
+    src: "{{ netdata_candidate }}/{{ item }}"
+    dest: "/etc/netdata/{{ 'ssl/' if item.endswith(('.pem', '.key')) else '' }}{{ item }}"
+    owner: root
+    group: netdata
+    mode: '0640'
+  loop: "{{ ['netdata.conf', 'stream.conf'] + (['parent.key', 'parent.pem'] if netdata_host.netdata.profile == 'parent' else ['parent-ca.pem']) }}"
+  no_log: true
+  diff: false
+
+- name: Check Parent TLS access (installed)
+  ansible.builtin.script:
+    cmd: "{{ (netdata_component + '/check_parent_access.py') | quote }} installed"
+    executable: /usr/bin/python3
+  changed_when: false
+  when: netdata_host.netdata.profile == 'parent'
+
+- name: Configure only the reviewed Nautobot pilot HTTP job
+  ansible.builtin.copy:
+    src: "{{ netdata_candidate }}/httpcheck.conf"
+    dest: /etc/netdata/go.d/httpcheck.conf
+    owner: root
+    group: netdata
+    mode: '0640'
+  when: inventory_hostname == 'j2-svpi4mf'
+
+- name: Disable anonymous statistics independently of the Cloud claim
+  ansible.builtin.copy:
+    content: ''
+    dest: /etc/netdata/.opt-out-from-anonymous-statistics
+    owner: root
+    group: root
+    mode: '0644'

@@ -1,0 +1,14 @@
+---
+# Candidate roots from signed stable Packages indexes. No deployment receipt.
+version: '2.13.0'
+architecture: arm64
+signer: 6E155DC153906B73765A74A99DD4A74CECFA8F4F
+sha256:
+  bookworm:
+    netdata: 760668d984ff60b3453acbdb57c4adcc5802e071baf8fc63270842b129d6924b
+    netdata-plugin-systemd-journal: 95051fb0f64d3f9cff770c942dac12ba8c00c4cc5e1b44a8e5a8c5a2d6cb3255
+    netdata-plugin-go: 6d19c4cb5c0c110012a0ae1923e548e1e7c0aa5812b4e6701a464cf1cc80fafb
+  trixie:
+    netdata: a4621d618a5b9ddb6b4b45cbdad1ee6f76a6734e8085d9d834acddefe6281000
+    netdata-plugin-systemd-journal: 57aa206a028568a4cdbbeeab761ca28f97489cb7a2581a989534df7ffacfa491
+    netdata-plugin-go: 1b046c589ebad41c74eefd153fa81e83ef3c7c2fb0a989f75659722fa46d6b27

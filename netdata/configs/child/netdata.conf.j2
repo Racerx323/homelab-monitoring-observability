@@ -1,0 +1,19 @@
+[db]
+    db = ram
+    update every = 1
+    retention = {% block history %}3600{% endblock %}
+
+[ml]
+    enabled = no
+
+[health]
+    enabled = no
+
+[web]
+    bind to = 127.0.0.1:19999=dashboard [::1]:19999=dashboard
+    allow connections from = localhost
+
+[plugins]
+    statsd = no
+    cgroups = yes
+    systemd-journal = yes

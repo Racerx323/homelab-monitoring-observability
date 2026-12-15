@@ -1,0 +1,70 @@
+---
+purpose: Local review only. No execution authority.
+inventory_key: svmf
+hostname: J1-SVMF
+release: bookworm
+architecture: arm64
+access:
+  admins:
+    - 10.1.0.53
+    - 10.1.0.54
+  peers: {}
+render_sha256:
+  inventory-key: >-
+    59b71aef882ed28d585056964dc4455238c85401097b29265d9d06c3e3fe6483
+  netdata.sources: 8102c8cd81bce8af50949f40dd8020e1adccf8271a5dcec22f09f39ebc448d2b
+  netdata.conf: f80424558a307d92aacf1737211f8bb3515c9a34439a768c24583a3b50fe0f3e
+  stream.conf: f7849818270347a6033fe66ae6631ea90cae6985e3214664ffb4dff4f55e4d09
+sources:
+  homelab-monitoring-observability:
+    base_commit: f0ef81b2966ba1817603939b84eabb311feb125c
+    working_tree_sha256:
+      netdata/ansible/parent-packages.yaml: e4ae614d948c9f185119ba35fa20089b5eb300e36cf3e390b328ee53f4d0a992
+      netdata/ansible/package-window.yaml: 49a44e6d3d8c5b1c0019dc0f1cccfb0c183f590adf6d3e14da4e4803a11f5f87
+      netdata/ansible/check-cache.yaml: d67bf1357cfb52b0cb848d085940ca82bab2d9e452dd6301caa9bf5e1d9f05df
+      netdata/verify_cache.py: d37460c1d65c836b926be3c90e5b032b5974d1f0936a631aa461c4a683c4f5d9
+      netdata/check_parent_access.py: >-
+        855e248c8fde1bca819f25997730c4dedd739470c8bc59f314a0c60f96f3e0ed
+      netdata/review_delta.py: 48737237430bb38720a77d2cfb49e42c3649491fae0dbdef0926759c41e694f9
+      netdata/render.py: df4bc79fa1ed36024ee01edc299e40539b879a0d7e89ad658ca1734801e6d6c6
+      netdata/verify_parent_tls.py: 01897b332c76cafc107a84b429e5bbe15f5b92ffad459144f54fe39b2ec6365f
+      netdata/ansible/configure.yaml: 25ccddcb2bacf2411a55d22aaf74deec095bb671f9c13e8c563024b6ea9ebff0
+      netdata/ansible/install.yaml: bc1407eacd90ed95bc8fdafdfed770bfa22b1325e7e340595dea607f19b7beb2
+      netdata/ansible/start-guard.yaml: 23db0b9815dadef2c140426bd9c8de3249f4124af83f79165747b347cfd2d5f6
+      netdata/manifests/fleet.yaml: 308ed5651e2c8ac35c3cf83432463ced62c28c2cc0941e9f2cc6444ae76c3b77
+      netdata/manifests/packages.yaml: 5d60ca8b679d01176ebbf2879718c98785590d0c48b789802b1db9d929768e27
+      netdata/configs/parent/netdata.conf.j2: a6376d6bb9873fdf55675d2a77950df28e4f4b021c45701e7063eef81896caa3
+      netdata/configs/parent/stream.conf.j2: 435064a9523827249881eb8dc2ff790170317debd36f8172adf05f5564b054ae
+      netdata/configs/netdata.sources.j2: fa80c4939fd62602a37d120131566b809d4fc0c0d0b6fa5c6ffed77218142582
+  homelab-server-configs:
+    base_commit: f55a01fca187a0e2c04355eb83f2c7338880b8e8
+    working_tree_sha256:
+      inventory/prod/hosts.yaml: 0ee883c9943cabc35a1582685a7454335d07b85db55cdbcb307ab14a7173689c
+      inventory/prod/hosts/svmf.yaml: 66a0a88659f4768ee34660960913513783d03e1d8e45c4fafe187f02e5eb7e56
+      inventory/prod/groups/netdata.yaml: 112a0300fab3fb1d49322e8bc7c356c580117946fc84424ab82c0084609c11f2
+      foundation/ansible/netdata.yaml: dc131cf26673f9ff260032b3a2f7f5e96452f85eae8f285b99ed2e9d888659a0
+      foundation/scripts/package-roots.py: 2c60527da5534740fcf4b851732ae8acae5aad6c93f61971437cbe6db1ef0847
+      foundation/templates/deny-package-starts: 644455317a8553ebb773cfc144a0d0e9b10f52952590d0e971182e8439a1e1a0
+archives_sha256:
+  libbson-1.0-0_1.23.1-1+deb12u3_arm64.deb: fd97d8a4ac3190bc8f9686a48b63721bf800fca148c4ae040eaccc8e1392aa2c
+  libmongoc-1.0-0_1.23.1-1+deb12u3_arm64.deb: 6a52440dfb4987c4ac35a597d8dd1d93908e81ecf4256b52ab05e3adccc4f9d0
+  libmongocrypt0_1.7.2-1_arm64.deb: 5784636df859ef1bb5548432e75e4ca6abd22dddbb343518f4eaa994c1f552bb
+  libnetfilter-acct1_1.0.3-3_arm64.deb: 31833c9759d8b9f43459a1e8f31cd362058535cb3068f77995d9730a0f2e7a58
+  libsnappy1v5_1.1.9-3_arm64.deb: 7d9a01c7f175cdc6f1ac23dde7b21c0ff840f098069e95a896fda56c824a5828
+  netdata_2.13.0_arm64.deb: 760668d984ff60b3453acbdb57c4adcc5802e071baf8fc63270842b129d6924b
+  netdata-dashboard_2.13.0_arm64.deb: e283aa06b52aa38520d473ba46da3e53df91ad8631886e1e13bb0cd915624704
+  netdata-plugin-apps_2.13.0_arm64.deb: 26513951d7cb9af6261b38bd2724b640299ef23427fda963832e155c6f19fad1
+  netdata-plugin-chartsd_2.13.0_all.deb: d5efddac256d966e6767d456b2a1638ff18ba088f06672693b1f43c70931fb5a
+  netdata-plugin-debugfs_2.13.0_arm64.deb: fa5ee4983705ba9bb2718f1cf1d8f1e8a22abd4583cee3de5f13134ac6dfe793
+  netdata-plugin-dem_2.13.0_arm64.deb: 649c86fb3d1e36f8999a362e6694ae97b0fcf4e77c361f895776943090a36739
+  netdata-plugin-go_2.13.0_arm64.deb: 6d19c4cb5c0c110012a0ae1923e548e1e7c0aa5812b4e6701a464cf1cc80fafb
+  netdata-plugin-network-viewer_2.13.0_arm64.deb: 5c91e3da2bb6c233e46d981a5bf4b040089bd1c646b72770e0a70be7b5ef19e0
+  netdata-plugin-nfacct_2.13.0_arm64.deb: 380946bc63af0129097a40bbf36fe1cdb6505da7bc2b55dc27e9e3881ca32e8c
+  netdata-plugin-otel_2.13.0_arm64.deb: ac467c8a41c8364630001f4ef0a8a0bc7b900aa091cde537734df45807be16bd
+  netdata-plugin-perf_2.13.0_arm64.deb: b517ffe44b9a3cb1954fdf1d1e94c7e8412385dad82605e9d5bfb993aaaa2224
+  netdata-plugin-pythond_2.13.0_all.deb: 7cf7cfea3ee9abce4abedba5b5d1ec436fbf401e6934a050d593d1110e3cecbf
+  netdata-plugin-scripts_2.13.0_arm64.deb: 1b42534a1529a3f6827440e7afbbbb9bb2b2ad3b9071dd59e5e3de68f21c9aff
+  netdata-plugin-slabinfo_2.13.0_arm64.deb: ed2c9ffe1b4a81a89e122fa181f1ba24809d9f209f1d6c8b9c9e458799f31dc0
+  netdata-plugin-systemd-journal_2.13.0_arm64.deb: 95051fb0f64d3f9cff770c942dac12ba8c00c4cc5e1b44a8e5a8c5a2d6cb3255
+  netdata-plugin-systemd-units_2.13.0_arm64.deb: d2728fee5c328b13a1fed9470f93ea6f4442b654d00aefcfa3e761f815a0af03
+  netdata-user_2.13.0_arm64.deb: 4620fb05edd4b2bf71622dfbd38404fc436cecaa8c4a980ac161abaa32cd05dc

@@ -1,8 +1,12 @@
 # Repository instructions
 
-This repository owns fleet Munin configuration and Uptime Kuma. Read `README.md`
-and the relevant component README before changing artifacts. Read
-`Munin/README.md` for Munin and `uptime-kuma/README.md` for Uptime Kuma.
+This repository owns fleet Munin configuration, Uptime Kuma and Netdata.
+For Netdata read netdata/README.md, its governing design and current change
+record. Keep credentials and rendered artifacts outside Git. Use the server
+repository's foundation and inventory. Browser HTTPS terminates on Caddy.
+Only the proxies reach the Parent dashboard over verified HTTPS.
+Read `README.md` and the relevant component README before changing artifacts.
+Read `Munin/README.md` for Munin and `uptime-kuma/README.md` for Uptime Kuma.
 Candidate definitions do not establish accepted live state.
 
 Uptime Kuma uses its existing change plan and ledger. Reuse fleet foundation

@@ -1,0 +1,109 @@
+import configparser
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from uuid import uuid4
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import render
+
+
+def parse(text):
+    config = configparser.ConfigParser()
+    config.read_string(text)
+    return config
+
+
+class Fleet(unittest.TestCase):
+    def setUp(self):
+        self.pilot = 'j2-svpi4mf'
+        self.peer = {'key': str(uuid4()), 'sources': ['10.1.2.170', 'fd36:5aa8:6971:1::170']}
+        self.access = {'admins': ['10.1.0.10'], 'peers': {self.pilot: self.peer}}
+
+    def test_parent(self):
+        result = render.render('svmf', self.access)
+        web = parse(result['netdata.conf'])['web']
+        self.assertEqual(web['bearer token protection'], 'yes')
+        self.assertEqual(web['allow dashboard from'], '10.1.0.10')
+        self.assertEqual(set(web['bind to'].split()), {
+            f'{ip}:{port}={service}^SSL=force'
+            for ip in ('10.1.3.83', '[fd36:5aa8:6971:1::83]')
+            for port, service in [(19998, 'dashboard'), (19999, 'streaming')]})
+        receiver = parse(result['stream.conf'])[self.peer['key']]
+        self.assertEqual(receiver['allow from'].split(), self.peer['sources'])
+        self.access['peers'].clear()
+        empty = render.render('svmf', self.access)
+        self.assertEqual(parse(empty['stream.conf']).sections(), ['stream'])
+        self.assertEqual(parse(empty['netdata.conf'])['web']['allow streaming from'], '!localhost !*')
+
+    def test_children(self):
+        for path in (render.INVENTORY / 'hosts').glob('*.yaml'):
+            name = path.stem
+            if name == 'svmf' or 'netdata' not in render.read(path):
+                continue
+            result = render.render(name, {'peers': {name: self.peer}})
+            config = parse(result['netdata.conf'])
+            self.assertEqual(config['plugins']['statsd'], 'no')
+            self.assertEqual(config['web']['bind to'], '127.0.0.1:19999=dashboard [::1]:19999=dashboard')
+            self.assertEqual(config['db']['retention'], '300' if name.startswith(('j2-svntp', 'j2-svpi3')) else '3600')
+            stream = parse(result['stream.conf'])['stream']
+            self.assertEqual(stream['destination'], 'svmf.local.theama.co:19999:SSL')
+            self.assertEqual(stream['ssl skip certificate verification'], 'no')
+            self.assertEqual(stream['api key'], self.peer['key'])
+            self.assertEqual('httpcheck.conf' in result, name == self.pilot)
+            if name == self.pilot:
+                job = yaml.safe_load(result['httpcheck.conf'])['jobs'][0]
+                self.assertEqual(job['url'], 'https://nautobot.local.theama.co/health/')
+
+    def test_rejects_wildcards_reused_credentials_and_foreign_peers(self):
+        for value in ('*', '192.0.2.1', '10.1.1.1\n[web]'):
+            with self.assertRaises(ValueError):
+                render.render('svmf', dict(self.access, admins=[value]))
+        self.access['peers']['pihole0'] = dict(self.peer, sources=['10.1.0.53'])
+        with self.assertRaises(ValueError):
+            render.render('svmf', self.access)
+        self.access['peers']['pihole0']['key'] = str(uuid4())
+        with self.assertRaises(ValueError):
+            render.render(self.pilot, self.access)
+
+    def test_pilot_pair_preserves_proxy_access(self):
+        review = render.read(render.ROOT.parent / 'changes/2026-12-14-netdata/parent-review.yaml')
+        baseline = review['access']
+        before = render.render('svmf', baseline)
+        paired = dict(baseline, peers=self.access['peers'])
+        parent = render.render('svmf', paired)
+        child = render.render(self.pilot, {'peers': paired['peers']})
+        expected = parse(before['netdata.conf'])
+        expected['web']['allow connections from'] = ' '.join(baseline['admins'] + self.peer['sources'])
+        expected['web']['allow streaming from'] = ' '.join(self.peer['sources'])
+        self.assertEqual(dict(expected), dict(parse(parent['netdata.conf'])))
+        sender = parse(child['stream.conf'])['stream']
+        self.assertEqual(sender['cafile'], '/etc/netdata/ssl/parent-ca.pem')
+        receiver = parse(parent['stream.conf'])
+        self.assertEqual(receiver.sections(), ['stream', sender['api key']])
+        self.assertEqual(receiver[sender['api key']]['allow from'].split(), self.peer['sources'])
+        self.assertEqual(receiver[sender['api key']]['enable replication'], 'yes')
+        self.assertEqual(receiver[sender['api key']]['replication period'], '1h')
+        self.assertEqual(parse(child['netdata.conf'])['plugins']['systemd-journal'], 'yes')
+        self.assertEqual(parse(child['netdata.conf'])['plugins']['cgroups'], 'yes')
+        with self.assertRaisesRegex(ValueError, 'dashboard'):
+            render.render('svmf', dict(paired, admins=baseline['admins'] + self.peer['sources'][:1]))
+
+    def test_private_cli_no_overwrite(self):
+        with tempfile.TemporaryDirectory() as root:
+            access = Path(root) / 'access'
+            output = Path(root) / 'output'
+            access.write_text(json.dumps(self.access))
+            for mode, expected in [(0o644, 1), (0o600, 0), (0o600, 1)]:
+                access.chmod(mode)
+                result = subprocess.run([sys.executable, '-B', render.__file__, 'svmf', access, output],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, expected)
+                self.assertNotIn(self.peer['key'], result.stdout + result.stderr)
+            self.assertEqual((output / 'inventory-key').read_text().strip(), 'svmf')
+            self.assertEqual((output / 'stream.conf').stat().st_mode & 0o777, 0o600)

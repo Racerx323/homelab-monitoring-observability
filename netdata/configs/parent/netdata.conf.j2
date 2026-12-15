@@ -1,0 +1,30 @@
+[db]
+    db = dbengine
+    update every = 1
+    storage tiers = 3
+    dbengine tier 0 retention size = 60GB
+    dbengine tier 0 retention time = 14d
+    dbengine tier 1 retention size = 25GB
+    dbengine tier 1 retention time = 90d
+    dbengine tier 2 retention size = 15GB
+    dbengine tier 2 retention time = 1y
+
+[ml]
+    enabled = yes
+
+[health]
+    enabled = yes
+    script to execute on alarm = /usr/bin/true
+
+[web]
+    bind to = {% for addr in listeners %}{{ addr }}:{{ fleet.admin_port }}=dashboard^SSL=force {{ addr }}:{{ fleet.stream_port }}=streaming^SSL=force {% endfor %}
+
+    ssl key = /etc/netdata/ssl/parent.key
+    ssl certificate = /etc/netdata/ssl/parent.pem
+    bearer token protection = yes
+    allow connections from = {{ (admins + sources) | join(' ') }}
+    allow dashboard from = {{ admins | join(' ') }}
+    allow streaming from = {{ sources | join(' ') if sources else '!localhost !*' }}
+
+[plugins]
+    statsd = no
