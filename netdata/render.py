@@ -3,6 +3,7 @@ import argparse
 import ipaddress
 import json
 import os
+import re
 from pathlib import Path
 import stat
 from uuid import UUID
@@ -28,6 +29,41 @@ def addresses(values):
         if str(ip) != value or '%' in value or not any(ip in network for network in LAN):
             raise ValueError('invalid source')
     return values
+
+
+# Netdata v2.13.0 sys_fs_cgroup.c, enabled_cgroup_paths. A configured
+# value replaces the entire list. Recompare on every package upgrade.
+CGROUP_DEFAULTS = (
+    '!*/init.scope !/system.slice/run-*.scope *user.slice/docker-* !*user.slice* *.scope '
+    '!/machine.slice/*/.control !/machine.slice/*/payload* !/machine.slice/*/supervisor '
+    '/machine.slice/*.service */kubepods/pod*/* */kubepods/*/pod*/* */*-kubepods-pod*/* '
+    '*/*-kubepods-*-pod*/* !*kubepods* !*kubelet* !*/vcpu* !*/emulator !*.mount '
+    '!*.partition !*.service !*.service/udev !*.socket !*.slice !*.swap !*.user !/ '
+    '!/docker !*/libvirt !/lxc !/lxc/*/* !/lxc.monitor* !/lxc.pivot !/lxc.payload '
+    '!*lxcfs.service/.control !/machine !/qemu !/system !/systemd !/user *'
+)
+WORKLOADS = ('web', 'worker', 'scheduler', 'postgresql', 'redis')
+
+
+def pilot_cgroups(observation):
+    if (not isinstance(observation, dict) or set(observation) != {'uid', 'paths'}
+            or type(observation['uid']) is not int or not 0 < observation['uid'] < 2**32 - 1):
+        raise ValueError('expected the current rootless Nautobot UID')
+    uid = observation['uid']
+    paths = observation['paths']
+    if not isinstance(paths, dict) or set(paths) != set(WORKLOADS):
+        raise ValueError('expected all five Nautobot workloads')
+    prefix = f'/user.slice/user-{uid}.slice/user@{uid}.service/app.slice/'
+    ids = set()
+    for name in WORKLOADS:
+        base = prefix + f'nautobot-{name}.service/libpod-payload-'
+        path = paths[name]
+        if not isinstance(path, str) or not re.fullmatch(re.escape(base) + '[0-9a-f]{64}', path):
+            raise ValueError('unexpected Nautobot payload path')
+        ids.add(path[len(base):])
+    if len(ids) != len(WORKLOADS):
+        raise ValueError('repeated payload identity')
+    return ' '.join(paths[name] for name in WORKLOADS) + ' ' + CGROUP_DEFAULTS
 
 
 def render(host, access, inventory=INVENTORY):
@@ -69,6 +105,8 @@ def render(host, access, inventory=INVENTORY):
         'inventory-key': host + '\n',
         'netdata.sources': env.get_template('netdata.sources.j2').render(release=item['os']['release']),
     }
+    if 'pilot_cgroups' in access and (host != 'j2-svpi4mf' or host != fleet['pilot'] or profile != 'child'):
+        raise ValueError('cgroup override is pilot-only')
     if host == parent:
         admins = addresses(access['admins'])
         if set(admins).intersection(sources):
@@ -83,6 +121,12 @@ def render(host, access, inventory=INVENTORY):
         result['stream.conf'] = env.get_template('child/stream.conf.j2').render(
             fqdn=members[parent], fleet=fleet, peer=peers[host])
         if host == fleet['pilot']:
+            if 'pilot_cgroups' in access:
+                if read(ROOT / 'manifests/packages.yaml')['version'] != '2.13.0':
+                    raise ValueError('review cgroup defaults for this Netdata version')
+                patterns = pilot_cgroups(access['pilot_cgroups'])
+                result['netdata.conf'] += (
+                    '\n[plugin:cgroups]\n    enable by default cgroups matching = ' + patterns + '\n')
             result['httpcheck.conf'] = (CONFIG / 'collectors/httpcheck.conf').read_text()
     return result
 

@@ -92,7 +92,11 @@ alone cannot enforce this. Review any future StatsD consumer explicitly.
 
 Collect CPU, memory, disks, network, process and supported thermal metrics.
 Validate service and cgroup visibility against native observations.
-The pilot adds the existing Nautobot HTTPS health check and Podman cgroups.
+Pilot acceptance covers Nautobot HTTPS availability, CPU and memory
+for [five rootless Podman workloads](OPERATIONS.md#select-pilot-workloads)
+and authorized journal access. PostgreSQL and Redis are included only
+as workloads. Keep database connections and credentials private to
+Nautobot. Native database collection is out of scope.
 Follow the [Nautobot contract](../../../homelab-server-configs/Nautobot/docs/NAUTOBOT_DEPLOYMENT_PLAN.md#internal-metrics-runtime-requirement).
 Preserve its existing logging and resource limits. Do not expose internal
 metrics, database credentials or privileged runtime sockets.

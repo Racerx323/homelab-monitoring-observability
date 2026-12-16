@@ -1,0 +1,224 @@
+---
+- name: Install one contained Child without activation
+  hosts: j2-svpi4mf
+  gather_facts: false
+  become: true
+  serial: 1
+  vars:
+    netdata_component: "{{ (playbook_dir + '/..') | realpath }}"
+    fleet_server_root: "{{ (netdata_component + '/../../homelab-server-configs') | realpath }}"
+    netdata_review_path: "{{ operation.review }}"
+    netdata_review_sha256: "{{ operation.review_sha256 }}"
+    netdata_baseline: "{{ operation.baseline }}"
+    netdata_version: '2.13.0'
+    foundation:
+      inventory_key: j2-svpi4mf
+      host_components: [netdata]
+    netdata_candidate: "{{ operation.candidate }}"
+    netdata_archives: "{{ scratch.path }}/archives/"
+    operation: "{{ lookup('file', operation_path, rstrip=false) | from_json }}"
+    ansible_ssh_args: >-
+      -F /dev/null -o BatchMode=yes -o StrictHostKeyChecking=yes
+      -o HostKeyAlgorithms=ssh-ed25519 -o GlobalKnownHostsFile=/dev/null
+      -o UserKnownHostsFile={{ operation.known_hosts }} -o ControlMaster=no
+    ansible_python_interpreter: /usr/bin/python3
+  tasks:
+    - name: Require approved single-use private inputs before contacting j2-svpi4mf
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['j2-svpi4mf']
+          - not ansible_check_mode
+          - ansible_connection == 'ssh' and ansible_host == '10.1.2.170' and ansible_user == 'ama'
+          - ansible_port | int == 22 and ansible_host_key_checking | bool
+          - operation_path is abs
+          - operation_sha256 is match('^[0-9a-f]{64}$')
+          - lookup('file', operation_path, rstrip=false) | hash('sha256') == operation_sha256
+    - name: Freeze approved inputs
+      ansible.builtin.set_fact:
+        operation: "{{ operation }}"
+    - name: Validate controller evidence and reserve the attempt
+      ansible.builtin.command:
+        argv: [/usr/bin/python3, -B, "{{ netdata_component }}/child_inputs.py", "{{ operation_path }}", "{{ operation_sha256 }}", reserve]
+      delegate_to: localhost
+      become: false
+      register: admission
+      changed_when: true
+    - name: Verify reservation output and pinned review before SSH
+      ansible.builtin.assert:
+        that:
+          - admission.stdout is match('^[0-9]{10}$')
+          - lookup('file', netdata_review_path, rstrip=false) | hash('sha256') == netdata_review_sha256
+    - name: Freeze start and package identities
+      ansible.builtin.set_fact:
+        started: "{{ admission.stdout | int }}"
+        reviewed: "{{ lookup('file', netdata_review_path) | from_yaml }}"
+    - name: Gather target identity
+      ansible.builtin.setup:
+        gather_subset: ['!all', min]
+    - name: Require the admitted system
+      ansible.builtin.assert:
+        that:
+          - ansible_hostname | lower == 'j2-svpi4mf'
+          - ansible_distribution_release == 'trixie'
+          - ansible_architecture == 'aarch64'
+    - name: Admit the current boot for this attempt
+      ansible.builtin.command:
+        argv: [/usr/bin/cat, /proc/sys/kernel/random/boot_id]
+      register: current_boot
+      changed_when: false
+    - name: Reserve unique staging
+      ansible.builtin.tempfile:
+        state: directory
+        path: /var/tmp
+        prefix: netdata-
+      register: scratch
+    - name: Stage verified inputs and run the guarded window
+      block:
+        - name: Record scratch identity for interrupted cleanup
+          ansible.builtin.copy:
+            dest: "{{ operation.output }}/scratch"
+            content: "{{ scratch.path }}"
+            mode: '0600'
+          delegate_to: localhost
+          become: false
+        - name: Copy only reviewed pilot helpers
+          ansible.builtin.copy:
+            src: "{{ netdata_component }}/{{ item }}"
+            dest: "{{ scratch.path }}/{{ item }}"
+            mode: '0600'
+          loop: "{{ operation.helpers }}"
+        - name: Verify staged helper identities before executing them
+          ansible.builtin.stat:
+            path: "{{ scratch.path }}/{{ item }}"
+            checksum_algorithm: sha256
+          register: helper
+          failed_when: not helper.stat.isreg | default(false) or helper.stat.checksum != operation.sources[item]
+          loop: "{{ operation.helpers }}"
+        - name: Capture recovery inventory and resource observations
+          ansible.builtin.command:
+            argv: [/usr/bin/python3, -B, "{{ scratch.path }}/child_host.py", baseline, "{{ scratch.path }}", "{{ started }}", "{{ current_boot.stdout }}"]
+          register: observed
+          changed_when: false
+          no_log: true
+        - name: Bind fresh recovery inputs
+          ansible.builtin.set_fact:
+            snapshot: "{{ observed.stdout | from_json }}"
+            netdata_admitted_boot: "{{ (observed.stdout | from_json).boot }}"
+          no_log: true
+        - name: Record recovery inputs off host
+          ansible.builtin.copy:
+            dest: "{{ operation.output }}/{{ item.name }}"
+            content: "{{ item.body }}"
+            mode: '0600'
+          loop:
+            - {name: before, body: "{{ snapshot.inventory }}"}
+            - {name: baseline.json, body: "{{ snapshot | to_json }}"}
+          delegate_to: localhost
+          become: false
+          no_log: true
+        - name: Verify recovery readback and reject existing packages before controls
+          ansible.builtin.command:
+            argv: [/usr/bin/python3, -B, "{{ netdata_component }}/child_inputs.py", "{{ operation_path }}", "{{ operation_sha256 }}", baseline, "{{ snapshot | to_json | hash('sha256') }}"]
+          delegate_to: localhost
+          become: false
+          changed_when: false
+        - name: Create private archive directory
+          ansible.builtin.file:
+            path: "{{ netdata_archives }}"
+            state: directory
+            mode: '0700'
+        - name: Transfer only reviewed archives
+          ansible.builtin.copy:
+            src: "{{ operation.archives }}/{{ item }}"
+            dest: "{{ netdata_archives }}{{ item }}"
+            mode: '0600'
+          loop: "{{ reviewed.archives_sha256.keys() | list }}"
+        - name: Stage public signing key and source
+          ansible.builtin.copy:
+            src: "{{ item.src }}"
+            dest: "{{ scratch.path }}/{{ item.name }}"
+            mode: '0600'
+          loop:
+            - {src: "{{ operation.key }}", name: netdata-archive-keyring.gpg}
+            - {src: "{{ netdata_candidate }}/netdata.sources", name: netdata.sources}
+        - name: Bind the private operation state
+          ansible.builtin.set_fact:
+            state_body: "{{ snapshot | combine({'actions': reviewed.netdata_reviewed_delta, 'archives': reviewed.archives_sha256, 'hashes': reviewed.render_sha256 | combine({'netdata-archive-keyring.gpg': operation.key_sha256}), 'denial': operation.sources['../../homelab-server-configs/foundation/templates/deny-package-starts']}) | to_json }}"
+          no_log: true
+        - name: Write the private operation state
+          ansible.builtin.copy:
+            dest: "{{ scratch.path }}/state.json"
+            content: "{{ state_body }}"
+            mode: '0600'
+          no_log: true
+        - name: Verify staged state
+          ansible.builtin.stat:
+            path: "{{ scratch.path }}/state.json"
+            checksum_algorithm: sha256
+          register: staged
+          failed_when: staged.stat.checksum != state_body | hash('sha256')
+        - name: Prepare and install inside recovery boundary
+          block:
+            - name: Establish persistent controls and verify isolated indexes
+              ansible.builtin.command:
+                argv: [/usr/bin/python3, "{{ scratch.path }}/child_host.py", prepare, "{{ scratch.path }}", "{{ staged.stat.checksum }}"]
+              changed_when: true
+            - name: Run the conditional Child package phase once
+              ansible.builtin.import_tasks: child-packages.yaml
+              environment:
+                APT_CONFIG: "{{ scratch.path }}/apt.conf"
+            - name: Check full delta and hold only Netdata
+              ansible.builtin.command:
+                argv: [/usr/bin/python3, "{{ scratch.path }}/child_host.py", installed, "{{ scratch.path }}"]
+              changed_when: true
+          always:
+            - name: Restore owned controls or retain containment on package entry
+              ansible.builtin.command:
+                argv: [/usr/bin/python3, "{{ scratch.path }}/child_host.py", restore, "{{ scratch.path }}"]
+              register: recovery
+              changed_when: true
+        - name: Require contained result
+          ansible.builtin.assert:
+            that: recovery.stdout == 'contained'
+        - name: Confirm service baseline immediately after timer restoration
+          ansible.builtin.command:
+            argv: [/usr/bin/python3, "{{ scratch.path }}/child_host.py", final, "{{ scratch.path }}"]
+          changed_when: false
+        - name: Observe services after timer restoration
+          ansible.builtin.pause:
+            seconds: 300
+        - name: Recheck complete installed state and health
+          ansible.builtin.command:
+            argv: [/usr/bin/python3, "{{ scratch.path }}/child_host.py", final, "{{ scratch.path }}"]
+          changed_when: false
+          register: final_check
+      always:
+        - name: Preserve the last control identities before retiring staging
+          ansible.builtin.fetch:
+            src: "{{ scratch.path }}/state.json"
+            dest: "{{ operation.output }}/controls.json"
+            flat: true
+          when: staged is defined and staged is succeeded
+          no_log: true
+        - name: Reconcile boot before removing scratch
+          ansible.builtin.command:
+            argv: [/usr/bin/cat, /proc/sys/kernel/random/boot_id]
+          changed_when: false
+          register: cleanup_boot
+          failed_when: cleanup_boot.rc != 0 or cleanup_boot.stdout != current_boot.stdout
+        - name: Retire only verified scratch after safe disposition
+          ansible.builtin.file:
+            path: "{{ scratch.path }}"
+            state: absent
+          when: >-
+            recovery is undefined and staged is undefined or
+            recovery is defined and recovery is succeeded and
+            (recovery.stdout == 'restored' or (final_check is defined and final_check is succeeded))
+
+        - name: Confirm retirement after safe cleanup
+          ansible.builtin.stat:
+            path: "{{ scratch.path }}"
+            follow: false
+          register: retired
+          failed_when: retired.stat.exists
+          when: recovery is defined and recovery is succeeded and (recovery.stdout == 'restored' or (final_check is defined and final_check is succeeded))

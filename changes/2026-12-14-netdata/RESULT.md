@@ -1,0 +1,1092 @@
+# Change result for the Netdata fleet
+
+## Outcome
+
+**Verdict pending.** December 14–15, 2026 CST. J1-SVMF was installed,
+claimed, restarted and enabled. Caddy and DNS served the authenticated
+dashboard over IPv4 and IPv6. The [first pilot](#child-activation) missed workload charts. The [attended diagnostic](#w-041-attended-outcome) passed and restored the original masked installation. No fleet
+capacity or recovery conclusion follows from the Parent result.
+
+[Execution decisions](WORK.md#execution-record) identify consumed
+operations. The December 14 implementation is recorded at 4535aec.
+Subsequent tests used the December 15 working tree based on 506a66d.
+These revisions identify source history. The private attempt manifests
+identify the bytes executed on hosts.
+
+## Work products and evidence
+
+| Task or attempt ID | Deliverable or observation | Source, revision, scope and date | Artifact or evidence reference |
+| --- | --- | --- | --- |
+| W-001–011 | Inventory, roles, installation tasks and operator guides | December 14, monitoring and server checkouts | [Foundation](#foundation) |
+| W-012–016, W-020–030 | Signed closure, handoff and contained install | December 14, svmf | [Parent installation](#parent-installation) |
+| W-031–040 | Three attended activation attempts and read-only diagnostics | December 14, svmf | [Parent acceptance](#parent-acceptance) |
+| W-017–019 | One proxy deployment, two DNS attempts and operator browser checks | December 14, both proxies and LAN | [Browser](#browser) |
+| W-041–044 | Peer design, native comparison and interrupted observation | December 14–15, pilot and Parent | [Pilot](#pilot-installation-review) |
+| W-045 | Revised inventory, signed refresh and conditional package checks | December 15, pilot snapshot and workstation | [Combined Child](#combined-child) |
+| W-046 | Template reconciliation | December 15, monitoring checkout | [Migration](#record-migration) |
+
+### Record migration
+
+The private Netdata evidence root is netdata-svmf-20261214.HP4SEf8t.
+Its w045-record.QQHu5jZY directory preserves the pre-migration 2,422-line
+ledger and plan with checksums. This includes original approval references,
+private receipt locations, attempt timing and superseded decisions. The
+December 14 ledger is also available at 4535aec. Historical line references
+below use the private copy. No approved bundle was edited.
+Both template heading sets, 46 work IDs, 15 acceptance IDs and local
+links passed verification. Markdown, YAML, Ansible syntax, Git whitespace
+and scoped secret checks passed. Workspace vexp could not identify a
+Git checkout. The checks above used the monitoring repository directly.
+
+### Foundation
+
+The [component](../../netdata/README.md), [inventory](../../../homelab-server-configs/inventory/prod/groups/netdata.yaml)
+and [foundation phase](../../../homelab-server-configs/foundation/ansible/netdata.yaml)
+select three roots for eligible ARM64 systems. Initial foundation and
+renderer tests passed. Shared NTP and Nautobot acceptance remain separate.
+The initial 18 server scan alerts were generated index entries. W-024 and
+W-030 identified digest matches. No blanket scanner exemption was added.
+See historical lines 27–74, 322–386 and 475–480.
+
+### W-012 dependency comparison
+
+The distro origin offered a different Agent. Scoped signed APT
+selected upstream 2.13.0. W-027 verified all 22 additions against the
+native Bookworm state. See [review](parent-review.yaml) and historical
+lines 115–186 and 427–515.
+
+### Bounded Parent operation input review
+
+Maintainer scripts can modify service state and leave residual files
+on removal. The inspected removal path cannot guarantee an exact inverse.
+Partial package changes require containment and state reconciliation.
+See historical lines 387–426 and [recovery](../../netdata/docs/OPERATIONS.md#recover-the-pilot).
+
+### W-028 and W-029 transaction binding
+
+The [binding](parent-binding.yaml) linked the original inventory,
+controls and package identities. Recovery inputs covered 910 prior
+records. Original approval applied to this first installation only.
+
+### Parent installation
+
+Before installation svmf ran Bookworm ARM64 with 894 installed packages
+and 16 residual records. Netdata was absent. Apache, Munin, Mailrise
+and Apprise were active. Historical lines 75–114 cover admission.
+
+W-029 installed the Agent and 21 dependencies, held 17 Netdata packages
+and left the Agent and both updater units masked. The temporary denial
+and staging were removed and both APT timers restored. Co-resident
+checks passed. No removal was exercised. See historical lines 660–729.
+
+### Parent TLS
+
+Aaron supplies the manually renewed Sectigo wildcard and monitors expiry
+independently of Caddy. Apache and Webmin paths were checked. Protected
+transfer, access checks and TLS 1.3 on 19998 and 19999 passed. The tested
+leaf expires on January 19, 2027. Rotation was not exercised.
+See historical lines 279–321, 719–729 and 1172–1178.
+
+### W-034 activation outcome
+
+First activation registered the intended identity but exposed unexpected
+StatsD listeners. Recovery returned to inactive masks. Aaron confirmed
+the offline Room entry. See historical lines 871–915.
+
+### W-035 StatsD correction
+
+Both profiles disable StatsD explicitly. The W-035 candidate identities
+and original control digests are preserved in historical lines 916–978.
+No new claim was required.
+
+### Parent acceptance
+
+W-036 verified StatsD containment and reconnect. The LAN check stopped
+on the expected unauthenticated 412 response. Recovery restored inactive
+masks and retained identity and data. A separate access readback corrected
+the wrong helper used during cleanup. W-038 revised the check sequence.
+
+W-039 passed both TLS rounds, denial checks, a planned restart and 306
+seconds of stable observation. Aaron matched two saved chart points
+and confirmed one online node with new samples. The Agent was enabled
+at 17:02 CST. No package or identity drift was observed. Private
+w039-1650 and w037-040-readonly cover acceptance and diagnostics.
+
+Shutdown warnings were confined to the previous process. Six TLS errors
+coincided with probes without proving their cause. The two Podman
+workloads mapped to distinct outer cgroups. Registered charts and
+running ML workers alone do not establish advancing service data or
+completed training.
+
+### Browser
+
+Caddy deployment passed on both peers. The first DNS preflight rejected
+an executable under the configuration file size limit before publication.
+Bounded streaming verification permitted the corrected attempt. A and
+AAAA publication passed with service and HA checks. The IPv6 logout
+discrepancy cleared on isolated repeat. Both ordinary DNS browser sessions
+returned through Cloud sign-in and showed advancing CPU and memory.
+Default-credential requests returned 412. Authorized journal queries
+and cancelled sign-in retry were not demonstrated. See historical
+lines 1430–1502 and 1625–1776.
+
+### Pilot installation review
+
+The Child design separates sender sources from proxy addresses. The
+preview used a disposable UUID. No Child credential was provisioned.
+Aaron accepted the combined pre-installation evidence on December 15
+without waiving the enrolled 24-hour evaluation.
+
+### Pilot read-only baseline
+
+The pilot was a Trixie ARM64 Pi with five Nautobot workloads. Both
+route sources matched inventory. Munin supplied 288 shared aggregates,
+but only 21 complete intervals followed the Parent restart. Three earlier
+Nautobot windows supplied 1,047 five-second observations. The minimum
+available memory across those windows was 5,868 MiB. See historical
+lines 1816–1874 and 1934–2006.
+
+### Trixie closure and workload history
+
+W-044 matched the original 46 ordered actions and 23 additions, with
+no upgrades or removals. Native staging was removed and state matched
+at exit. The December 15 inventory supersedes this comparison.
+Historical lines 1875–1933 and 2067–2094 preserve the original evidence.
+
+### W-043 reassessment
+
+At 03:25 CST on December 15 both Nautobot HTTPS probes returned 503
+during scheduled protection. A running web process preceded proxy
+readiness. The controller stopped both series. Backup and subsequent
+service recovery were verified separately. The archive retains 102
+of 289 pairs over 8 h 25 min. Pilot CPU peaked at 55.83%, available
+memory stayed above 6,033 MiB and no OOM, swap or throttle activity
+was observed. No continuous day or incremental Child cost was established.
+The foreground handoff lacked independent failure supervision. See
+historical lines 2095–2217.
+
+### Pilot admission inspection
+
+On December 15 two samples 59.86 seconds apart passed the approved
+limits. Both HTTPS paths returned 200 twice within 216 ms. All five
+workloads were stable. Three NetworkManager packages changed from
+1.52.1-1+rpt4 to 1.52.1-1+rpt5. Four residual kernel records were
+unchanged. No proposed addition was installed. Private w045-readonly.Huo5xkwR
+holds the capture.
+
+### W-045 signed refresh
+
+Private w045-refresh.alxlTzTI records the isolated refresh. The first
+download timed out. Reusing the identical authenticated Debian main
+index allowed completion. Five indexes verified, with all four Debian
+release identities matching the capture. Netdata retained its November
+19 release without Valid-Until. The pinned signature passed. No additional
+key was trusted.
+
+Both projections matched 23 archives and 46 actions. Exact control
+metadata covered 730 of 841 installed packages. The 845-row baseline
+and 868-row projection retain all four residual records. Simulated
+removal selected exactly the additions. This excludes host-specific
+Raspberry Pi and Webmin policy and cannot establish native recovery.
+
+### Combined Child
+
+Private w045-combined.H49NfVzG records the localhost simulation using
+the refreshed closure. Matching actions reached the application boundary.
+Reordered actions, changed boot, wrong host, bad digest and render drift
+were rejected. The mutating command was excluded. Three package-window
+tests passed. Replay of W-043 held the last two intervals for protection
+and failed HTTPS. No additional observation was started.
+
+The [single-host play](../../netdata/ansible/pilot.yaml) now calls the
+[controller validator](../../netdata/child_inputs.py) and
+[pilot host checks](../../netdata/child_host.py). Private proposal
+w045-proposal.IATw7V6e binds 38 source inputs, 23 archives, six private
+render files and the full inventory. The public root matched the
+Parent handoff. No start or attendance value is set. No credentials
+were sent to a host.
+
+Private w045-combined.taoGzoj0 records the December 15 repeat with the
+integrated controller handoff. The real draft validator rejected expired,
+unconfirmed and repeated reservation cases locally. The local Ansible
+handoff preserved the captured inventory and state. Signed archive
+lookup, simulation and drift rejection passed. The test skipped SSH,
+root changes and package application. A replay exercised both absent
+and masked sample checks using recorded health data. Seventeen focused
+tests covered controls, recovery, inventory, rendering and observation.
+The local recovery tests used disposable files and substituted services.
+They do not demonstrate target cleanup or successful package reversal.
+
+### Pilot installation attempt
+
+December 15, 2026. Aaron confirmed console coverage. The controller
+verified w045-proposal.IATw7V6e and reserved the approved execution at
+20:17:38 CST. Ansible emitted implicit fact deprecation warnings. The
+live evidence is private under the proposal's run and attempt directories.
+
+The reserved play finished at 20:33:54 CST after 16 minutes 16 seconds.
+The inventory matched every one of the 845 baseline records. Both
+Nautobot HTTPS paths returned 200 and the five workloads were stable.
+The signed indexes, archive checks and native simulation matched all
+46 actions. Netdata 2.13.0 and 22 dependencies were added with no
+upgrades or removals. All 868 package records and 17 Netdata holds
+passed verification. The configuration, public CA, sender file and
+HTTP collector matched the approved digests.
+
+The Agent and both updater units remained inactive and masked.
+No listener was detected on 8125, 19998 or 19999. The temporary
+start denial was removed and both APT timers returned to active.
+Immediate and five-minute service and resource checks passed. The
+controller verified boot continuity and scratch removal. Exit status
+was zero with no failed, unreachable, rescued or ignored tasks.
+Private live.receipts verified against the attempt files. No recovery,
+activation, receiver edit or Cloud action occurred. W-047 records
+controller deprecation warnings. No continuous observation is inferred
+from the two final checks.
+
+### Pilot receiver review
+
+December 15, W-041. The private W-045 receipt, successful installation
+record, sender files and CA matched the retained review. The current
+zero-peer render matched the accepted Parent LAN configuration and
+stream digest. An independent rerender reproduced the private file pairs
+and redacted diff in w041-peer.bzO1fmq0. The private manifest verified.
+
+Only 10.1.2.170 and fd36:5aa8:6971:1::170 join the global connection
+list. Streaming admits those sources for one installed key. The dashboard
+remains restricted to 10.1.0.53 and 10.1.0.54 with bearer protection.
+No change to claim, storage, TLS paths or StatsD. The previous instruction
+to generate another key would break pairing. The [runbook](../../netdata/docs/OPERATIONS.md#stage-and-verify-the-pair)
+now distinguishes first provisioning from this handoff.
+
+Eleven local peer, renderer, bootstrap and ingress tests passed. The
+sandbox blocked socket creation, so ingress ran on workstation loopback
+outside it. Synthetic checks rejected dashboard drift, wrong key or source,
+mixed recovery files, wrong host, mid-operation boot change, exposed
+listeners and incomplete containment. A fresh admission can follow a reboot.
+Workspace vexp verification had no Git root and provided no coverage.
+
+No host contact or Cloud operation. File comparison cannot prove current
+state, actual sender TLS enforcement, restart behavior or service recovery.
+AC-005 through AC-010 retain their live evidence requirements.
+
+### Receiver proposal checks
+
+The [receiver decision](PLAN.md#w-041-receiver-decision) uses the
+W-039 service and browser evidence and the private W-041 pair.
+Private review w041-receiver.gwPIqvHP binds the plan, operator procedure,
+checks and prior pair manifest. All five manifest entries verified.
+Both saved states classified correctly and both mixed pairs stopped.
+Five peer, bootstrap and loopback TLS tests passed. The bootstrap CLI
+pins the original files, so only its socket functions apply to the
+paired state. The receiver files have their own byte comparison.
+
+No target observation, restart, outage measurement or live restoration
+occurred. The proposed five-minute return limit and 15-minute recovery
+reserve are operating limits. Actual timing, console readiness and
+browser continuity require attended verification. Child acceptance remains open.
+
+### Receiver attempt
+
+December 15, CST. Private evidence in w041-receiver.gwPIqvHP/attempt.
+Aaron confirmed independent console coverage, recovery instructions and
+two authenticated sessions with saved chart points. Admission began at
+20:48:59. The SSH identity check returned zero in its receipt despite a
+nonzero local wrapper exit. Parent boot and PID matched subsequent reads.
+The pilot had both expected routes, matching files and CA, inactive masks
+and no Agent listeners. No pilot changes.
+
+An optional pressure file read stopped early. As in W-040, PSI was
+unavailable. The required minute of native counters completed with no
+swap activity, OOM or kernel errors. Both original file digests, service
+unit, holds and identity matched. A path-based permission check stopped
+at the private staging directory. Both files passed permission checks as
+netdata by file descriptor with staging still root-only, then by installed
+path before start. No permission relaxation or candidate edit.
+
+The stop began at 20:54:50. The two reviewed files replaced the original
+pair while inactive. Netdata was active at 20:54:52 and reported Cloud
+connection at 20:54:54. Signed-out denial, proxy TLS, direct ingress,
+both VIPs, original identities and co-resident checks passed initially.
+Aaron confirmed both authenticated sessions, new samples and matching
+saved points before the return deadline. Seven stability samples showed
+the same PID, one online identity, unchanged files, healthy services and
+no swap activity, OOM or reported kernel or Agent errors. After five
+stable minutes both proxies, both VIPs, denial tests, history, listeners,
+holds and service checks passed again. Aaron confirmed both sessions
+after reload. The verified staging directory was removed at 21:01:31.
+Final readback showed the same active PID and zero automatic restarts.
+
+Receiver accepted. No recovery exercised. No Child connection or
+negative stream test was attempted. Retain the private receipt and
+receiver pair for the separate activation review. For subsequent work
+use the paired configuration as the expected Parent baseline.
+
+### Child activation
+
+December 15, CST. Private w041-child.Bp361qdo retains the
+[scope](PLAN.md#w-041-attended-child-activation), original probe, revised
+admission inputs, native samples and containment evidence. The resource
+checker now accepts explicit masked and loaded states while preserving
+the pre-installation default. Historical replay covered 101 intervals,
+seven limits and state drift. Seven peer and pilot unit tests passed.
+
+Both hosts passed admission. The first probe treated a raw STREAM
+denial as malformed HTTP. No Agent had started. After comparing the
+captured response with the [tagged protocol](https://github.com/netdata/netdata/blob/v2.13.0/src/streaming/stream-handshake.h),
+the revised probe rejected swapped, empty and altered replies. Both
+families verified TLS 1.3 and the approved leaf. Dashboard data returned
+451, the dashboard port rejected streaming, the stream port rejected a
+disposable UUID and plaintext returned 400. Empty trust failed certificate
+verification. Only the test client exercised empty trust.
+
+At 21:11:01 the disabled-at-boot Agent started once. It remained unclaimed
+with two loopback listeners, no StatsD and both updater masks. All four
+LAN connection attempts were refused. The verified sender configuration
+required TLS and CA validation. The Parent reported one live Child over
+the observed IPv6 connection. The unregistered streaming function returned
+404 and the registered function returned 412 without authorization.
+Direct negotiated session details and Agent rejection of an invalid
+chain remain unverified. Neither requires relaxing dashboard protection.
+
+The HTTP job reported five consecutive successes at 30-second spacing.
+Disk and eth0 charts existed. The 1,501-chart snapshot included 93 charts
+from cgroups.plugin, with system services visible. No CPU and memory
+pairs matched the five native Nautobot payloads. Each observed rootless
+Podman path was under user.slice. The [2.13.0 default](https://github.com/netdata/netdata/blob/v2.13.0/src/collectors/cgroups.plugin/sys_fs_cgroup.c#L331-L338)
+excludes those paths. This explains the selection gap without establishing
+that a changed selector alone will restore coverage. W-048 owns that test.
+
+A 54.8-second pair was too short for interval evaluation. Retained
+overlapping intervals met the 55-second minimum and passed. From the
+first running sample to the last full sample, CPU time averaged 12.2%
+of one core across 195.7 seconds. Service memory reached about 122 MiB.
+These observations do not establish day-long cost or ML readiness.
+
+Containment began at 21:14:53. At 21:14:56 the Agent was inactive and
+masked. Readback verified unchanged files, no listeners, updater masks,
+no live Child connection, a healthy claimed Parent and both dashboard
+VIPs with anonymous denial. The offline Child entry remains. All five
+workload PIDs and restart counters held, with no swap or OOM changes.
+Both Nautobot probes returned 200 after containment. No Parent edit,
+credential rotation, backfill interruption or 24-hour run occurred.
+Aaron saw the Nautobot synthetic HTTPS graph and no Redis or database
+statistics. The final local chart names and contexts likewise contained
+httpcheck and no Redis or PostgreSQL entries. The [pilot design](../../netdata/docs/NETDATA_DEPLOYMENT_PLAN.md#collection-and-privacy)
+covers HTTP health and workload CPU and memory. W-048 addresses those
+resource charts. The pilot supplied no direct database collector jobs.
+Both-session node counts, advancing Child charts and restricted journal
+access remain unconfirmed.
+
+### W-048 workload qualification
+
+December 15, offline only. The [renderer](../../netdata/render.py)
+accepted the five captured paths from the W-041 inspection. Private
+w048.1AirTdz9 retains the candidate and original. Only netdata.conf
+changed. The sender key, destination, CA and paired receiver were
+checked against retained evidence. Original bytes matched the W-045
+recovery input. The candidate is historical and needs fresh path checks.
+
+The five exact matches precede all 40 default tokens in their original
+order. The tagged [matcher](https://github.com/netdata/netdata/blob/v2.13.0/src/libnetdata/simple_pattern/simple_pattern.c#L286-L302)
+returns on first match. The 1,342-byte value fits the tagged configuration
+reader. The earlier user.slice exclusion still applies to unrelated
+paths. Six renderer and two peer tests passed, including isolation,
+partial sets, role swaps, wildcard, UID and duplicate ID checks. No
+running Agent has loaded this candidate. Workspace vexp verification
+found no Git root. Direct repository tests, criterion and ledger ID
+checks, Markdown, whitespace and scoped secret scans passed.
+
+Native cgroup counters from W-041, 21:11:08–21:14:24 CST, cover 195.7
+seconds. CPU is the change in usage_usec divided by elapsed microseconds
+as a percentage of one core. Memory is the last memory.current in MiB.
+
+| Payload | CPU | Memory |
+| --- | ---: | ---: |
+| Web | 6.839% | 547.91 |
+| Worker | 0.284% | 368.62 |
+| Scheduler | 0.045% | 218.17 |
+| PostgreSQL | 3.431% | 187.37 |
+| Redis | 1.229% | 21.59 |
+
+These are kernel measurements. The old Agent had no corresponding
+chart pairs. The successful HTTP job supplies no database measurements.
+
+### W-041 remaining evidence
+
+The [attended diagnostic](#w-041-attended-outcome) resolved the
+authenticated stream, dashboard, workload and journal evidence gaps.
+Parent model training, the enrolled day and backfill remain separate.
+Require fresh workload identities for any future start. No pilot overlay
+is installed.
+
+### W-041 sender trust trial
+
+December 15, 22:49:02–22:49:49 CST. The [test](../../netdata/tests/qualify_sender.py)
+used the verified W-045 ARM64 Agent 2.13.0 under static QEMU in a
+loopback-only rootless container. Trixie dependencies matched retained
+signed indexes. A temporary Agent configuration disabled external
+collectors and used the unchanged Child stream template, disposable DNS
+name and key, and one server certificate. Only the configured CA changed
+between the paired cases. This did not test the installed identity,
+production CA, hostname mismatch, actual Parent authorization or capacity.
+
+The unrelated CA allowed a TLS 1.3 handshake. The sender then logged
+certificate rejection and the listener received zero application bytes.
+With the correct CA the sender requested stream_info. The test server
+returned 404 to exercise fallback. The sender then sent a keyed STREAM
+request on TLS 1.3. The listener checked the disposable key in memory
+and accepted no stream. The local function list included netdata-streaming
+and anonymous invocation returned 412. Both Agents and the container
+exited zero. No authenticated response was available in isolation.
+
+Earlier runs exposed missing package directories, discovery before
+STREAM and rejection after handshake. The [reassessment](WORK.md#w-041-sender-qualification)
+records the corrections. An intermediate wrapper reported exit 1 despite
+a saved container status of zero. The final test asserted discovery,
+function denial and both sender outcomes explicitly. Outer and saved
+statuses agreed. Private w041-tls.hHEeTmnF retains run.ieD3XLf4 and
+input hashes. Disposable keys, binaries and downloads were removed
+and their absence checked. No host contact, Cloud action or activation.
+Workspace vexp lacked a Git root. Six renderer tests, local links,
+Markdown, whitespace and scoped secret scans passed.
+
+### W-041 bounded pilot review
+
+December 15, local only. Rechecked both retained W-048 file digests
+and compared the 289-byte original with the W-045 recovery input.
+The current selector reproduced the 1,691-byte historical candidate
+exactly from the original, five captured payloads and all 40 unchanged
+default tokens. Six renderer, two peer and five pilot tests passed.
+This proves the historical configuration difference and recovery source.
+No current target identity, atomic replacement or restoration was tested.
+
+The default [sampler](../../netdata/pilot_sample.py) checks the running PID
+and path and reads usage and memory. Its saved rows omit full container
+IDs, path, monotonic timing and cache breakdown. The original
+[interval checker](../../netdata/child_limits.py) expected the same
+Agent phase at both ends. The [proposed review](PLAN.md#w-041-next-pilot-scope)
+therefore requires additional live identity and timing evidence and
+explicit transition checks. The earlier start remains consumed. No
+host discovery, fresh candidate, configuration change or start occurred.
+Workspace vexp lacked a Git root. Direct Markdown, local link, whitespace
+and scoped secret checks covered the change record.
+
+### W-041 and W-048 local procedure checks
+
+December 15. The [local tests](../../netdata/tests/test_pilot_window.py)
+exercised the [attended sampler](../../netdata/pilot_sample.py),
+[interval checks](../../netdata/child_limits.py) and
+[window and file helpers](../../netdata/pilot_window.py).
+
+- Controlled process and cgroup files covered five roles. The sweep
+  rejected mismatched paths and a restart during collection. Subsequent
+  PID and container changes failed comparison.
+- Two masked samples, three active samples and a final masked sample
+  produced two active comparisons per workload. The controlled rates
+  were 50% of one core and 1 MiB per workload. Clock and sweep drift,
+  wrong host, changed boot, swap at startup, repeated Agent invocation
+  identity changes and incomplete remasking prevented acceptance.
+- The retained W-048 file digests matched. The W-045 original also
+  matched. In a private temporary directory the helper produced the
+  exact historical 1,691-byte candidate and restored the 289-byte
+  original at mode 0640. Temporary staging was absent after cleanup.
+  The tests preserved unexpected content and rejected a failed guard,
+  metadata drift, hard links and symlinks. An intact original needed no
+  rewrite.
+
+All 16 window, pilot, renderer and peer tests passed. Workspace vexp
+had no Git root. Direct checks covered the edited sources and records.
+The controlled identities, timestamps and workstation owner do not prove
+target Podman output, root ownership, permissions, timing, chart matches
+or service recovery. These helpers provide no launcher or authority.
+A future caller must supply the live guard, independently verified inputs,
+phase and deadline enforcement, and a protected recovery copy. No SSH,
+service transition, previous operation replay or deployment occurred.
+
+### W-041 attended caller review
+
+December 15, offline. The fresh private review w048-review.wOHgCMzD
+binds 41 source and configuration inputs, pinned SSH keys, installed
+Child file and binary identities, the paired Parent configuration, claim
+reference and approved leaf. The independent private pin sits outside
+the operation directory. Preparation and verification passed. No attempt
+marker exists. No SSH, Cloud, Podman or service operation ran.
+
+The [controller](../../netdata/pilot_call.py) reserves once before
+contact. It admits the current boots, pairs observations and binds a
+candidate only after the fresh masked interval. The
+[remote actions](../../netdata/pilot_target.py) restrict the Parent to
+observations. The Child saves protected copies, applies the exact
+selector and reserves its sole start. The [file helper](../../netdata/pilot_file.py)
+restores only from matching state. Recovery starts on failure or
+completion. An uncertain transport hands control to Aaron at the console.
+Review the [operator procedure](../../netdata/docs/OPERATIONS.md#attend-one-pilot-overlay-trial)
+before attendance.
+
+The first test data used an invalid UUID. Corrected data passed the
+unchanged UUID guard. All 25 focused tests passed, including nine
+[caller checks](../../netdata/tests/test_pilot_call.py). Controlled
+responses covered admission, expiry, source drift, duplicate reservation,
+partial application, failed start, transport loss, backup damage and
+recovery failure. The offline binding reproduced the retained candidate
+in temporary storage. All nine remote request types compiled. No old
+operation was invoked. Local Markdown, link, whitespace and scoped
+secret checks passed. Workspace vexp lacked a Git root.
+
+The tests substituted host commands, workstation ownership, responses
+and operator input. Current timer schedules, service timing, socket and
+Podman output, real recovery, chart agreement and authenticated access
+remain live checks. Aaron must verify the two timers, console readiness
+and browser outcomes. The caller cannot provide independent supervision.
+No unattended operation, retry or fleet acceptance follows.
+
+### W-049 cancellation
+
+On December 15 Aaron cancelled native PostgreSQL and Redis monitoring
+as technically infeasible within the current pilot constraints. The
+[pilot inspection](#w-049-pilot-identity-inspection) ruled out direct
+socket access and the [interface review](#w-049-pinned-interface-review)
+found no qualified alternative. No native jobs, observer credentials
+or transport changes were deployed. No host rollback is required. Workspace vexp lacked a Git root.
+Direct checks covered the change record and both operator guides.
+
+AC-016 is withdrawn without a pass. Earlier W-049 findings below record
+the investigation and its status at the time. They create no follow-up
+obligation. [W-041](#w-041-remaining-evidence) and [W-048](#w-048-workload-qualification)
+remain open, including workload CPU and memory for both containers.
+
+### W-049 database access
+
+Aaron approved native Redis and PostgreSQL measurements as required
+pilot outcomes. The [workload design](../../../homelab-server-configs/Nautobot/docs/NAUTOBOT_DEPLOYMENT_PLAN.md)
+keeps both ports unpublished. No approved path from the host Agent or
+dedicated grants are evidenced. W-049 originally covered design and verification
+of those prerequisites under the original AC-016.
+
+The December 15 local review compared the [pinned services](../../../homelab-server-configs/Nautobot/manifests/desired-state.yaml)
+and [Quadlet template](../../../homelab-server-configs/Nautobot/ansible/templates/runtime/container.j2)
+with 14 collector sources verified against the retained Netdata 2.13.0
+tree in private w049.z45ByOqn. PostgreSQL 17.11 and Redis 7.4.11 have
+empty published endpoint lists. Only application credentials are declared
+for these services. The host Agent has no declared database endpoint.
+No live privilege or connectivity test occurred.
+
+- [Redis collection](https://github.com/netdata/netdata/blob/v2.13.0/src/go/plugin/go.d/collector/redis/collect.go#L18-L46)
+  reads INFO all and measures PING latency. Its [top queries function](https://github.com/netdata/netdata/blob/v2.13.0/src/go/plugin/go.d/collector/redis/redisfunc/top_queries.go#L211-L226)
+  can request slow-log arguments. The [required fields](https://redis.io/docs/latest/commands/info/)
+  need no key access. A dedicated [Redis ACL](https://redis.io/docs/latest/operate/oss_and_stack/management/security/acl/)
+  still needs a review of metadata visible through INFO.
+- [PostgreSQL collection](https://github.com/netdata/netdata/blob/v2.13.0/src/go/plugin/go.d/collector/postgres/collect.go#L101-L130)
+  includes global, replication and relation queries. The
+  [database query](https://github.com/netdata/netdata/blob/v2.13.0/src/go/plugin/go.d/collector/postgres/queries.go#L471-L494)
+  includes every non-template database. The [function router](https://github.com/netdata/netdata/blob/v2.13.0/src/go/plugin/go.d/collector/postgres/func_router.go#L20-L28)
+  registers running queries separately from top queries. Disabling top
+  queries alone cannot demonstrate SQL privacy. The target counters are
+  in [pg_stat_database](https://www.postgresql.org/docs/17/monitoring-stats.html#MONITORING-PG-STAT-DATABASE-VIEW).
+
+Aaron clarified that the six checks are a minimum. The earlier proposal
+for a custom reader incorrectly treated them as a ceiling. The revised plan called for full stock collector coverage. The source findings guide permission and
+privacy tests. No production role or ACL was created. See the [local trial](#disposable-database-trial). W-041 and W-048 remain open.
+
+### Disposable database trial
+
+December 15, 2026. **Partial.** The [local test](../../netdata/tests/qualify_databases.py)
+used the verified Trixie ARM64 go.d.plugin 2.13.0 under QEMU with
+rootless amd64 PostgreSQL 17.11 and Redis 7.4.11. Containers had no
+network. Per-service Unix socket directories were private to the
+workstation user mapped into each container. No host database ports,
+Podman socket delegation, production access or application credentials.
+Private w049-test.zh7BzSlA retains the input and outcome receipts.
+
+Rounds 1–2 failed PostgreSQL initialization. Round 3 registered only
+PostgreSQL without enabling the job. See [reassessment](WORK.md#w-049-fixture-reassessment).
+Round 4 collected both jobs but direct termination produced shutdown
+errors. Rounds 4–5 recorded zero test status despite a nonzero wrapper
+result. Round 5 verified explicit job disablement but the running-query
+response had no known concurrent workload. Round 6 added a confirmed
+active foreign SQL marker and checked both test and wrapper success.
+Only an unrelated SNMP diagnostics directory warning remained.
+All seven container pairs were removed. Scratch and extracted binaries
+were retired. No capacity conclusion follows from emulation.
+
+| Round 6 check | Evidence |
+| --- | --- |
+| PostgreSQL | 66 chart IDs including database, table and index charts. Dedicated SCRAM login with CONNECT to nautobot. No pg_monitor membership, application SELECT or INSERT, public schema CREATE or database TEMP. Replication, index, statistics and initial slow bloat queries ran. No replica was present. |
+| Redis | 21 chart IDs with just INFO and PING allowed for the named ACL user. Key reads, writes, publish, CONFIG and SLOWLOG were denied. INFO still exposes server metadata. |
+| Interactive functions | Top queries disabled for both jobs and rejected on invocation. PostgreSQL running queries remained callable. The response contained zero rows during the active foreign query. Neither the marker nor generated passwords appeared in captured plugin output. This does not establish Cloud role isolation. |
+| Recovery | Both jobs disabled cleanly. Fresh logins with old passwords failed after rotation. Both jobs resumed with new credentials. Removing the disposable role and ACL denied subsequent authentication. Both application records were unchanged. Existing sessions under forced revocation were not tested. |
+
+Round 6 recorded fourteen initial samples and seven after rotation included all six checks.
+Across the three initial reference observations, PostgreSQL commits
+advanced by 77 and 76, rollbacks by one each, and Redis commands by
+22 and 28. The collector series encompassed all observed counts.
+Reference connections added one client on each service. PostgreSQL
+reported the additional test session. Redis used memory ranged from
+1,106,440 to 1,109,512 bytes in the first collector series and 1,144,840
+to 1,150,984 during reference probes. These asynchronous observations
+establish delivery and direction. Round 7 ran for 318 seconds with 159 samples, two bloat
+queries and nine additional samples after rotation. Five native reads
+fell between the surrounding collector counts for commits, rollbacks
+and commands. Subtracting the reference connection matched both client
+gauges at every read. Redis memory readings during the extra connection
+were 35,328 to 44,544 bytes above adjacent samples. Exact memory
+attribution, actual host cost and production grants remain open. Preserve PostgreSQL PUBLIC
+defaults on production until separately reviewed. The fixture restricted
+PUBLIC on disposable databases only.
+
+The [transport review](#w-049-ownership-review)
+requires separate service and Agent identities, mapped socket permissions,
+authentication and recovery through recreation. The fixture used a shared
+mapped UID. No production socket path has been accepted. W-041 and W-048
+remain open. Workspace vexp lacked a Git root. Direct repository checks
+covered Markdown, whitespace and secret scanning.
+
+### W-049 socket and memory qualification
+
+December 15, local qualification only. The [identity test](../../netdata/tests/qualify_databases.py)
+used the same verified plugin and images as the [earlier trial](#disposable-database-trial).
+Private w049-test.zh7BzSlA retains identity.sha256 and rounds 8–10.
+
+Round 8 separated the service UIDs but the workstation account still
+owned the runtime. Round 9 failed before collection because the extracted
+emulator was owner-only. Group execute access on that temporary binary
+allowed the isolated version check. No socket or secret mode changed.
+
+Round 10 passed with separate rootless service mappings and a third
+mapped UID for the collector, no networking, no capabilities and
+read-only collector mounts. PostgreSQL and Redis each retained UID 999
+inside their service containers but mapped to different workstation
+UIDs. The collector ran as UID 1001 inside its own namespace. Test
+group 0 mapped to the workstation user's group. Directory mode 2710
+allowed traversal and socket mode 0770 allowed connection. File creation
+was denied in both directories. The collector checked it could neither
+write the directories nor read either service's bootstrap secret.
+
+The fixture disabled both jobs, stopped both services, confirmed both
+sockets disappeared, restarted services and checked ownership and modes
+again. Authentication restrictions still held. A fresh collector with
+rotated credentials delivered all six required measurements. Revocation
+and application record checks passed. All three database pairs were
+removed and no test container was found at cleanup. This proves planned
+reconnection only. It does not test surviving sessions or production
+rootless mappings.
+
+| Redis observation | Bytes |
+| --- | ---: |
+| Collector before reference login | 1,106,488 |
+| Four collector samples with two clients | 1,130,360 / 1,108,864 / 1,130,360 / 1,111,936 |
+| Native INFO all on the held connection | 1,130,360 |
+| Native INFO clients memory stats on that connection | 1,129,528 |
+| Collector after disconnect | 1,107,512 |
+
+Two alternating request pairs reproduced the 832-byte difference with
+the same connection count, reported overhead and normal client memory.
+Two collector samples matched the native INFO all reading exactly.
+Other samples varied while both clients were connected. The prior
+short-lived CLI reads included a separate connection and different
+request timing. The test does not assign every byte to a client buffer.
+For comparisons use the same INFO form, record client counts and
+bracket native readings with collector samples. Preserve actual values
+rather than applying a constant adjustment. These are Redis server bytes,
+distinct from payload memory.current and Agent process memory.
+
+AC-016 was open at this stage. The [local trial](#disposable-database-trial)
+documents rebuild and cleanup. No production contact, restart or access
+change occurred. W-041 and W-048 retain their live checks.
+
+### W-049 ownership review
+
+December 15, local source review. The ownership map
+identifies three differences that prevent direct reuse of the test setup.
+
+- The [fixture](../../netdata/tests/qualify_databases.py) remapped Redis
+  separately. The Nautobot Quadlet template declares no equivalent mapping.
+  Redis reads a mode 0400 secret as container UID 999. A mapping change
+  could break secret or persistent volume access. The target host IDs
+  remain unknown.
+- The test collector used read-only mounts and a workstation group.
+  A native Child lacks that test boundary. Its installer rejects extra
+  named groups for netdata and other users in the netdata group.
+  Copying modes 2710 and 0770 alone cannot establish who can connect or
+  replace sockets. The current Child play provisions the HTTP job only.
+- The trial changed PostgreSQL PUBLIC privileges on disposable databases.
+  Existing effective privileges remain unverified. Redis rotation and
+  deletion ran in memory after the restart. The trial did not verify the
+  ACL file on a subsequent start or recovery of an existing collector.
+
+AC-016 was open at this stage. No host contact, access change or new trial occurred.
+The [W-041 gaps](#w-041-remaining-evidence) and [W-048 comparison](#w-048-workload-qualification)
+remain open.
+
+### W-049 local design review
+
+December 15, repository review only. The design
+preserves volume ownership and the Child account guard. It remains
+conditional on distinct existing host UIDs. The fixture's read-only mounts
+did not test native per-socket ACL updates or replacement races.
+
+- [Redis provisioning](../../../homelab-server-configs/Nautobot/ansible/scripts/provision-credentials.py)
+  renders application authentication and the health client's password.
+  The [runtime](../../../homelab-server-configs/Nautobot/ansible/templates/runtime/container.j2)
+  reads a protected configuration secret. The fixture's separate ACL file
+  and in-memory deletion do not establish durable withdrawal here.
+  A local socket also needs a check for unintended observer login over
+  the existing private TCP listener.
+- [Database capture](../../../homelab-server-configs/Nautobot/ansible/scripts/workload_capture.py)
+  invokes pg_dump locally with password prompts disabled. The [isolated restore](../../../homelab-server-configs/Nautobot/ansible/scripts/restore_node.py)
+  and [runtime restore](../../../homelab-server-configs/Nautobot/ansible/scripts/restore_runtime.py)
+  create a database and stop on restore errors. Check local authentication
+  compatibility and whether a dump references an absent observer role.
+  No restore failure was observed or inferred.
+- The next useful evidence is the pilot's existing service mappings and
+  authentication boundaries. A disposable remap cannot resolve either.
+  No target inspection, fixture, configuration change or activation took
+  place. AC-016, [W-041](#w-041-remaining-evidence) and the
+  [W-048 live comparison](#w-048-workload-qualification) remain open.
+
+Approved read-only scope for j2-svpi4mf only, completed below.
+Check host identity, current boot continuity, Child mask and account
+groups, running database UIDs and GIDs, namespace maps, volume and
+secret ownership metadata, socket directories, ACL tooling and listeners.
+Review only sanitized authentication rule types, effective privileges
+and Redis authentication mode where available without retrieving secrets.
+Exclude credential contents, environment dumps, application rows,
+login trials, writes, restarts and collector execution. Stop on identity
+drift or unsafe disclosure. Record unavailable facts as unknown.
+
+Workspace vexp verification lacked a Git root. Direct checks cover the
+three change documents only.
+
+### W-049 pilot identity inspection
+
+December 15, 22:16:57–58 CST. Aaron approved one read-only inspection.
+The pinned SSH key and hostname matched j2-svpi4mf. Boot, both database
+processes and the inactive, masked Child with no main PID remained stable.
+Private w049-inspect.vrCCMwEe holds the timings and output. The outer
+command reported exit 1 for an unknown reason. The saved SSH status and
+printed status both show 0, stderr was empty and the final continuity
+check covered both services. No replay.
+
+**Stop the socket design.** Both database processes mapped to host UID
+and GID 166534. Both data directories and the mode 0400 Redis configuration
+had that same owner. Separate container paths do not satisfy the distinct
+host identity requirement. Ownership alone does not prove cross-container
+access. Netdata had only its own group. Neither getfacl nor setfacl was
+on the inspection path. Filesystem ACL support remains unknown.
+
+The PostgreSQL namespace had a mode 0777 socket. The inspected HBA file
+started with local all/all trust. Sharing the socket could let a client
+select an application or administrator role. The file check does not
+prove the loaded rules. No login was attempted. Redis had no matching
+redis.sock. Both database TCP ports appeared on IPv4 and IPv6 in their
+respective namespaces. Neither appeared in the host listener check.
+This does not establish network reachability or authentication.
+
+Effective grants and Redis authentication remain unknown. The inspection
+excluded database sessions, secret contents and environment dumps.
+No changes, restarts or activation occurred. Reconsider transport locally
+before further target work. Keep the Child masked.
+
+### W-049 private transport review
+
+December 15, local review only. The alternative assessment
+favors keeping database clients inside the private network. No existing
+delivery path has been qualified.
+
+- The [Nautobot network contract](../../../homelab-server-configs/Nautobot/docs/NAUTOBOT_DEPLOYMENT_PLAN.md#nautobot-runtime)
+  and [desired state](../../../homelab-server-configs/Nautobot/manifests/desired-state.yaml)
+  keep both database ports private. The [network template](../../../homelab-server-configs/Nautobot/ansible/templates/runtime/network.j2)
+  names the network. It provides no evidence of per-client isolation.
+- The [renderer](../../../homelab-server-configs/Nautobot/ansible/scripts/render-runtime.py)
+  rejects changes to its fixed service set. An additional collector
+  needs explicit ownership in the Nautobot lifecycle. The [internal metrics cache](../../../homelab-server-configs/Nautobot/docs/NAUTOBOT_DEPLOYMENT_PLAN.md#internal-metrics-runtime-requirement)
+  is private to application processes and cannot serve as the handoff.
+- The [trial](#disposable-database-trial) exercised stock jobs with
+  networking disabled. It did not test private TCP authentication,
+  isolation of observer credentials, or delivery from a separate worker
+  to the installed Child. No new fixture can settle the interface
+  question until the supported input paths are understood.
+
+AC-016 was blocked at this stage. [W-041](#w-041-remaining-evidence) and the
+[W-048 live comparison](#w-048-workload-qualification) remain open.
+No target contact, sibling edits, activation or new authority.
+
+### W-049 pinned interface review
+
+December 15, local inspection of the retained 2.13.0 ARM64 packages.
+Both archives matched the reviewed W-045 refresh manifest. The current
+[trial driver](../../netdata/tests/qualify_databases.py#L217-L302)
+matched the round 10 source digest and the retained run exited successfully.
+No executable was started from either package during this review.
+
+| Evidence | Consequence for a separate worker |
+| --- | --- |
+| The packaged go.d binary contains netdataapi methods for charts, dimensions, labels and samples alongside configuration, host selection, function registration and results. The Agent binary contains pluginsd handlers for both charts and controls. | The native interface carries more authority than the proposed measurement input. Binary symbols establish available operations, not which ones a particular job emits. |
+| The driver received job registrations, enabled both jobs over stdin and later disabled them there. It read sample blocks and framed function responses from the same stdout. The [trial](#disposable-database-trial) found PostgreSQL running queries callable even with top queries disabled. | Simply dropping the return channel loses the tested job lifecycle. Passing stdout through still admits control traffic. Filtering lines by prefix cannot establish frame boundaries or validate chart ownership. |
+| The [Child stream](../../netdata/configs/child/stream.conf.j2) sends to the Parent. The [Child configuration](../../netdata/configs/child/netdata.conf.j2) disables StatsD. The retained source tree lists a Prometheus collector. | The outbound stream supplies no worker input. No reviewed exporter and importer pair reproduces stock chart identities, labels, algorithms, scaling, gaps and removal on the same Child. A second Agent or new listener would change scope. |
+
+No supported, control-isolated path meeting all criteria was established
+from these artifacts. This finding is limited to the reviewed build and
+trial. It does not rule out an undocumented mode. The earlier chart
+counts describe a disposable workload, not a fixed chart allowlist.
+No new fixture, host contact or activation. AC-016 was blocked at this stage.
+[W-041](#w-041-remaining-evidence) and [W-048](#w-048-workload-qualification)
+remain open.
+
+### W-041 attended outcome
+
+December 15, 2026 CST. Aaron approved one attended diagnostic and
+confirmed independent console and browser coverage. The controller
+verified all 41 bound inputs and consumed w048-review.wOHgCMzD once at
+23:18:25. Both timers fell outside the window. No Parent changes.
+
+- The fresh selector matched all five running container identities.
+  The host read back the protected originals and candidate. Application
+  completed at 23:19:34 and the sole start returned at 23:19:40.
+- Both families verified the approved leaf and TLS 1.3 in the probes.
+  The wrong key and dashboard stream request received exact denials.
+  Plaintext returned 400 and unrelated trust failed. The Child had
+  loopback web listeners only. All four LAN connection attempts failed.
+- Nine active paired samples showed one matching IPv6 socket pair.
+  Aaron confirmed the authenticated Parent inbound encryption indicator
+  and both endpoints, one online Parent and one online pilot with new
+  data in each dashboard session. The stream cipher and TLS version
+  were not inferred from the probes.
+- Aaron confirmed both workload comparisons below, two successful
+  HTTP cycles and the disk, network, health and ML checks. He matched
+  an authorized journal event to the native unit and time, verified
+  restricted-role denial with chart access, verified signed-out denial
+  and rechecked authorized access. This does not prove ML training.
+
+Native CPU is percent of one core. Memory is ending memory.current in
+MiB including cache. The intervals began at 23:20:26 and ended at
+23:21:26 and 23:22:26. Chart agreement is operator-confirmed.
+
+| Payload | CPU 1 | MiB 1 | CPU 2 | MiB 2 |
+| --- | ---: | ---: | ---: | ---: |
+| Web | 7.529 | 548.61 | 6.768 | 548.62 |
+| Worker | 0.290 | 368.62 | 0.269 | 368.86 |
+| Scheduler | 0.051 | 218.17 | 0.042 | 218.17 |
+| PostgreSQL | 3.497 | 187.30 | 3.377 | 187.30 |
+| Redis | 1.278 | 21.34 | 1.167 | 21.59 |
+
+All 12 paired boundaries retained boot continuity and workload identity.
+No workload restarts or resource holds occurred. The Child Agent used
+12.77% of one core between first and last active samples. Peak sampled
+Agent memory was 129.7 MiB. Minimum available host memory was 5,852 MiB.
+Both Nautobot probes returned 200 throughout, at most 260 ms. These
+observations do not establish day-long overhead.
+
+**Recovery passed.** Stop and persistent remask returned at 23:28:44.
+The original configuration was restored at 23:28:45. Final checks
+found an inactive masked Child, MainPID zero, no Agent listeners or peer,
+intact updater masks, unchanged protected inputs and healthy workloads.
+Host staging removal returned at 23:29:29. Aaron verified advancing
+Parent charts on both families and an offline Child at 23:30:05.
+
+**Execution status discrepancy.** The private events show 31 successful
+remote actions, completed recovery and browser acceptance. The saved
+controller status is zero. The terminal wrapper separately reported
+exit 1. A local no-op exit check did not reproduce it. Preserve both
+results and investigate wrapper reporting before future automation.
+No retry or further authority remains.
+
+### W-006 enrollment readiness
+
+December 15, offline only. The original paired collection proposal
+is on hold. No timer, notification, enrollment, backup or observation
+was started.
+
+- The [report](../../netdata/pilot_cost.py) recovered 101 paired intervals
+  from the 102 W-043 boundaries. Of these, 97 have neither a sampled
+  backup nor a reported failure at either end. The Parent backup touched
+  slot 90 and Nautobot protection touched 100 and 101. The failed
+  dual-stack probe at 101 remains visible. The 187 missing boundaries
+  cannot be inferred. The Child had no Agent in this baseline.
+- From slots 99 to 101 the web, worker and scheduler PIDs changed.
+  PostgreSQL and Redis PIDs stayed stable. W-043 did not retain full
+  IDs or cgroup paths. The current exact selector depends on those IDs.
+  The strict attended sampler raises on missing payloads. Preserve it
+  for the short diagnostic. A durable day collector must retain host
+  counters independently when a writer is absent.
+- The nine active diagnostic samples yield eight short intervals.
+  Median Agent CPU was 12.79% of a core on the Child and 8.54% on the
+  Parent. Peak sampled memory was 129.70 and 366.28 MiB respectively.
+  These totals cannot establish incremental Parent cost or daily peaks.
+- The [shared supervisor](../../supervision/README.md) is an offline
+  candidate with NTP-specific recovery evidence. Eight observer tests
+  and two local signed handoff tests passed. They establish no deployed
+  timer, Netdata containment, delivery, staffing or acknowledgement.
+  W-050 remains open. Three [cost tests](../../netdata/tests/test_pilot_cost.py)
+  cover complete arithmetic, missing boundaries, reset and identity
+  changes, failed HTTPS and separation of backup context. Synthetic
+  slot counts establish no production coverage. Workspace vexp had no
+  Git root. Direct checks covered the pilot suite, links, Markdown,
+  whitespace and scoped secret scans.
+
+### W-051 writer identity across protection
+
+December 15, local review of retained records. The static overlay would
+miss web, worker and scheduler after writer recovery. PostgreSQL and
+Redis kept their payload paths. W-051 remains open for a design that
+preserves role attribution through replacement.
+
+- The [Nautobot protection procedure](../../../homelab-server-configs/Nautobot/ansible/scripts/recurring_node.py#L161-L162)
+  stops and starts the writers and checks database service continuity.
+  Image identity cannot establish container identity. The December 8
+  backup trace retained full payload paths for the two data services
+  only. All three writer service invocations changed.
+- Both W-042 cgroup captures around 18:38 CST on December 14 match
+  the first W-043 PIDs on the same boot. Across 102 boundaries the
+  only writer PID and service invocation changes fell between slots
+  100 and 101, 03:20 to 03:25 CST on December 15. Scheduled protection
+  ran from 03:20 through 03:25:37. The failed HTTPS probes at slot 101
+  remain part of the baseline.
+- All 12 W-048 Child observations match the final W-043 boot, PIDs
+  and service invocations. The W-041 Child inspection and W-048 records
+  agree on all five full paths. Comparing the 64-character IDs with
+  W-042 shows three replacements. W-043 itself did not sample full
+  IDs, so the exact replacement times are unknown.
+- Running the [selector](../../netdata/render.py#L35-L66) locally on
+  the earlier paths matched only two later paths among its five exact
+  entries. The remaining user slice exclusion covers the new writers.
+  The short diagnostic verified the later charts with fresh paths.
+  No Child Agent spanned this backup to demonstrate chart continuity.
+
+No host contact, baseline repeat or diagnostic replay. The [later decision](#w-052-native-history-decision)
+supersedes the proposed sampling requirements. Workspace vexp could
+not identify a Git root and supplied no test list.
+
+### W-052 native history decision
+
+Aaron approved the [native 24-hour review](PLAN.md#native-history-and-enrolled-day)
+and confirmed Uptime Kuma monitors Nautobot and will alert him if it
+becomes unavailable. This is operator confirmation. No alert or
+delivery test was performed. W-050 concerns the retired diagnostic
+path. Its unexplained exit remains recorded without blocking enrollment.
+
+The attended procedure measured resource use without changing systemd
+quotas. Its thresholds do not establish automatic enforcement. Existing
+host controls, Agent history coverage and response to telemetry loss
+remain to be verified. The initial proposal deferred enrollment pending W-051. The original
+baseline stands. No new observation, start or scheduled review.
+
+### W-051 evaluation decision
+
+December 16. Aaron accepted the risk of incomplete workload charts
+during the pilot. The [retained identities](#w-051-writer-identity-across-protection)
+show why three paths may expire. They do not establish the live chart
+outcome. Check it during [AC-011](PLAN.md#native-history-and-enrolled-day).
+Keep the earlier AC-009 diagnostic result separate. No enrollment,
+scheduled protection or post-recovery chart check occurred in this review.
+
+### Enrollment proposal review
+
+December 16, local evidence only. All nine active W-048 observations
+showed disabled boot startup and zero service restarts. Three inactive
+observations showed a mask. The retained W-045 ARM64 2.13.0 package
+unit specifies restart on failure after 30 seconds. This explains
+why a single manual start does not preclude automatic retries. Verify
+the effective unit on admission. No recovery test or new sample ran.
+
+Aaron agreed to include persistent startup in the
+[proposal](PLAN.md#pilot-enrollment-decision) and confirmed Uptime Kuma
+coverage for Nautobot. The temporary diagnostic required restoration.
+Enrollment preserves evidence and configuration for forward correction.
+Containment is reserved for concrete hazards. Actual enablement,
+startup after reboot and current host conditions remain unverified.
+No live authority was consumed.
+
+The December 16 decision review found diagnostic restoration language
+in the shared workload and chart instructions. The runbook now limits
+that action to the diagnostic. The retained package install section
+declares only the multi-user target. Compare actual links and the
+running invocation before and after enablement. This review did not
+exercise systemd or establish current host state. W-051 starts with
+the accepted handoff and remains untested across scheduled protection.
+
+### Persistent pilot enrollment
+
+Aaron approved and attended one enrollment. First contact was December
+16 at 00:23:04 CST. Both host identities and admitted boots held.
+The Parent remained read-only. The masked admission interval passed.
+Five fresh payload paths produced a 1,691-byte configuration. The
+protected original and candidate remain on the Child. The sender,
+HTTP job and exclusions were preserved. No diagnostic caller replay.
+
+- One start. The first running sample had no peer. The next sample
+  showed one matching IPv6 pair and subsequent checks retained it.
+  Aaron confirmed InSSL and the endpoints, both dashboard sessions,
+  advancing charts, five workload pairs, two HTTP successes and history
+  availability. Four LAN connections were refused. Only loopback
+  listeners remained after enablement.
+- The first enablement guard used local command substitutions in error.
+  It exited before enablement. Readback showed disabled, unchanged PID,
+  zero restarts and no target link. The bounded journal check found no
+  enable command in that interval. The corrected remote guard passed
+  separately before enablement. One enable succeeded with the expected
+  multi-user link. Debian also synchronized the same service's SysV
+  startup links for runlevels 2 through 5. The precheck covered systemd
+  links only. Both updater units remained masked. Invocation and peer
+  were unchanged. No intentional reboot, rollback or containment.
+- Across nine running samples, Child Agent CPU averaged 12.66% of one
+  core and sampled memory peaked at 122.25 MiB. Parent Agent totals
+  were 7.52% and 375.77 MiB. Child available memory stayed at or above
+  5,782 MiB sampled. Both Nautobot HTTPS families passed, slowest 719 ms.
+  These are setup observations only.
+- Aaron accepted Uptime Kuma and console response and owns the review.
+  The interval runs December 16 at 00:35 CST through December 17 at
+  00:35 CST (06:35 UTC each day). W-051 chart continuity, AC-011 cost,
+  final AC-012 checks and actual reboot behavior remain unverified.
+  No scheduled reminder. Preserve the retained baseline.
+
+## Acceptance results
+
+| Plan criterion | Observed result | Status | Evidence and tested revision/target |
+| --- | --- | --- | --- |
+| AC-001 | Repository definitions and guides reviewed | Pass | [Foundation](#foundation) |
+| AC-002 | Parent and pilot installed. Fresh fleet path unproven | Not tested | [Pilot installation](#pilot-installation-attempt) |
+| AC-003 | Parent retained chart data across restart | Pass | [W-039](#parent-acceptance) and [receiver](#receiver-attempt) |
+| AC-004 | Ordinary DNS and verified HTTPS worked over both families | Pass | [Browser](#browser) and [receiver](#receiver-attempt) |
+| AC-005 | Cloud login and signed-out denial passed. Direct access rejected | Pass | [Browser](#browser) and [receiver](#receiver-attempt) |
+| AC-006 | Encrypted inbound peer and denial checks passed | Pass | [Attended outcome](#w-041-attended-outcome) |
+| AC-007 | Loopback only and four LAN denials | Pass | [Child](#child-activation) |
+| AC-008 | One Parent and one pilot in both Room sessions | Pass | [Attended outcome](#w-041-attended-outcome) |
+| AC-009 | Five workload pairs and journal checks passed after the [initial failure](#child-activation) | Pass | [Attended outcome](#w-041-attended-outcome) |
+| AC-010 | Training completion unverified | Not tested | [Diagnostics](#parent-acceptance) |
+| AC-011 | Enrolled day underway | Pending | [Handoff](#persistent-pilot-enrollment) |
+| AC-012 | Enrollment setup passed. Repeat at day review | Pass | [Pilot installation](#pilot-installation-attempt) and [receiver](#receiver-attempt) |
+| AC-013 | Stream interruption and backfill outstanding | Not tested | [Pilot](#pilot-installation-review) |
+| AC-014 | No accepted fleet wave | Not tested | [Foundation](#foundation) |
+| AC-015 | Record reconciled. Final review pending | Not tested | [Ledger](WORK.md#tasks-and-findings) |
+| AC-016 | Native PostgreSQL and Redis monitoring cancelled by Aaron | Withdrawn | [Decision](#w-049-cancellation) |
+
+## Fresh installation and reproducibility
+
+W-002 and W-003 distinguish the existing Bookworm installation from
+a fresh build. W-016 and W-035 cover startup and listener defaults.
+W-045 checks the Trixie candidate against actual inventory. The existing pilot passed installation. No clean replacement,
+upgrade or package reversal was observed. W-015 covers renewal independently of initial TLS acceptance.
+
+## Failure and recovery
+
+[W-034](#w-034-activation-outcome) and [W-036](#parent-acceptance)
+returned to containment before W-039. [DNS v1](#browser) stopped before
+publication. [W-043](#w-043-reassessment) stopped observation and did
+not modify services. Aaron attended activation. No evidence establishes
+independent unattended observer-loss detection, backup acknowledgement
+or automatic recovery. No reminder was scheduled for local testing.
+
+## Residual work and permanent documentation
+
+[Operations](../../netdata/docs/OPERATIONS.md) owns installation,
+verification and recovery. The [design](../../netdata/docs/NETDATA_DEPLOYMENT_PLAN.md)
+still governs one claimed Parent and private Children. [Ledger](WORK.md#tasks-and-findings)
+items W-002, W-005–008, W-015, W-019, W-037, W-041, W-047, W-051 and W-052 retain the gaps.
+
+## Completion decision
+
+No fleet acceptance decision. The Parent, dashboard and masked pilot evidence supports
+their stated scope only. Pilot enrollment and wider rollout
+remain separate from workstation qualification.

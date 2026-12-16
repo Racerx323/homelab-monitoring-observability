@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import socket
 import subprocess
 import sys
@@ -23,7 +24,47 @@ def counters(path):
     return {k: int(v) for k, v in (line.split() for line in path.read_text().splitlines())}
 
 
-def sample(host, previous):
+def payloads(owner, uid, names, proc=Path('/proc'), groups=Path('/sys/fs/cgroup')):
+    """Bracket a single five-payload counter sweep with full identity reads."""
+    def identities():
+        fmt = '{{.Name}} {{.Id}} {{.State.Pid}} {{.RestartCount}} {{.State.Running}}'
+        rows = read(*owner, 'podman', 'container', 'inspect', '--format', fmt, *names)
+        result = {}
+        for line in rows.splitlines():
+            name, cid, pid, retries, running = line.split()
+            if (running != 'true' or name not in names or name in result or not re.fullmatch('[0-9a-f]{64}', cid)
+                    or not pid.isdecimal() or int(pid) <= 0 or not retries.isdecimal()):
+                raise ValueError('unexpected workload identity')
+            path = (f'/user.slice/user-{uid}.slice/user@{uid}.service/app.slice/'
+                    f'{name}.service/libpod-payload-{cid}')
+            if (proc / pid / 'cgroup').read_text().strip() != '0::' + path:
+                raise ValueError('payload mismatch')
+            result[name] = dict(pid=int(pid), container=cid, path=path, restarts=int(retries))
+        if (set(result) != set(names) or len({v['container'] for v in result.values()}) != 5
+                or len({v['pid'] for v in result.values()}) != 5):
+            raise ValueError('missing or duplicate workload')
+        return result
+
+    if not uid.isdecimal() or int(uid) <= 0:
+        raise ValueError('unexpected workload UID')
+    before = identities()
+    values = {}
+    start = time.monotonic_ns()
+    utc = time.time_ns()
+    for name, identity in before.items():
+        base = groups / identity['path'][1:]
+        values[name] = dict(identity, running=True,
+                            cpu_usec=counters(base / 'cpu.stat')['usage_usec'],
+                            memory=int((base / 'memory.current').read_text()),
+                            memory_stat=counters(base / 'memory.stat'),
+                            events=counters(base / 'memory.events'))
+    end = time.monotonic_ns()
+    if identities() != before:
+        raise ValueError('workload changed during sweep')
+    return dict(workloads=values, uid=int(uid), sweep_start=start, sweep_end=end, sweep_utc=utc)
+
+
+def sample(host, previous, *, attended=False):
     boot = BOOT.read_text().strip()
     if (host not in (PILOT, PARENT) or socket.gethostname().lower() != host
             or previous not in ('initial', boot)):
@@ -60,13 +101,17 @@ def sample(host, previous):
         unit = name if name.endswith('.timer') else name + '.service'
         fields = ('LoadState,ActiveState,SubState,NRestarts,Result,ExecMainStatus,'
                   'ExecMainExitTimestampMonotonic,LastTriggerUSecMonotonic,MemoryCurrent,CPUUsageNSec,InvocationID')
+        if attended and unit.endswith('.timer'):
+            fields += ',NextElapseUSecRealtime,NextElapseUSecMonotonic'
         raw = read(*(owner if user else []), 'systemctl', *(['--user'] if user else []),
                    'show', unit, '--property=' + fields, optional=True)
         props = dict(line.split('=', 1) for line in raw.splitlines())
         if 'LoadState' not in props or 'ActiveState' not in props:
             raise ValueError('missing unit observation: ' + unit)
         result['units'][unit] = props
-    if pilot:
+    if pilot and attended:
+        result.update(payloads(owner, uid, app))
+    elif pilot:
         names = set(read(*owner, 'podman', 'ps', '--format', '{{.Names}}').splitlines())
         for name in app:
             if name not in names:

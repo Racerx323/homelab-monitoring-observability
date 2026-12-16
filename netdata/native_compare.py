@@ -64,7 +64,7 @@ def pilot_sources(files):
             'pilot APT sources drift')
 
 
-def state(pilot=False):
+def state(pilot=False, inventory_sha256=None):
     if pilot:
         require(socket.gethostname().lower() == 'j2-svpi4mf', 'pilot hostname')
         require(run('systemctl', 'is-active', 'munin-node').strip() == 'active', 'Munin health')
@@ -75,10 +75,10 @@ def state(pilot=False):
                        'systemctl', '--user', 'is-active', *units)
         require(observed.splitlines() == ['active'] * len(units), 'pilot service baseline')
         inventory = run('dpkg-query', '-W',
-                        r'-f=${binary:Package}\t${Architecture}\t${Version}\t${db:Status-Abbrev}\n')
+                        r'-f=${Package}\t${Architecture}\t${Version}\t${db:Status-Abbrev}\n')
         actual = hashlib.sha256(inventory.encode()).hexdigest()
         event(inventory_sha256=actual)
-        require(actual == '03d3e09f14625688d798225cd1a403a8c1e928c882579570d19316b118ea0524',
+        require(actual == inventory_sha256,
                 'pilot inventory drift')
         files = originals()
         pilot_sources(files)
@@ -174,7 +174,10 @@ def stop(*_):
 def main():
     os.umask(0o077)
     os.environ['LC_ALL'] = 'C'
-    pilot = sys.argv[2:] == ['--pilot']
+    pilot = len(sys.argv) == 4 and sys.argv[2] == '--pilot'
+    inventory_sha256 = sys.argv[3] if pilot else None
+    if pilot:
+        require(re.fullmatch('[0-9a-f]{64}', inventory_sha256), 'missing reviewed inventory digest')
     require(pilot or len(sys.argv) == 2, 'invalid comparison profile')
     host, suite = ('j2-svpi4mf', 'trixie') if pilot else ('j1-svmf', 'bookworm')
     require(socket.gethostname().lower() == host and os.geteuid() == 0, 'host identity')
@@ -188,7 +191,7 @@ def main():
     signal.signal(signal.SIGTERM, stop)
     signal.alarm(540)
     admitted_boot = BOOT.read_text().strip()
-    baseline = state(pilot)
+    baseline = state(pilot, inventory_sha256)
     require(baseline[0] == admitted_boot, 'boot changed at admission')
     event(host=socket.gethostname(), boot=baseline[0], status_sha256=baseline[1]['/var/lib/dpkg/status'])
     require(not run('dpkg', '--audit').strip(), 'package audit')
@@ -205,7 +208,7 @@ def main():
             signal.signal(signal.SIGHUP, signal.SIG_IGN)
             shutil.rmtree(stage)
             event(stage_removed=not stage.exists())
-            same = state(pilot) == baseline
+            same = state(pilot, inventory_sha256) == baseline
             event(cleanup=not stage.exists(), baseline_equal=same)
             require(not stage.exists() and same, 'postflight drift')
 

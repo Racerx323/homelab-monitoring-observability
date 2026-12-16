@@ -15,7 +15,7 @@ PERIOD = 300
 COUNT = 289
 
 
-def check(row, host, previous, scheduled):
+def check(row, host, previous, scheduled, *, agent_load='not-found'):
     if (row['host'] != host or not re.fullmatch('[a-f0-9-]{36}', row['boot'])
             or previous not in ('initial', row['boot'])):
         raise ValueError('identity or boot drift')
@@ -54,7 +54,7 @@ def check(row, host, previous, scheduled):
     agent = row['units']['netdata.service']
     if host == 'j1-svmf' and agent['ActiveState'] != 'active':
         raise ValueError('Parent inactive')
-    if host == 'j2-svpi4mf' and agent['LoadState'] != 'not-found':
+    if host == 'j2-svpi4mf' and agent['LoadState'] != agent_load:
         raise ValueError('pilot installation changed')
     return pause
 

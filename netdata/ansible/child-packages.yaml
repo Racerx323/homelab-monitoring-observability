@@ -1,0 +1,46 @@
+---
+# Import only after external authorization, admission, backup and persistent masks.
+- name: Require the admitted pilot transport and protected operation
+  ansible.builtin.assert:
+    that:
+      - ansible_connection == 'ssh'
+      - ansible_host == '10.1.2.170'
+      - ansible_user == 'ama'
+      - ansible_port | int == 22
+      - ansible_host_key_checking | bool
+      - netdata_candidate is abs
+
+- name: Verify Child-only inputs and boot
+  ansible.builtin.import_tasks: child-review.yaml
+
+- name: Read exact package state before the guarded window
+  ansible.builtin.command:
+    argv: [/usr/bin/dpkg-query, -W, '-f=${Package}\t${Architecture}\t${Version}\t${db:Status-Abbrev}\n']
+    expand_argument_vars: false
+  register: child_packages
+  changed_when: false
+  no_log: true
+
+- name: Compare all installed packages against the reviewed recovery baseline
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/python3
+      - -B
+      - "{{ netdata_component }}/child_recovery.py"
+      - "{{ netdata_review_path }}"
+      - "{{ netdata_review_sha256 }}"
+      - "{{ netdata_baseline }}"
+    stdin: "{{ child_packages.stdout }}"
+  delegate_to: localhost
+  become: false
+  changed_when: false
+  no_log: true
+
+- name: Verify existing containment before creating the temporary policy
+  ansible.builtin.import_tasks: child-masks.yaml
+
+- name: Install and configure without starting the Child
+  ansible.builtin.import_tasks: package-window.yaml
+
+- name: Recheck the retained masks and operation boot after policy cleanup
+  ansible.builtin.import_tasks: child-masks.yaml

@@ -381,13 +381,9 @@ partitions. Check thermal and throttling indicators where available.
 If /proc/pressure/io is absent, record PSI as unavailable. Report
 whole-device busy time and CPU I/O wait separately. Run rootless
 Podman queries from a directory the service owner can traverse.
-See the [pilot observations](../../changes/2026-12-14-netdata/WORK.md#pilot-read-only-baseline).
-This minute detects immediate pressure only. For comparison use matched
-24-hour windows with the same cadence and scheduled jobs, including
-backups. Report missing intervals, peak and p95 CPU, minimum available
-memory, swap activity, disk growth, I/O pressure and service latency.
-Agree numeric limits and a free-space reserve from actual observations
-with the operator. Hold on missing coverage or unexplained pressure.
+See the [pilot observations](../../changes/2026-12-14-netdata/RESULT.md#pilot-read-only-baseline).
+Use this minute to detect immediate pressure. For historical comparisons
+and the enrolled evaluation, follow the [pilot baseline](#use-the-accepted-pilot-baseline).
 
 Under the existing Nautobot service owner map running containers to
 their cgroup v2 paths using PID and /proc/PID/cgroup. For web, worker,
@@ -401,88 +397,362 @@ dashboard availability and co-resident service health.
 
 ### Compare the Trixie transaction
 
-Run this before the measured day to avoid counting temporary staging
-as ordinary disk traffic. Recheck the private receipt and all four
-members against the [reviewed comparison](../../changes/2026-12-14-netdata/WORK.md#pilot-comparison-and-observation-review).
-Compare the staged reader with repository source. Recheck the signed
-closure, expiry and current origin metadata. If an index or package
-changed, stop and requalify the affected inputs. Keep the consumed
-Parent operation separate.
+Use the [refreshed closure](../../changes/2026-12-14-netdata/RESULT.md#w-045-signed-refresh)
+for one attended, conditional installation. Preserve W-044 as history.
+Do not launch the standalone comparison reader. It discards its cache.
+Bind the complete procedure, sources, signed indexes, inventory, recovery
+inputs, time limits and stop conditions to one reviewed operation.
 
-After explicit authorization use the reviewed host keys and
-ama@10.1.2.170 with strict noninteractive SSH. Pass the reviewed
-native_compare.py source to isolated Python as root with the SHA-256
-of manifest.json followed by --pilot. Connect the entire pilot.inputs
-stream to descriptor 3 on the privileged Python process. Duplicate
-stdin **after** sudo closes extra descriptors. The stream starts with
-the exact newline-terminated manifest and carries the listed bytes
-in order. Never run a package installer or refresh host indexes here.
+1. Verify the pinned host key, hostname, boot, health, resource limits,
+   package inventory and effective APT origins. Check signed metadata,
+   expiry and installed state against the review. Stop for fresh review
+   on drift. Preserve marks, controls and prior files before any writes.
+2. Stage the 23 verified archives once in a private directory on the pilot.
+   Ensure the reviewed source, keyring and authenticated lists are in
+   place under the approved controls. Exclude competing package activity.
+   Keep the Agent and both updater units masked. Use the
+   [Child package tasks](../ansible/child-packages.yaml) inside the caller.
+3. The [guarded installation](../ansible/install.yaml) checks the cache
+   and all three candidate versions, then runs native APT simulation.
+   Require the exact 46 ordered actions, 23 additions, zero upgrades,
+   zero removals, clean diagnostics and the same boot. On failure skip
+   package application and follow [recovery](#recover-the-pilot).
+4. On success continue immediately with the same pinned roots, offline
+   options and cache under the same approval. Never refresh, restage or
+   retry within the attempt. Verify configuration and containment, remove
+   only owned temporary controls and staging, and confirm service health
+   and boot continuity. Keep the Child inactive. Record the simulation,
+   installation, readback and cleanup outcomes separately.
 
-Record start, exit, stderr and JSON events privately. Restrict staging
-to one fresh /var/tmp/netdata-compare- directory. Allow 1 GiB and
-15 minutes including cleanup. Require current service, inventory, APT
-source, package audit and boot checks. Check all candidates and every
-ordered action against the retained receipt. Require SSH status zero,
-empty stderr, stage removal and unchanged baseline. Missing receipts
-or loss of SSH leave cleanup unknown. Stop and reconcile the exact
-path and host state before any further operation. Never delete by glob.
+### Use the accepted pilot baseline
 
-### Collect the paired pre-installation baseline
+Use the [approved measurements](../../changes/2026-12-14-netdata/RESULT.md#pilot-installation-review).
+Keep the 101 five-minute intervals separate from the earlier Munin day
+and five-second workload windows. Compare available memory with available
+memory and Munin free memory with free memory. Keep the backup peak and
+both failed address-family probes. The old pilot_observe.py expects an
+absent Agent and cannot measure the enrolled pilot.
 
-Keep an awake workstation with continuous LAN access. Use the private
-review directory containing the two [controller](../pilot_observe.py)
-and [sample](../pilot_sample.py) files and known_hosts. Verify source
-against the repository. The following prints the input digest offline.
+Before installation record agreed CPU, memory, storage reserve, I/O and
+service latency limits. Preserve [Nautobot requirements](../../../homelab-server-configs/Nautobot/docs/NAUTOBOT_DEPLOYMENT_PLAN.md#runtime-memory-and-exposure)
+including at least 1.5 GiB available during representative workloads,
+no OOM or throttling, no persistent swap growth and no sustained
+temperature above 80 °C. These limits do not allocate remaining RAM to
+the Child.
 
-```bash
-python3 -IB "$REVIEW/pilot_observe.py" "$REVIEW"
-```
+### Enroll the pilot Child
 
-Only after approval for that digest, append --observe and the approved
-digest. Capture private stdout, stderr and exit status. The foreground
-process reserves observation.jsonl exclusively. Allow up to five minutes
-to align, 24 hours of sampling and one minute for final readback.
-No remote timer, file installation, workload injection or replay.
-Stop with Ctrl-C if necessary. A stopped or incomplete file cannot
-establish a continuous day. Preserve it for review.
+Use the [single enrollment decision](../../changes/2026-12-14-netdata/PLAN.md#pilot-enrollment-decision)
+only after approval. Keep the diagnostic caller and its reservation
+retired. Record each action, time, status and independent readback
+privately. On unknown execution, reconcile before any further action.
 
-Require the admission row and 289 consecutive paired records spanning
-288 five-minute intervals. Check stable host boots, both HTTPS paths,
-unit and workload continuity, backup triggers, results and completion
-timestamps. A successful old result alone cannot confirm a new backup.
-Correlate any writer interruption with the [Nautobot owner procedure](../../../homelab-server-configs/Nautobot/docs/OPERATIONS.md#production-pilot-observation).
-A single sampled protection pause requires recovery at the next slot.
-Retain failed probes and sensor gaps. Investigate missing jobs, changed
-PIDs, OOM events, counter resets, latency regressions or lost coverage.
+1. Verify pinned SSH keys and hostnames, capture both current boot IDs
+   and recheck them across phases. Verify installed 2.13.0 binaries,
+   unit, configuration and protected inputs against the installation
+   record. Require inactive, persistently masked Child, masked updater,
+   unchanged telemetry and claim isolation, no Child socket or peer,
+   healthy claimed Parent and no unexpected overrides. Check timers,
+   Munin, both signed-in dashboard sessions and both Nautobot HTTPS
+   families. Recheck routes and trusted Parent TLS. Retain existing
+   access restrictions and disabled Cloud notifications.
+2. Take a fresh minute of admission readings. Apply the
+   [resource checks](../../changes/2026-12-14-netdata/PLAN.md#approved-masked-installation-limits)
+   throughout setup with 12 GiB free on the Child and at least 2 GiB
+   available RAM and 120 GB free on the Parent. Compare host and Agent
+   readings during setup. Check headroom because the Agent shares
+   the host with Nautobot. Treat limits as admission thresholds.
+   Use the existing Uptime Kuma outage route to Aaron. Verify independent
+   response for any material service risk before exposure. A gap in
+   Netdata history alone can be investigated at review.
+3. [Discover and render](#select-pilot-workloads) five current paths.
+   Compare with the protected original and allow only the exact cgroup
+   selection and preserved defaults. Retain root-only copies of original,
+   candidate and admitted boot on the Child. Verify hashes against the
+   independent private record. Require a single regular root:netdata
+   0640 configuration with expected metadata. Recheck identities and
+   original immediately before atomic same-directory replacement.
+   Read back bytes and metadata. Unmask only netdata.service, verify
+   inactive and disabled with the reviewed restart policy, then start
+   once. Leave enablement links alone.
+4. Verify active and disabled, stable invocation, zero restarts, unchanged
+   masks, loopback listeners and LAN denial on both families. Match the
+   single socket pair to the authenticated Parent InSSL row. Verify both
+   sessions show one Parent and one Child advancing, five distinct CPU
+   and memory pairs, two successful HTTP cycles and healthy services.
+   Reuse prior trust rejection and journal checks only for unchanged
+   binaries, access policy and configuration. Verify available history
+   and the response handoff. After five stable minutes, recheck boot
+   and unit identity. Record systemd and SysV links and invocation.
+   Debian can synchronize the same service in runlevels 2 through 5.
+   Compare both sets after enablement and retain the original state.
+   Run `systemctl enable netdata.service` on the Child without starting
+   it again. Verify enabled, active, the expected multi-user target
+   link to the reviewed unit, no unrelated link changes, unchanged
+   invocation, updater masks and stream. Record the
+   [review interval](#evaluate-the-enrolled-day). Do not reboot to test.
+5. On failure pause further changes. Read service status, exit result,
+   restart count, relevant journal timestamps, resource trends and
+   peer state. Keep logs private. Preserve the installed configuration
+   and all measurements. Report the cause or unknowns and prepare a
+   targeted correction. A failed start, missing chart or stream gap
+   alone does not justify rollback. Reconcile partial enablement before
+   further action. On lost control Aaron takes over without competing
+   commands. Check identity and boot before acting.
+6. For an immediate hazard under the [approved scope](../../changes/2026-12-14-netdata/PLAN.md#pilot-enrollment-decision),
+   stop the Child and verify inactivity, closed listeners and no peer.
+   Disable only enrollment-owned boot startup if needed to prevent
+   recurrence. Verify the link change, Parent access and Nautobot
+   health. Preserve the failure and escalate unresolved harm immediately.
+   No routine remask, configuration restoration or second manual start.
 
-Use monotonic counter deltas within each unchanged service invocation.
-Compare five-minute CPU busy excluding idle and I/O wait, available
-memory minima, free bytes by filesystem, swap traffic, device busy
-time, temperatures, process memory and per-family health latency.
-Report workload peaks and p95 separately. Do not treat five-minute
-samples as proof of shorter peak behavior or Nautobot owner acceptance.
-Agree resource limits before installation. This pre-installation reader
-expects the pilot Agent to be absent. Requalify its service checks for
-the enrolled state before the later AC-011 comparison.
+### Evaluate the enrolled day
+
+Follow the [enrollment decision](../../changes/2026-12-14-netdata/PLAN.md#native-history-and-enrolled-day).
+Use the authenticated Parent dashboard. Uptime Kuma alerts Aaron to
+Nautobot outages independently of the Child. Respond when an outage
+occurs. Check service recovery even if the monitor later turns green.
+
+1. Record both node identities at admission. At verified handoff record
+   both Agent invocations and the start and end of the next 24 hours in UTC and
+   Central time. Verify chart scope, units, resolution and retention.
+   Check services and both HTTPS families. Record existing resource
+   controls separately from measured thresholds.
+2. At review, select that exact interval on each node. Inspect gaps,
+   restarts and stream freshness first. Record Agent CPU as a percentage
+   of one core and memory in MiB where supported. Separate process
+   metrics from whole-service accounting. Never attribute the entire
+   Parent cost to the Child.
+3. Compare matching intervals with the accepted baseline. Report
+   peaks and p95 at the available resolution, minimum available RAM,
+   swap, OOM, CPU, disk growth, device activity, I/O wait, temperature
+   and HTTPS latency by family where recorded. Flag missing metrics,
+   resets and rollups that hide short peaks. Never treat gaps as zero.
+4. For W-051, locate the actual protection interval using backup
+   receipts and Uptime Kuma events. Compare web, worker, scheduler,
+   PostgreSQL and Redis CPU and memory before the pause and after
+   verified recovery. Match each role to its current payload. Look
+   for new timestamps on replacement charts as well as old charts
+   that ended. Check upload, integrity and freshness separately.
+   Preserve failed probes. If a healthy workload lacks fresh data,
+   retain the interval, affected role and last sample. Review a
+   targeted correction without discarding the rest of the day.
+   If protection did not run, leave W-051 open.
+5. Repeat both hosts’ service checks and dual-stack HTTPS verification.
+   Record AC-011 and AC-012 separately. Report unavailable evidence,
+   investigate failures and hold acceptance until resolved. Follow the
+   agreed end state. Do not extend a timed authorization.
+
+### Qualify the masked Child installation
+
+The [pilot play](../ansible/pilot.yaml) owns the one-host operation.
+Use [pilot.ini](../ansible/pilot.ini) only. Never run the package import
+alone or supply a Parent key. Follow the [window and recovery limits](../../changes/2026-12-14-netdata/PLAN.md#conditional-child-window).
+
+1. Verify private closure receipts, signing keys, archived comparison
+   inputs and the independent inventory capture. Under the server
+   repository's private Ansible temporary directory wrapper run
+   [qualify_child.py](../tests/qualify_child.py) with the absolute
+   closure directory and the captured baseline.tsv SHA-256. Replay
+   [qualify_limits.py](../tests/qualify_limits.py) with observation.jsonl.
+   These checks use localhost. Recheck the public root against the
+   accepted TLS handoff and requalify on issuer or receipt changes.
+2. In a new owner-only directory outside Git run
+   [child_inputs.py](../child_inputs.py) with `draft`, the absolute private
+   directory, absolute closure directory, inventory digest and approved
+   public root digest. Preserve the protected UUID for the later receiver
+   review. The draft has no authorized time or console confirmation.
+   Inspect the six files, sources, known host keys, exact roots, complete
+   actions and recovery scope. Verify the private proposal independently.
+3. Obtain one explicit decision covering the reviewed proposal and
+   attendance. Preserve the draft and bind only the confirmed console
+   state and agreed start epoch to the execution copy. Compare the two
+   documents before use. Keep the reviewed execution digest independent
+   of the launch. Run the validator with the operation path, approved
+   digest and `review`. Pass only operation_path and operation_sha256
+   to the pilot play. Use the private Ansible wrapper, no tags, no
+   check mode and no restart from an intermediate task. Capture output
+   and exit privately. The caller reserves the attempt before SSH.
+4. Observe identity, service checks, the backup schedule and two samples
+   one minute apart before archive transfer. Verify recovery readback,
+   current route sources and control state. Monitor the approved limits,
+   phase timing and service state through the [package decision](#compare-the-trixie-transaction).
+   Do not proceed during scheduled protection. Keep the protected
+   operation directory and the recovery copy available at the console.
+5. Confirm the 17 holds, all 868 package records for this reviewed
+   inventory, unchanged marks on existing packages, masked units, files,
+   policy removal, timers, service readback and staging retirement.
+   On interruption, reconcile the private attempt, scratch path,
+   state.json, entered and holds-verified markers with actual host state.
+   Follow [pilot recovery](#recover-the-pilot). Keep an unresolved
+   working directory until recovery is verified. Never replay a reservation.
+
+### Select pilot workloads
+
+Scheduled Nautobot protection can recreate web, worker and scheduler
+under unchanged unit names. Their old payload paths then stop matching.
+Refresh all five exact paths at admission. During the enrolled day,
+leave the overlay in place through normal protection. Keep the user
+slice exclusion intact.
+
+A masked base installation omits runtime identifiers. On j2-svpi4mf
+prepare the workload overlay before activation. Under authorized inspection
+obtain the current Nautobot UID and each running container PID and ID as
+the workload owner. Read the unified path following `0::` in each
+`/proc/<pid>/cgroup`. Recheck PID, ID and path after collection. Stop if
+any payload differs from its container identity or two roles share a path.
+
+In a private copy of the existing sender render input keep `peers`
+unchanged. Add `pilot_cgroups` with integer `uid` and a `paths` mapping
+from web, worker, scheduler, postgresql and redis to those exact paths.
+Run [render.py](../render.py) with the pilot inventory key, private input
+and a new private output directory. Reject stale IDs. Only netdata.conf
+may change. Check that the five exact paths precede the complete tagged
+default list. The renderer rejects a different package pin pending review
+of upstream defaults. Do not introduce a wildcard for user.slice.
+
+For the short attended diagnostic only, use the [sampler](../pilot_sample.py) with
+`attended=True` on the Child. The default invocation remains for ordinary
+observations. Require identical full Podman identities before and after
+the counter sweep. Use the [window checks](../pilot_window.py) with the
+current admission boot and all samples since admission. Check the first
+masked pair and each subsequent prefix with `complete=False`. Require
+the complete sequence after remasking. Check the Parent independently.
+
+Aim for one sample per minute. The local comparison accepts sweeps under
+one second with 55–90 seconds between starts and less than one second
+of clock disagreement per interval. These bounds keep comparisons at
+the Agent's one-second resolution. Record collection skew. Do not use
+an interval crossing a service change as a chart comparison. Missing
+evidence cannot delay containment. Record immediate stop and mask
+readback separately from the next scheduled resource sample.
+
+The file helper requires verified original bytes, the admitted selection,
+a trusted directory and the approved owner IDs. Bind its guard to host,
+boot, configuration identity and inactive persistent mask. For application
+also require fresh matching payloads. For recovery use the original
+admitted selection even if a workload changed. Never make restoration
+depend on a healthy application. Hold on unexpected file metadata,
+extended attributes or concurrent writers. Verify the protected recovery
+copy independently and retain console access.
+
+At approved deployment compare installed bytes with the saved original,
+preserve its metadata, and recheck all paths before replacement. Keep
+the sender, receiver, CA and updater masks unchanged. Confirm each new
+chart pair maps to the intended payload. Only the short diagnostic
+requires stop, remask and conditional restoration at its end. For
+[enrollment](#enroll-the-pilot-child), preserve the configuration and
+diagnose any gap before proposing a correction.
+
+Use kernel CPU and memory counters for all five payloads, including
+PostgreSQL and Redis. Keep the Nautobot HTTPS check and authorized
+journal checks separate. [Native database monitoring was cancelled](../../changes/2026-12-14-netdata/RESULT.md#w-049-cancellation).
+Do not configure database jobs, provision observer credentials, publish
+database ports or grant access to database or Podman sockets.
+
+### Attend one pilot overlay trial
+
+Use [pilot_call.py](../pilot_call.py) from the monitoring repository.
+This is a diagnostic operation. It always ends with the original file
+and a masked Child, including after successful chart checks.
+
+1. Prepare a new private empty directory directly under the retained
+   installation evidence root. With umask 077 run
+   `python3 -B netdata/pilot_call.py prepare "$folder"` offline. Save
+   the returned review digest privately, independently of the directory.
+   Check the [window](../../changes/2026-12-14-netdata/PLAN.md#w-041-next-pilot-scope)
+   and the manifest against the reviewed sources and installation records.
+   The paths in prepare identify historical inputs only. A different
+   installation or release requires a new review.
+2. Before any live command check the manifest digest and each source
+   against the independent review. Run
+   `python3 -B netdata/pilot_call.py verify "$folder" --review "$pin"`.
+   Use a trusted local Python environment and a clean import path.
+   Do not edit a reserved operation. Never derive approval from current files.
+3. Only after explicit authority, record the actual approval epoch in
+   UTC seconds. Aaron verifies console access, has the recovery steps
+   below, attends both browser sessions with the agreed role coverage
+   and confirms notifications remain disabled. Codex stays at a foreground
+   terminal. Start within ten minutes with
+   `python3 -B netdata/pilot_call.py attended "$folder" --review "$pin" --approved-utc "$epoch"`.
+   The exclusive attempt file consumes the operation before SSH.
+4. Keep the private events file open separately. Read the admitted boots,
+   both backup timers, probe outcomes and native samples. Require no
+   protection overlap throughout the 45 minutes. Confirm each prompt
+   only after checking all listed outcomes. Enter PASS at the prompt
+   only. Interrupt on failure. Do not queue responses. A missed sample
+   or an unavailable timer, chart, function or role leaves acceptance open.
+   Keep raw events private. Monitor deadlines from first SSH contact,
+   including the five-minute gate from the single start.
+5. Verify console recovery and the private original and candidate digests
+   in the bound selection before relying on the host copy. The caller
+   uses a root-only directory named /root/netdata-pilot- followed by the
+   review UUID without hyphens. Its boot file binds the recovery copies.
+   On success verify containment, restored file, staging removal and both
+   Parent dashboards. Preserve the private attempt and outcome records.
+
+**Console takeover.** On connection or observer loss Aaron takes over
+immediately. Prevent competing control and confirm j2-svpi4mf and the
+admitted boot. On identity drift hold and reconcile. Otherwise stop
+`netdata.service` and persistently mask it. Confirm inactive, MainPID
+zero, no remaining Agent, mask to /dev/null, no listeners and no peer.
+Do not restart. If a remote action was interrupted, ensure it has ended
+before file recovery and recheck containment. Verify the private boot
+and both backup hashes against the controller record. If the original
+is already installed, leave it. Only for an exact candidate match and
+expected regular single-link root:netdata 0640 file with no extra
+attributes, stage the verified original in the same configuration
+directory, preserve ownership and mode, compare again and rename atomically.
+Read back the original hash and metadata. Leave unknown files and any
+uncertain staging intact for reconciliation. Verify both workload and
+Parent health and report any unverified result before minute 45.
+No console authority extends to Parent changes or a second start.
 
 ### Stage and verify the pair
 
 1. Recheck all three [package roots](../manifests/packages.yaml) against
    signed Trixie indexes. Review the complete dependency and recovery
-   set against installed state. The [comparison helper](../native_compare.py)
-   defaults to svmf and 22 additions. Select the digest-bound pilot
-   profile above for full native dpkg state and effective cached origins. Review exact actions and digests on each package change.
-   The [Trixie projection](../../changes/2026-12-14-netdata/WORK.md#trixie-closure-and-workload-history)
+   set against installed state. Use the [in-window comparison](#compare-the-trixie-transaction)
+   on the same cache as installation. Review exact actions and digests
+   on each package change.
+   The [Trixie projection](../../changes/2026-12-14-netdata/RESULT.md#trixie-closure-and-workload-history)
    explains why matching a package count alone is insufficient.
    Preserve existing files, metadata, unit
    states, marks and explicit absences. Verify restore inputs. Keep
    the Agent inactive and masked through installation and readback.
-2. Follow the private render procedure above. Use a fresh UUIDv4 for
-   this pair only. Deliver only public CA roots to the Child. Keep
-   stream.conf root:netdata 0640. Compare the zero-peer Parent render
-   with live bytes. Permit only the new global source entries, stream
-   allowlist and one receiver stanza. Leave dashboard sources, bearer
-   protection, StatsD, storage and Cloud identity unchanged.
+
+   For the masked installation, check package locks, policy-rc.d,
+   helper mask ownership, automatic updates, existing groups and socket
+   permissions. Stop for unexpected access, including container control.
+   Review the netdata account, supplementary groups, setuid plugins and
+   capabilities against the package scripts. Require effective persistent
+   masks on netdata.service, netdata-updater.service and netdata-updater.timer.
+   Use the [guarded window](../ansible/package-window.yaml) only through
+   a qualified Child caller. Stage the protected configuration and public
+   CA before entry. Check installed versions, marks, boot continuity,
+   absence of Agent listeners, inactive units and removal of the owned policy.
+   Recheck all five Nautobot services and dual-stack HTTPS before handoff.
+   On partial installation preserve masks and reconcile actual state
+   before considering removal. Never apply the projected reversal blindly.
+2. Generate a unique UUIDv4 only at initial provisioning or approved
+   rotation. For this installed pilot reuse the W-045 sender credential.
+   Run the [offline review](../prepare_peer.py) from the repository root
+   with absolute owner-private paths, an empty output directory and the
+   independently retained W-045 live receipt digest. Never derive the
+   expected digest from the files under review.
+
+   ```sh
+   python3 -B netdata/prepare_peer.py "$evidence_root" "$receipt_pin" "$empty_private_dir"
+   ```
+
+   Inspect only review.diff for discussion. Keep both file pairs private.
+   At separately approved admission verify SSH identities, current boot
+   IDs, route sources, effective configuration, certificate and CA,
+   Agent identities, history and service health. Compare both live Parent
+   files byte for byte with baseline and save their metadata and contents.
+   Stop on drift. Install only the two reviewed receiver files with
+   approved ownership and modes, including root:netdata 0640 for stream.conf.
+   Keep the Child masked. Preserve the Parent claim, storage and TLS files.
 3. Revalidate Parent service and dashboard after the approved receiver
    restart. From the pilot check both address families with the Parent
    FQDN as SNI, chain and hostname verification on TCP 19999. Confirm
@@ -490,7 +760,10 @@ the enrolled state before the later AC-011 comparison.
    wrong UUID and untrusted CA rejection without sending a real secret
    in plaintext. Recheck the actual sender's TLS behavior and observed
    source. A successful TLS probe alone cannot prove Agent verification.
-4. Start the unclaimed Child only after those checks. Require loopback
+4. Apply the [workload selection procedure](#select-pilot-workloads) for this pilot.
+   After separate activation approval compare installed sender files
+   and CA with W-045 plus the reviewed pilot overlay. Check resources and all five workloads. Unmask
+   and start the unclaimed Child without enabling it at boot. Require loopback
    dashboard sockets only, no StatsD listener, one streaming identity
    and one matching Room node. Confirm the pilot HTTP job runs every
    30 seconds with a five-second timeout and reports 200 over trusted
@@ -505,6 +778,39 @@ the enrolled state before the later AC-011 comparison.
    Parent health and ML training. A Child restart loses RAM history.
 
 ### Recover the pilot
+
+For a masked installation failure leave the Parent alone. Freeze changes,
+verify boot and package-manager state, and keep the Child and updater
+masked. Never interrupt an active dpkg transaction. Inspect any remaining
+temporary policy against its saved inode, owner, mode and content before
+authorized cleanup. Restore only operation-owned changes. Escalate any
+uncertain identity or interrupted transaction through the console.
+
+Run [child_recovery.py](../child_recovery.py) privately with the bound
+review, independently reviewed SHA-256, original package inventory and
+fresh inventory. Without further arguments it requires the original
+state. For a complete install add `--removal` and a fresh native
+simulation transcript. Require precisely the reviewed additions and
+no other changes. Check marks, files, account, permissions and backup
+integrity separately. A pass permits review only. Partial installation,
+held additions or unexpected actions require reconciliation. Never
+infer successful restoration from simulation. Verify the original
+inventory again after authorized recovery, including residual packages.
+
+For the pilot, use the offline checks in [prepare_peer.py](../prepare_peer.py)
+on complete private captures. Check command success before parsing.
+Pass check_child the hostname, admission and current boot IDs, expected
+active flag, Agent ActiveState and UnitFileState pair, updater service
+and timer mask states, MainPID and root TCP and UDP listener listings.
+Also verify updater inactivity and absence of residual Agent processes.
+Use the inactive check before activation and after containment.
+Pass recovery_state both current file contents keyed by basename and
+the verified baseline and receiver pairs. A baseline match needs no file
+write. A paired match permits only the approved recovery branch. On a
+partial write or other mismatch hold the restart and reconcile each file
+against the captured originals and operation journal at the console.
+
+For a later failure after receiver enrollment, use the following steps.
 
 Stop progression on service regression, resource limit breach, wrong
 identity, exposure or data loss. Under approved recovery stop and
@@ -522,6 +828,37 @@ autoremove. If restoration is uncertain retain containment and report
 residual state. Verify Nautobot through both families, all five workloads,
 backups, notifications and Munin against baseline. Preserve recovery
 evidence and flag any residual Room entry for separate review.
+
+## Qualify sender trust locally
+
+Use the [isolated sender test](../tests/qualify_sender.py) for a changed
+Agent or trust policy. Never change trust on a live Child for this test.
+Verify the reviewed ARM64 Agent archive, emulator and dependency hashes
+before extraction. Use an owner-private temporary directory. Mount only
+the following inputs read-only inside a disposable rootless Podman container.
+
+- Supply the extracted Agent as /arm/agent, static qemu-aarch64 as
+  /arm/qemu, ARM64 loader under /arm/lib and verified Trixie libraries
+  under /arm/usr/lib/aarch64-linux-gnu. Copy the unchanged
+  [sender template](../configs/child/stream.conf.j2) to /arm/stream.template.
+- Generate two unrelated disposable CAs as /keys/good.pem and
+  /keys/other.pem. Sign /keys/server.pem for DNS name sender.test with
+  the first CA. Supply its matching /keys/server.key. Keep CA signing
+  keys outside the container. Never supply an operational key.
+- Mount the test as /test.py. Use a local Python 3 image with TLS, no
+  network, no capabilities, no new privileges and a read-only root.
+  Map sender.test to 127.0.0.1. Provide fresh tmpfs at /etc/netdata,
+  /var/lib/netdata, /var/cache/netdata, /var/log/netdata,
+  /usr/lib/netdata/conf.d, /usr/libexec/netdata/plugins.d and
+  /usr/share/netdata/web. Run python3 -IB -u /test.py with a 120-second
+  outer limit and automatic container removal.
+
+Require zero application bytes and an explicit sender certificate error
+with unrelated trust. With valid trust require discovery, anonymous
+function denial and a keyed STREAM request after the test endpoint
+declines discovery. The endpoint accepts no stream. Require both Agents
+to exit cleanly. Remove disposable keys and extraction directories.
+Retain only bounded diagnostics and input identities privately.
 
 ## Browser and pilot acceptance
 
@@ -546,11 +883,67 @@ the journal UI and compare timestamp and unit privately with journalctl.
 Confirm a user lacking sensitive-data access cannot read it. Do not retain
 log text in Git. Stop if collection needs unreviewed privilege or exposure.
 
-Observe both systems for 24 hours including scheduled work. Record agreed
-limits and measured CPU, available RAM, swap, disk growth, I/O, gaps and
-service health. During an approved short interruption keep the Child running
-and verify history backfills after reconnect. Stop for resource exhaustion,
-regression or exposure. Verify Munin, notifications and Nautobot independently.
+### Verify the authenticated stream
+
+In the signed-in Parent dashboard select J1-SVMF and open the streaming
+function from Functions. Verify the request is for the Parent's
+`netdata-streaming` function. If necessary inspect the response in the
+browser Network panel during that action. Keep browser authentication
+in place. Never copy headers, cookies, tokens, full responses or HAR files.
+An anonymous 412 only proves denial.
+
+Require a successful function result with current data. Read column
+indices from the response metadata. Select the unique inbound Child row
+by the admitted machine identity. Verify InStatus indicates a live peer,
+InSSL explicitly indicates encryption, InLocalIP and InLocalPort match
+the Parent streaming listener and InRemoteIP and InRemotePort match
+the current Child connection. Cross-check the exact socket pair and
+connection time with both hosts. Repeat with advancing samples. Record
+only sanitized results and negotiated details actually shown. InSSL
+alone cannot establish a specific TLS version, cipher or certificate
+validation. Never attribute the probe's TLS version to the Agent.
+A missing function, denied request, stale row or ambiguous encryption
+field leaves the check open. Do not relax authentication to obtain it.
+
+### Compare pilot access and workload charts
+
+For an attended pilot check, record one common UTC interval and these
+outcomes privately before the forward-work deadline.
+
+1. Aaron reloads the ordinary DNS IPv4 and IPv6 sessions. In each, confirm
+   the intended Room, one online J1-SVMF and one online j2-svpi4mf.
+   Check new CPU and memory points on both nodes and two successive
+   successful 30-second HTTP cycles on the Child. Record the family,
+   node, sample times and result. Keep one administrator session open.
+2. On the Child select an existing application unit and a completed
+   interval containing a recent journal event. Match its unit and UTC
+   time privately in the authorized journal view. Repeat the same query
+   in separate restricted and signed-out sessions. Require explicit
+   denial or a sign-in challenge with no data. Verify restricted-role
+   identity and ordinary chart access first. Empty results, unavailable
+   functions and timeouts are inconclusive. Recheck the authorized view.
+   Retain only outcome, role class, unit and timing.
+3. Recheck [all five payload identities](#select-pilot-workloads).
+   Record simultaneous cpu.stat usage_usec and memory.current in bytes
+   for each at three boundaries spanning at least 60 seconds. Use a
+   monotonic clock for elapsed time and UTC for matching chart points.
+   For each interval compute 100 times the usage delta divided by elapsed
+   microseconds for percent of one core. Sum the corresponding CPU
+   dimensions and normalize chart units and core count. Compare completed
+   intervals at like resolution. For memory use matching point samples,
+   convert bytes to MiB and reconcile any excluded cache using the same
+   cgroup's memory.stat. Do not equate working set and total usage.
+4. Record role, chart IDs, dimensions, timing, native and chart values,
+   conversions and discrepancies. Require two advancing comparisons per
+   role and metric, with no duplicates or unexplained differences.
+   A reset, identity change, missing series, access failure or unresolved
+   discrepancy precludes acceptance. Apply mandatory restoration only
+   during the short diagnostic. Preserve evidence at the deadline.
+
+For persistent enrollment follow the [24-hour review](#evaluate-the-enrolled-day).
+Keep the interruption and backfill test separate. It requires its own
+authority, as does fleet expansion.
+
 After acceptance enroll one DNS host at a time starting with the current
 non-owner, checking HA and DNS after each. Check NTP, GPS and PPS on each
 time server. Measure the 1 GiB Kuma host separately. Record actual profiles,
@@ -609,7 +1002,7 @@ masks and temporary controls before taking recovery action. Preserve foreign
 files. Do not assume Ansible cleanup ran on an unreachable host. Reconcile
 against the operation record and retire only confirmed owned residue.
 Verify inactivity independently before any approved removal. The reviewed
-[2.13.0 removal scripts](../../changes/2026-12-14-netdata/WORK.md#bounded-parent-operation-input-review)
+[2.13.0 removal scripts](../../changes/2026-12-14-netdata/RESULT.md#bounded-parent-operation-input-review)
 can leave masks and account residue. Purge deletes data and is excluded.
 Review removal behavior again when packaging changes.
 Keep the Agent masked while resolving partial package or configuration
@@ -692,7 +1085,7 @@ procedure again on package, APT hook, service endpoint or controller changes.
 
 ### Activate the installed Parent
 
-Start from the [recovered W-034 state](../../changes/2026-12-14-netdata/WORK.md#w-034-activation-outcome).
+Start from the [recovered W-034 state](../../changes/2026-12-14-netdata/RESULT.md#w-034-activation-outcome).
 The offline Parent already has an identity. Never rerun installation,
 stage another token or add a node during reconnect. Obtain approval for
 the [reconnect scope](../../changes/2026-12-14-netdata/PLAN.md#parent-activation-and-cloud-registration).
@@ -794,7 +1187,7 @@ measurement. Use the separate TLS probe below from both proxies.
    and mode of /etc/netdata/netdata.conf and its parent. Preserve an
    exact root-only copy outside the configuration tree and verify its
    readback. Bind the [bootstrap helper](../bootstrap_parent.py) and
-   [W-035 digests](../../changes/2026-12-14-netdata/WORK.md#w-035-statsd-correction)
+   [W-035 evidence](../../changes/2026-12-14-netdata/RESULT.md#w-035-statsd-correction)
    to this operation. Use `python3 bootstrap_parent.py render "$ORIGINAL"`
    against that verified copy in private staging. Check its output digest
    and publish atomically as root:netdata 0640 on the same filesystem.

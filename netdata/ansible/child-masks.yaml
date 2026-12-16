@@ -1,0 +1,39 @@
+---
+- name: Require original policy absence and no helper-managed masks
+  ansible.builtin.stat:
+    path: "{{ item }}"
+    follow: false
+  loop:
+    - /usr/sbin/policy-rc.d
+    - /var/lib/systemd/deb-systemd-helper-masked/netdata.service
+    - /var/lib/systemd/deb-systemd-helper-masked/netdata-updater.service
+    - /var/lib/systemd/deb-systemd-helper-masked/netdata-updater.timer
+  register: child_control
+  failed_when: child_control.stat.exists
+
+- name: Confirm persistent masks outside the policy window
+  ansible.builtin.stat:
+    path: "/etc/systemd/system/{{ item }}"
+    follow: false
+  loop: [netdata.service, netdata-updater.service, netdata-updater.timer]
+  register: child_mask
+  failed_when: >-
+    not child_mask.stat.islnk | default(false) or
+    child_mask.stat.lnk_target != '/dev/null' or child_mask.stat.uid != 0
+
+- name: Confirm no effective Agent or updater activation
+  ansible.builtin.command:
+    argv: [systemctl, show, "{{ item }}", -p, ActiveState, -p, LoadState]
+  loop: [netdata.service, netdata-updater.service, netdata-updater.timer]
+  register: child_unit
+  changed_when: false
+  failed_when: >-
+    child_unit.rc != 0 or 'ActiveState=inactive' not in child_unit.stdout_lines
+    or 'LoadState=masked' not in child_unit.stdout_lines
+
+- name: Require the boot admitted for this operation
+  ansible.builtin.command:
+    argv: [/usr/bin/cat, /proc/sys/kernel/random/boot_id]
+  changed_when: false
+  register: child_boot
+  failed_when: child_boot.rc != 0 or child_boot.stdout != netdata_admitted_boot

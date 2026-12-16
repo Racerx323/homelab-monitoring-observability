@@ -1,5 +1,7 @@
 # Homelab monitoring and observability
 
+See [operation supervision](supervision/README.md) for the offline pilot.
+
 The [Netdata](netdata/README.md) Parent runs on svmf. Caddy serves the
 [LAN dashboard](https://netdata.local.theama.co) over IPv4 and IPv6.
 Sign in through Netdata Cloud to view charts. Child enrollment is pending.

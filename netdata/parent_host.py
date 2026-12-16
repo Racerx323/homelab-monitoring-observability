@@ -204,7 +204,8 @@ def check_window(stage, data):
     require(inventory() == data['inventory'], 'package baseline drift')
 
 
-def indexes(stage, data):
+def indexes(stage, data, *, guard=check_window, hook='parent_host.py'):
+    require(hook in ('parent_host.py', 'child_host.py'), 'unknown package hook')
     lists = stage / 'lists'
     lists.mkdir()
     # Permit _apt traversal only. State files remain 0600 and archives 0700.
@@ -217,14 +218,14 @@ def indexes(stage, data):
     cfg = stage / 'apt.conf'
     cfg.write_text(f'Dir::State::lists "{lists}/";\nDir::Cache::pkgcache "";\n'
                    'Dir::Cache::srcpkgcache "";\n'
-                   f'DPkg::Pre-Invoke {{ "/usr/bin/python3 {stage}/parent_host.py entering {stage}"; }};\n'
-                   f'DPkg::Post-Invoke {{ "/usr/bin/python3 {stage}/parent_host.py configured {stage}"; }};\n')
+                   f'DPkg::Pre-Invoke {{ "/usr/bin/python3 {stage}/{hook} entering {stage}"; }};\n'
+                   f'DPkg::Post-Invoke {{ "/usr/bin/python3 {stage}/{hook} configured {stage}"; }};\n')
     os.environ['APT_CONFIG'] = str(cfg)
     update = stage / 'update.conf'
     update.write_text('#clear APT::Update::Post-Invoke;\n#clear APT::Update::Post-Invoke-Success;\n'
                       '#clear APT::Update::Pre-Invoke;\n')
     effective = run('apt-config', 'dump')
-    require(str(lists) + '/' in effective and f'{stage}/parent_host.py entering {stage}' in effective,
+    require(str(lists) + '/' in effective and f'{stage}/{hook} entering {stage}' in effective,
             'isolated APT configuration missing')
     parts = stage / 'parts'
     parts.mkdir()
@@ -238,10 +239,10 @@ def indexes(stage, data):
     opts = ['-o', f'Dir::Etc::sourceparts={parts}/']
     run('apt-get', *opts, '-c', update, '--error-on=any', 'update', timeout=300)
     signed_hashes(data, opts)
-    check_window(stage, data)
+    guard(stage, data)
     publish(stage, data)
     signed_hashes(data, [])
-    check_window(stage, data)
+    guard(stage, data)
 
 
 def signed_hashes(data, opts):
@@ -283,7 +284,7 @@ def restore(stage, data):
     return 'contained' if entered else 'restored'
 
 
-def verify_added(before, current, archives, held):
+def verify_added(before, current, archives, held, *, count=22):
     def rows(value):
         result = {}
         for line in value.splitlines():
@@ -299,7 +300,7 @@ def verify_added(before, current, archives, held):
         if name == 'netdata' or name.startswith('netdata-'):
             family.append(name)
         expected[name, arch] = (version, 'hi ' if held and name in family else 'ii ')
-    require(len(family) == 17 and len(archives) == 22 and expected == rows(current), 'installed set drift')
+    require(len(family) == 17 and len(archives) == count and expected == rows(current), 'installed set drift')
     return family
 
 

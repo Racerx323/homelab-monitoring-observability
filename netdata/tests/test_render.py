@@ -60,6 +60,30 @@ class Fleet(unittest.TestCase):
                 job = yaml.safe_load(result['httpcheck.conf'])['jobs'][0]
                 self.assertEqual(job['url'], 'https://nautobot.local.theama.co/health/')
 
+    def test_pilot_payload_selection(self):
+        prefix = '/user.slice/user-1234.slice/user@1234.service/app.slice/'
+        paths = {role: prefix + f'nautobot-{role}.service/libpod-payload-{i:064x}'
+                 for i, role in enumerate(render.WORKLOADS, 1)}
+        access = dict(self.access, pilot_cgroups={'uid': 1234, 'paths': paths})
+        files = render.render(self.pilot, access)
+        base = render.render(self.pilot, self.access)
+        config = files.pop('netdata.conf')
+        self.assertTrue(config.startswith(base.pop('netdata.conf')))
+        self.assertEqual(files, base)
+        pattern = parse(config)['plugin:cgroups']['enable by default cgroups matching']
+        self.assertEqual(pattern.split(), list(paths.values()) + render.CGROUP_DEFAULTS.split())
+        for host in ('svmf', 'j2-svpi3bmf'):
+            with self.assertRaisesRegex(ValueError, 'pilot-only'):
+                render.render(host, dict(access, peers={} if host == 'svmf' else {host: self.peer}))
+        for bad in [dict(paths, redis=paths['redis'] + '/sub'),
+                    dict(paths, redis=paths['redis'][:-64] + '*'),
+                    dict(paths, redis=paths['redis'].replace('1234', '1235')),
+                    dict(paths, redis=paths['postgresql']),
+                    dict(paths, redis=paths['redis'][:-64] + paths['web'][-64:]),
+                    dict(paths, other=paths['web']), {k: v for k, v in paths.items() if k != 'worker'}]:
+            with self.assertRaises(ValueError):
+                render.pilot_cgroups({'uid': 1234, 'paths': bad})
+
     def test_rejects_wildcards_reused_credentials_and_foreign_peers(self):
         for value in ('*', '192.0.2.1', '10.1.1.1\n[web]'):
             with self.assertRaises(ValueError):

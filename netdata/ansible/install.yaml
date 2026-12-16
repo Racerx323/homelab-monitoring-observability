@@ -26,9 +26,27 @@
 - name: Recheck all archives inside the guarded window
   ansible.builtin.import_tasks: check-cache.yaml
 
+- name: Bind one offline package request for simulation and application
+  ansible.builtin.set_fact:
+    netdata_request: "{{ ['--no-download', '--no-remove', '-o', 'Dir::Cache::archives=' + netdata_archives, 'install'] + netdata_roots.stdout_lines }}"
+
+- name: Check all three pilot root candidates on the admitted host
+  ansible.builtin.command:
+    argv: [apt-cache, policy, "{{ item.split('=')[0] }}"]
+  environment:
+    LC_ALL: C
+  loop: "{{ netdata_roots.stdout_lines }}"
+  register: netdata_policy_result
+  changed_when: false
+  failed_when: >-
+    netdata_policy_result.rc != 0 or netdata_policy_result.stderr != '' or
+    netdata_policy_result.stdout_lines | map('trim') | select('match', '^Candidate:') | list
+    != ['Candidate: ' + netdata_version]
+  when: inventory_hostname == 'j2-svpi4mf'
+
 - name: Simulate offline installation against the approved cache
   ansible.builtin.command:
-    argv: "{{ ['apt-get', '--simulate', '--no-download', '--no-remove', '-o', 'Dir::Cache::archives=' + netdata_archives, 'install'] + netdata_roots.stdout_lines }}"
+    argv: "{{ ['apt-get', '--simulate'] + netdata_request }}"
   environment:
     LC_ALL: C
   changed_when: false
@@ -37,13 +55,25 @@
 - name: Stop on package drift
   ansible.builtin.assert:
     that:
-      - netdata_simulation.stdout_lines | select('match', '^(Inst|Conf|Remv) ') | list == netdata_reviewed_delta
+      - netdata_simulation.stderr == ''
+      - netdata_simulation.stdout_lines | select('match', '^(E:|W:)') | list | length == 0
+      - netdata_simulation.stdout_lines | select('match', '^(Inst|Conf|Remv|Purg) ') | list == netdata_reviewed_delta
       - netdata_reviewed_delta | select('match', '^Inst ') | list | length == netdata_review.archives_sha256 | length
-      - netdata_reviewed_delta | select('match', '^Remv ') | list | length == 0
+      - netdata_reviewed_delta | select('match', '^Conf ') | list | length == netdata_review.archives_sha256 | length
+      - netdata_reviewed_delta | select('match', '^(Remv|Purg) ') | list | length == 0
+      - netdata_simulation.stdout_lines | select('match', '^0 upgraded, ' ~ (netdata_review.archives_sha256 | length) ~ ' newly installed, 0 to remove and [0-9]+ not upgraded[.]$') | list | length == 1
+
+- name: Confirm boot continuity at the pilot apply boundary
+  ansible.builtin.command:
+    argv: [/usr/bin/cat, /proc/sys/kernel/random/boot_id]
+  register: netdata_apply_boot
+  changed_when: false
+  failed_when: netdata_apply_boot.rc != 0 or netdata_apply_boot.stdout != netdata_admitted_boot
+  when: inventory_hostname == 'j2-svpi4mf'
 
 - name: Apply the reviewed offline selection under existing package controls
   ansible.builtin.command:
-    argv: "{{ ['apt-get', '--yes', '--no-download', '--no-remove', '-o', 'Dir::Cache::archives=' + netdata_archives, 'install'] + netdata_roots.stdout_lines }}"
+    argv: "{{ ['apt-get', '--yes'] + netdata_request }}"
   environment:
     LC_ALL: C
     DEBIAN_FRONTEND: noninteractive

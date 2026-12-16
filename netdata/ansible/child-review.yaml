@@ -1,0 +1,78 @@
+---
+# Read-only preparation within an admitted operation. No Parent secrets.
+- name: Check pilot identity before reading the private review
+  ansible.builtin.assert:
+    that:
+      - ansible_play_hosts_all == ['j2-svpi4mf']
+      - inventory_hostname == 'j2-svpi4mf'
+      - foundation.inventory_key == inventory_hostname
+      - ansible_hostname | lower == inventory_hostname
+      - ansible_distribution_release == 'trixie'
+      - ansible_architecture == 'aarch64'
+      - not ansible_check_mode
+
+- name: Read externally reviewed Child inputs once
+  ansible.builtin.set_fact:
+    netdata_review_text: "{{ lookup('file', netdata_review_path, rstrip=false) }}"
+  no_log: true
+
+- name: Require the independent review digest
+  ansible.builtin.assert:
+    that: netdata_review_text | hash('sha256') == netdata_review_sha256
+
+- name: Select verified transaction
+  ansible.builtin.set_fact:
+    netdata_review: "{{ netdata_review_text | from_json }}"
+
+- name: Check the Child installation scope
+  ansible.builtin.assert:
+    that:
+      - netdata_review.scope == 'masked Child installation'
+      - netdata_review.inventory_key == inventory_hostname
+      - netdata_review.release == ansible_distribution_release
+      - netdata_review.architecture == 'arm64'
+      - netdata_review.archives_sha256 | length == 23
+      - netdata_review.netdata_reviewed_delta | length == 46
+      - netdata_review.render_sha256.keys() | sort == ['httpcheck.conf', 'inventory-key', 'netdata.conf', 'netdata.sources', 'parent-ca.pem', 'stream.conf']
+      - netdata_candidate is abs
+      - netdata_candidate | basename == inventory_hostname
+      - netdata_archives is match('^/[a-zA-Z0-9_./-]+/$')
+
+- name: Select ordered native actions from the same review
+  ansible.builtin.set_fact:
+    netdata_reviewed_delta: "{{ netdata_review.netdata_reviewed_delta }}"
+
+- name: Check the selected Child foundation before entering the package window
+  ansible.builtin.import_tasks: "{{ fleet_server_root }}/foundation/ansible/netdata.yaml"
+  vars:
+    netdata_phase: prepare
+
+- name: Check the pilot profile and roots
+  ansible.builtin.assert:
+    that:
+      - netdata_host.netdata.profile == 'child'
+      - netdata_roots.stdout_lines == netdata_review.roots
+
+- name: Check current boot against this admission
+  ansible.builtin.command:
+    argv: [/usr/bin/cat, /proc/sys/kernel/random/boot_id]
+  register: netdata_boot
+  changed_when: false
+  failed_when: netdata_boot.stdout != netdata_admitted_boot or netdata_boot.rc != 0
+
+- name: Check all reviewed Child files including public trust
+  ansible.builtin.stat:
+    path: "{{ netdata_candidate }}/{{ item.key }}"
+    checksum_algorithm: sha256
+    follow: false
+  delegate_to: localhost
+  become: false
+  loop: "{{ netdata_review.render_sha256 | dict2items }}"
+  register: netdata_render
+  no_log: true
+  failed_when: >-
+    not netdata_render.stat.isreg | default(false) or
+    netdata_render.stat.mode != '0600' or netdata_render.stat.checksum != item.value
+
+- name: Check the complete cache before any package controls
+  ansible.builtin.import_tasks: check-cache.yaml
