@@ -1,0 +1,8 @@
+[Unit]
+Description=Schedule operation collector for %i
+
+[Timer]
+OnActiveSec=1s
+OnUnitActiveSec=20s
+AccuracySec=1s
+Unit=operation-collector@%i.service
