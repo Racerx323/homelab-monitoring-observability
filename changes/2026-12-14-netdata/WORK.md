@@ -2,11 +2,19 @@
 
 ## Current position
 
+December 19 CST. [Evidence review](RESULT.md#december-19-enrolled-day-review)
+found enrollment evidence only. W-051 and W-052 remain open for proof.
+No new observation or rollout is authorized.
+
 - December 16, 2026 at 00:35 CST. [Pilot enrolled](RESULT.md#persistent-pilot-enrollment) on j2-svpi4mf. Active and enabled. Aaron accepted response and review. No second start or fleet rollout.
 
 ## Next action
 
-- W-052 and W-051. Aaron reviews [native history](../../netdata/docs/OPERATIONS.md#evaluate-the-enrolled-day) on December 17 at 00:35 CST (06:35 UTC). Compare both hosts and all five workload pairs across scheduled protection. Retain gaps. No reminder scheduled.
+W-052 with W-051. Monitoring to seek separate read-only scope for
+[retained history](../../netdata/docs/OPERATIONS.md#evaluate-the-enrolled-day)
+on both hosts for the day ending December 17 at 00:35 CST. Check retention
+first. If unavailable record the gap and propose another interval without
+starting it. No reminder scheduled.
 
 ## Managing the change record
 
@@ -71,7 +79,7 @@
 | W-049 | Native database metrics | [AC-016](RESULT.md#acceptance-results) | Resolved | Aaron withdrew the original requirement for native PostgreSQL and Redis metrics | [Cancelled](RESULT.md#w-049-cancellation) after the [identity check](RESULT.md#w-049-pilot-identity-inspection) and [interface review](RESULT.md#w-049-pinned-interface-review). No live jobs to remove. W-048 retains workload CPU and memory. |
 | W-050 | Diagnostic exit status | [Attended outcome](RESULT.md#w-041-attended-outcome) | Retired | Preserve discrepancy for any future diagnostic maintenance | Outer exit 1 remains unexplained. Enrollment does not use this caller. |
 | W-051 | Payloads across backup | [Evaluation decision](RESULT.md#w-051-evaluation-decision) | Open | Aaron and Codex compare CPU and memory for all five roles across normal protection | Check during AC-011. Preserve any gaps and correct confirmed defects before fleet expansion. |
-| W-052 | Native 24-hour review | [AC-011 and AC-012](PLAN.md#native-history-and-enrolled-day) | In progress | Codex reviews available metrics and existing controls. Aaron receives Uptime Kuma alerts and reviews the day | Bespoke sampling retired. Include W-051 at review. Day underway from December 16 at 00:35 CST. |
+| W-052 | Native 24-hour review | [AC-011 and AC-012](PLAN.md#native-history-and-enrolled-day) | In progress | Codex reviews available metrics and existing controls. Aaron receives Uptime Kuma alerts and reviews the day | Bespoke sampling retired. Include W-051 at review. Day began December 16 at 00:35 CST. Verify coverage before acceptance. |
 
 ### W-006 prior offline evaluation review
 
@@ -211,3 +219,33 @@ deadline 21:02:38 CST. The controller warned about deprecated implicit
 Ansible facts. W-047 tracks migration before the controller default changes.
 
 The attempt ended at 20:33:54 CST with final readback and cleanup confirmed. No remaining authority. Preserve the private render for W-041.
+
+## Standing limits
+
+Preserve the plan’s acceptance and recovery requirements. No operational
+authority carries forward from a dated record.
+
+## Portfolio
+
+```json
+{
+  "schema": 1,
+  "project": "netdata",
+  "owner": "homelab-monitoring-observability",
+  "status": "blocked",
+  "last_reconciled": "2026-12-19",
+  "next_action": "W-052",
+  "blocked_by": [
+    "W-052 enrolled day and W-051 workload continuity unverified"
+  ],
+  "decisions": [
+    "W-052 Aaron to consider separate read-only retention review"
+  ],
+  "reviews": [
+    {
+      "task": "W-052",
+      "due": "2026-12-17"
+    }
+  ]
+}
+```

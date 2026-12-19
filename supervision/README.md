@@ -1,6 +1,6 @@
 # Independent operation supervision
 
-W-021 files are [staged](../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-021-and-w-022-installation-readback) on the two monitoring hosts. No units were activated. A running process or a successful transport response cannot
+See [supervision readiness](../changes/2026-12-19-independent-operation-supervision/WORK.md) before use. A running process or a successful transport response cannot
 establish coverage.
 
 ## Integration

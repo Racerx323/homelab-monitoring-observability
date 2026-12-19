@@ -1,6 +1,16 @@
 # Application upgrade work ledger
 
-**Next action:** Verify the December 9 scheduled backup and isolated restore on svmf before reviewing retirement of the 2.5.12 rollback copies. See [result](RESULT.md).
+## Current position
+
+December 19. W-007 remains open for backup and restore evidence. No retirement authorized.
+
+## Next action
+
+W-007. Monitoring to check retained December 9 scheduled backup and isolated restore evidence. Preserve rollback copies until separately authorized.
+
+## Prior record
+
+**December 8 handoff:** Verify the December 9 scheduled backup and isolated restore on svmf before reviewing retirement of the 2.5.12 rollback copies. See [result](RESULT.md).
 
 [PLAN.md](PLAN.md) owns acceptance and recovery. This ledger owns status and next actions. Record live outcomes in RESULT.md when available.
 
@@ -18,3 +28,31 @@
 [2.5.10](https://github.com/louislam/uptime-kuma/releases/tag/2.5.10) updates Node.js in the container and fixes the embedded MariaDB password reset. [2.5.11](https://github.com/louislam/uptime-kuma/releases/tag/2.5.11) updates dependencies and fixes an admin-only remote-code-execution issue. [2.5.12](https://github.com/louislam/uptime-kuma/releases/tag/2.5.12) sandboxes JSONata and updates dependencies. The [tag comparison](https://github.com/louislam/uptime-kuma/compare/2.5.9...2.5.12) includes no database migration files; the database shutdown change is conditional on embedded MariaDB. No intermediate release or manual SQLite migration is prescribed. The reported fleet DNS, HTTPS, NTP, host and notification checks retain the usual post-start heartbeat verification.
 
 Workstation preparation passed for Linux ARM64 slim-rootless. Review candidate `application-upgrade.7YSNGMrA/candidate.json` in private Kuma evidence, SHA-256 `ff88670bc6894c45e7ad8ced67fc7ac11544aaca750887e4dde4078db5a038b8`. The image digest matches the delivered alert. One live attempt would stop Kuma for the backup, verify the populated off-node restore on svmf, switch the image on the Pi and check the running version, monitor heartbeats and published pages. Failure after switching restores the matching image and data. The [upgrade procedure](../../uptime-kuma/docs/OPERATIONS.md#prepare-an-application-upgrade) defines the apply command and prerequisites. The single approval was consumed. The controller exited 0 with an accepted receipt.
+
+## Standing limits
+
+Preserve the plan’s acceptance and recovery requirements. No operational
+authority carries forward from a dated record.
+
+## Portfolio
+
+```json
+{
+  "schema": 1,
+  "project": "kuma-application-upgrades",
+  "owner": "homelab-monitoring-observability",
+  "status": "blocked",
+  "last_reconciled": "2026-12-19",
+  "next_action": "W-007",
+  "blocked_by": [
+    "W-007 restore evidence before any retirement"
+  ],
+  "decisions": [],
+  "reviews": [
+    {
+      "task": "W-007",
+      "due": "2026-12-09"
+    }
+  ]
+}
+```
