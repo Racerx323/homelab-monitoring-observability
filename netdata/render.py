@@ -55,15 +55,19 @@ def pilot_cgroups(observation):
         raise ValueError('expected all five Nautobot workloads')
     prefix = f'/user.slice/user-{uid}.slice/user@{uid}.service/app.slice/'
     ids = set()
+    rules = [f'!{prefix}nautobot-*.service/libpod-payload-']
     for name in WORKLOADS:
         base = prefix + f'nautobot-{name}.service/libpod-payload-'
         path = paths[name]
         if not isinstance(path, str) or not re.fullmatch(re.escape(base) + '[0-9a-f]{64}', path):
             raise ValueError('unexpected Nautobot payload path')
         ids.add(path[len(base):])
+        # First match wins. Netdata's * also spans slashes. Keep only
+        # direct payload children when Podman replaces a container.
+        rules.extend((f'!{base}*/*', f'{base}*'))
     if len(ids) != len(WORKLOADS):
         raise ValueError('repeated payload identity')
-    return ' '.join(paths[name] for name in WORKLOADS) + ' ' + CGROUP_DEFAULTS
+    return ' '.join(rules) + ' ' + CGROUP_DEFAULTS
 
 
 def render(host, access, inventory=INVENTORY):

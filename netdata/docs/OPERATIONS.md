@@ -589,11 +589,11 @@ alone or supply a Parent key. Follow the [window and recovery limits](../../chan
 
 ### Select pilot workloads
 
-Scheduled Nautobot protection can recreate web, worker and scheduler
-under unchanged unit names. Their old payload paths then stop matching.
-Refresh all five exact paths at admission. During the enrolled day,
-leave the overlay in place through normal protection. Keep the user
-slice exclusion intact.
+Scheduled protection at 03:20 America/Chicago pauses the writers and
+can recreate web, worker and scheduler under unchanged unit names.
+Expect a temporary interruption. Check protection receipts and chart
+timestamps after recovery. HTTP recovery alone cannot prove monitoring
+resumed. Leave the overlay in place through normal protection.
 
 A masked base installation omits runtime identifiers. On j2-svpi4mf
 prepare the workload overlay before activation. Under authorized inspection
@@ -607,9 +607,13 @@ unchanged. Add `pilot_cgroups` with integer `uid` and a `paths` mapping
 from web, worker, scheduler, postgresql and redis to those exact paths.
 Run [render.py](../render.py) with the pilot inventory key, private input
 and a new private output directory. Reject stale IDs. Only netdata.conf
-may change. Check that the five exact paths precede the complete tagged
-default list. The renderer rejects a different package pin pending review
-of upstream defaults. Do not introduce a wildcard for user.slice.
+may change. The renderer validates five full IDs at admission. Netdata
+uses first match. Reject empty suffixes and nested paths before allowing
+direct `libpod-payload-*` children of the five exact services under the
+observed UID. Keep the complete tagged defaults including the user slice
+exclusion. The wildcard cannot validate hexadecimal IDs. Check the actual
+mapping and reject ambiguous siblings before and after replacement.
+Review the defaults and layout on Netdata or Podman changes.
 
 For the short attended diagnostic only, use the [sampler](../pilot_sample.py) with
 `attended=True` on the Child. The default invocation remains for ordinary
@@ -649,6 +653,45 @@ PostgreSQL and Redis. Keep the Nautobot HTTPS check and authorized
 journal checks separate. [Native database monitoring was cancelled](../../changes/2026-12-14-netdata/RESULT.md#w-049-cancellation).
 Do not configure database jobs, provision observer credentials, publish
 database ports or grant access to database or Podman sockets.
+
+### Update an enrolled pilot selector
+
+Use this path for W-051 on the enabled Child. The diagnostic and initial
+enrollment procedures assume different service and file states.
+
+1. Before a separately approved attended change verify the private candidate
+   and source identities against the reviewed record. Check pinned SSH and
+   hostname, current boots, package, five payloads, resource margins, both
+   HTTPS families, masks, stream, Parent health and inactive protection.
+   Keep console access and Kuma coverage. Stop for drift or insufficient
+   recovery time before backup.
+2. Compare the installed file with the enrolled overlay including its old
+   IDs. Render with fresh identities and require the reviewed candidate
+   bytes. Only the matching rule may differ. Save and verify a private
+   recovery copy with ownership and mode. Preserve sender, CA and Parent.
+3. Use [checked replacement](../pilot_file.py) with the reviewed pair.
+   Recheck boot continuity, file identity, workload health and protection
+   inactivity before writing. Read back and restart only the Child Agent.
+   Within five minutes verify enablement, listeners, a single encrypted
+   stream, Parent freshness, resource limits, both HTTPS routes and two
+   advancing CPU and RAM samples per mapped role. Stop on failure. If the
+   change broke service and rollback is safe and authorized, reverse the
+   replacement against the unchanged candidate, restart the Child and
+   verify prior health. Escalate drift or failed recovery. The old selector
+   retains the original coverage defect.
+4. Retain all five mappings and chart times before protection. Use
+   existing native readbacks and historical charts when they cover the
+   comparison. Review after 04:05 during waking hours before state rotates.
+   Verify that pre-pause chart identities still match the baseline.
+   If coverage is uncertain, preserve the gap and plan the missing check.
+   Follow actual pause, recovery, upload and integrity receipts. Require
+   continuous PostgreSQL and Redis data. After recovery compare fresh CPU
+   and RAM samples against native counters for all current payloads,
+   following new chart IDs. Verify two successful HTTP cycles, both HTTPS
+   families, stream freshness, applicable alert recovery and the 04:05
+   freshness result. Never trigger backup or suppress alerts for this
+   check. Preserve failures and hold expansion on gaps. Full-day and
+   reboot acceptance remain separate.
 
 ### Attend one pilot overlay trial
 

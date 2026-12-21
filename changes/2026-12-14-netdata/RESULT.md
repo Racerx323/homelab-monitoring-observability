@@ -1055,8 +1055,8 @@ HTTP job and exclusions were preserved. No diagnostic caller replay.
 | AC-008 | One Parent and one pilot in both Room sessions | Pass | [Attended outcome](#w-041-attended-outcome) |
 | AC-009 | Five workload pairs and journal checks passed after the [initial failure](#child-activation) | Pass | [Attended outcome](#w-041-attended-outcome) |
 | AC-010 | Training completion unverified | Not tested | [Diagnostics](#parent-acceptance) |
-| AC-011 | Enrolled day underway | Pending | [Handoff](#persistent-pilot-enrollment) |
-| AC-012 | Enrollment setup passed. Repeat at day review | Pass | [Pilot installation](#pilot-installation-attempt) and [receiver](#receiver-attempt) |
+| AC-011 | Original day reviewed with gaps | Pending | [W-052](#w-052-december-20-reconciliation) |
+| AC-012 | Enrollment setup passed. Day-end owner evidence incomplete | Partial | [W-052](#w-052-december-20-reconciliation), [Pilot installation](#pilot-installation-attempt) and [receiver](#receiver-attempt) |
 | AC-013 | Stream interruption and backfill outstanding | Not tested | [Pilot](#pilot-installation-review) |
 | AC-014 | No accepted fleet wave | Not tested | [Foundation](#foundation) |
 | AC-015 | Record reconciled. Final review pending | Not tested | [Ledger](WORK.md#tasks-and-findings) |
@@ -1083,7 +1083,7 @@ or automatic recovery. No reminder was scheduled for local testing.
 [Operations](../../netdata/docs/OPERATIONS.md) owns installation,
 verification and recovery. The [design](../../netdata/docs/NETDATA_DEPLOYMENT_PLAN.md)
 still governs one claimed Parent and private Children. [Ledger](WORK.md#tasks-and-findings)
-items W-002, W-005–008, W-015, W-019, W-037, W-041, W-047, W-051 and W-052 retain the gaps.
+items W-002, W-005–008, W-015, W-019, W-037, W-041, W-047 and W-053 retain the gaps.
 
 ## Completion decision
 
@@ -1099,3 +1099,544 @@ December 17 00:35 CST coverage for both hosts. Five workload pairs,
 scheduled protection, chart continuity and resource comparisons remain
 unverified under W-051 and W-052. No conclusion about host retention,
 service failure or capacity follows from the missing export. No live check.
+
+## December 19 retention inspection
+
+Monitoring checked both hosts over pinned SSH. Both Agents were active
+with start times before the interval. The Child uses RAM with retention
+set to 3600. Its journal begins December 16 at 20:05 CST. The Parent
+uses a 14-day, 60 GB tier zero. Files created December 14 and updated
+December 17 span the window. The installed CLI rejected the retention
+command. File dates cannot prove chart coverage.
+
+The December 16 Nautobot producer receipts passed the same bounded checks
+as the [pilot records](../../../homelab-server-configs/Nautobot/docs/ROADMAP.md#december-19-host-receipts).
+The authenticated Parent session was unavailable. Check gaps, stream
+freshness, both Agents, resource margins and all five CPU and memory
+pairs across protection against the accepted baseline. Reconcile
+availability and service evidence before accepting AC-011 or AC-012.
+
+Private evidence `overdue-20261219.yLvCgh5Y` covers retention and protection.
+Monitoring retains its logs through the pilot acceptance review.
+
+## December 19 authenticated review
+
+Aaron signed into the Parent. Monitoring recovered December 16 00:35
+through December 17 00:35 CST on both nodes. The earlier access limit
+is resolved. W-051 failed. AC-011 remains open and AC-012 lacks complete
+service and recovery evidence. No rollout or corrective deployment.
+
+### Protection and recovery
+
+The December 16 producer receipt passed the bounded checks recorded
+above. In the finer chart query, scheduler CPU and RAM ended at 03:20:12,
+web at 03:20:16 and worker at 03:21:28 CST. PostgreSQL and Redis continued
+through all 288 five-minute buckets. The HTTP check reported bad status
+around protection and returned to success by the bucket ending 03:26.
+Bucket boundaries do not establish precise outage duration or alert receipt.
+
+No replacement series appeared for the three roles during the day or
+in the December 19 recent view. All five units were active at readback.
+Nautobot health returned 200 over IPv4 and IPv6 in 232 and 211 ms.
+Both Agents were active and the Parent had an established Child socket.
+Only PostgreSQL and Redis still matched the installed paths.
+The [renderer](../../netdata/render.py) binds full container IDs.
+Replacement invalidates those selectors. The application recovered
+while monitoring stayed incomplete. Correct the maintained selection
+and fresh-install path before requalification. Preserve exclusions.
+
+### Day measurements
+
+Each cell with two values gives p95 and maximum of five-minute averages.
+The 288 uptime buckets increased on both hosts. Short gaps or spikes
+can be hidden. Neither host showed swap activity or OOM kills.
+
+| Measurement | Child | Parent |
+| --- | --- | --- |
+| Agent process CPU, percent of one core | 7.77 / 8.11 | 3.96 / 4.46 |
+| Netdata service CPU, percent of one core | 12.55 / 12.93 | 6.02 / 6.47 |
+| Service anonymous memory, MiB | 152.78 / 153.21 | 444.79 / 448.52 |
+| Minimum available RAM, MiB | 5926 | 14957 |
+| Host CPU including I/O wait, percent | 8.91 / 59.28 | 4.09 / 5.03 |
+| I/O wait, percent | 0.15 / 0.18 | 0.17 / 0.30 |
+| Combined reads and writes, KiB/s | 134 / 640 | 959 / 1937 |
+| Root used space change, GiB | +0.001 | +0.373 |
+| CPU temperature, Celsius | 50.19 / 57.52 | 42.73 / 43.36 |
+
+The Child HTTP response chart showed 245 / 261 ms without a family
+split. The short enrollment CPU averages were 12.66% and 7.52%.
+Anonymous memory excludes other service charges. The incomplete
+baseline cannot establish matched daily cost or incremental Parent
+load. Keep historical dual-stack latency, alert correlation, exact
+stream continuity and reboot acceptance separate.
+
+Monitoring retains sanitized chart summaries and selector readback
+in the same private evidence directory through pilot disposition.
+
+## W-051 replacement selector
+
+December 19, local qualification. Aaron reports daily Kuma interruptions
+around 03:20–03:25 CST. The writer pause is expected. The
+[observed defect](#december-19-authenticated-review) is missing data
+after recovery. No notification evidence was needed for this finding.
+Keep alert delivery and recovery checks separate.
+
+The [renderer](../../netdata/render.py) still requires five exact
+payload identities. Its output now follows replacements under those
+five service paths. The retained v2.13.0 matcher source compiled with
+local allocation and string adapters passed 35 positive and negative
+checks. The UID 999 rule occupies 1,610 bytes. The matcher accepts a
+nonempty direct suffix and does not enforce the ID format at runtime.
+
+The retained enrollment overlay and base matched their recorded
+identities. Fresh rendering changed only the selector. Local checked
+replacement, exact restoration and rejection of altered input passed.
+Thirty pilot, renderer, peer and bootstrap tests passed. Monitoring
+holds the private candidate and review record in
+`w051-20261219.fvUz5htt` through deployment and recovery review.
+It is a configuration candidate only. No live Agent loaded it.
+Verify actual chart rediscovery under the [enrolled update procedure](../../netdata/docs/OPERATIONS.md#update-an-enrolled-pilot-selector).
+
+## W-051 attended update
+
+December 19, 15:08–15:10 CST. Aaron confirmed console access and Kuma
+coverage and signed into the Parent. Both pinned hosts passed admission.
+The approved file and source pins matched. The current five mappings
+produced the reviewed rule. The enrolled path in
+[pilot_target.py](../../netdata/pilot_target.py) uses the existing checked
+replacement with active service checks. Twenty-one local pilot tests
+passed including protection refusal, recovery and original-file drift.
+
+The Child saved and read back the original under the private recovery
+directory identified by the operation ID. Only netdata.conf changed.
+The Child restarted once. The first readback showed a disconnected
+stream. One encrypted connection then matched both host sockets and
+the authenticated Parent. CPU and RAM samples advanced for each of
+the five current payloads by 15:10. Both hosts passed dual-stack
+HTTPS checks, memory and disk margins. Boot identities, Parent
+invocation, workload PIDs and swap and OOM counters were unchanged.
+The Child stayed enabled with loopback listeners and masked updaters.
+No rollback. Monitoring retains the private operation ID, source pins,
+recovery copy and readbacks under the W-051 review reference through
+acceptance and separate retention disposition. Do not repeat the update.
+
+## W-051 handoff
+
+Aaron requested handoff and approved one scheduled check-in via pinned
+SSH to svmf with HTTP confined to loopback. The stateful scheduler
+was healthy with persistent storage and one of 100 slots occupied.
+The approved Pushover, Discord and Mailgun routes matched. Codex
+registered one informational reminder for December 20 at 03:05 CST
+(09:05 UTC). The definition and occurrence matched the exact preview.
+The private W-051 evidence directory holds the creation receipt and
+readback. Verify delivery when Aaron resumes. Keep the receipt through
+separate retirement. No deletion or repeat send authorized.
+
+For [methodology W-014](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/WORK.md),
+this change had one deployment approval, no repeated authorization,
+one separate reminder decision and no corrective deployment or rollback.
+Aaron asked what to authorize and what Kuma coverage meant. The login
+and recovery confirmation could have been combined more clearly.
+The preliminary reconnect and native chart discovery were acceptance
+observations. No extra service or observer was added. The checked
+enrolled update now requires maintenance. No operational stop, scan
+alert or verified false positive. Historical prompt counts are unknown.
+
+## W-051 morning review
+
+The new standing decision supersedes the 03:05 check-in. Verified
+07:15 CST December 20 in both Apprise views, then removed only the
+unchanged old occurrence and verified absence. See [Notification W-028](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#standing-reminders).
+Delivery and acceptance are pending.
+
+The December 19 native mappings and advancing chart summaries establish
+a baseline. The authenticated review recovered three-day-old chart
+history, and producer receipts survived earlier cycles. Read the latest
+freshness state before the next daily cycle can replace it. The 03:19
+cutoff on December 21 is a conservative review boundary, not a retention
+guarantee. Verify coverage immediately before the pause and after
+recovery. If an intervening replacement cannot be mapped, keep the gap
+open. No production schedule, supervision or restart changed.
+
+## W-051 December 20 verification
+
+**Passed for this scheduled cycle.** The authenticated Parent retained
+both CPU dimensions and RAM for all five workloads across protection.
+The three writers acquired new container IDs. Both database IDs stayed
+the same. The December 19 readback and current Child cgroups matched
+the respective chart suffixes. Both host boot IDs and both Netdata
+invocation IDs matched the post-update record.
+
+All times below are December 20, 2026 CST. Service events come from
+the user manager. Chart times are returned one-second timestamps for
+both CPU and RAM. A service start does not establish application readiness.
+
+| Role | Last prior sample | Unit stopped | Unit started | First replacement sample |
+| --- | --- | --- | --- | --- |
+| Scheduler | 03:20:11 | 03:20:12 | 03:22:07 | 03:22:10 |
+| Web | 03:20:16 | 03:20:16 | 03:22:05 | 03:22:08 |
+| Worker | 03:21:28 | 03:21:28 | 03:22:03 | 03:22:05 |
+| PostgreSQL and Redis | Continuous from 03:10:00 through 04:12:00 | No stop | No replacement | 3,721 timestamps per series |
+
+No missing returned seconds within any mapped segment. Each replacement
+continued through 04:12. All ten current charts also returned 61 consecutive
+points through 10:01:09. Numeric points can include interpolation. HTTP
+bad status was visible during protection. The success dimension returned
+to 1 by 03:25:30 and stayed there through 04:12. This is neither exact
+outage timing nor proof of alert delivery. A read-only Kuma lookup on
+svmf failed to open the database. The live Kuma owner is a separate
+host outside this two-host review. No Kuma incident times are claimed.
+
+The retained producer receipts passed the maintained
+[receipt checks](../../../homelab-server-configs/Nautobot/ansible/scripts/inspect-recurring-cycle.py#L43).
+Protection started 03:20:00, writer recovery was verified at 03:25:00
+and protection finished at 03:25:47. Logical comparison, ordered capture,
+resume, upload, integrity, snapshot delta and disposal passed. The user
+journal records the scheduled freshness service starting and finishing
+successfully at 04:05:03. The later freshness file recorded true at
+09:50:48. That mutable file alone cannot prove the 04:05 execution.
+
+Aaron confirmed the 07:15 check-in receipt. The private preview identified
+one matching completed run. After immediate comparison, retirement removed
+only that occurrence and left the other three records unchanged. The
+scheduler reported three of 100 slots used. No restart, replay, new
+notification, rollout or recovery action. The review browser was closed.
+
+Monitoring retains the chart summaries, role comparisons, service journal,
+receipt results and reminder closure in private netdata-w051-review.AdHaWTnx
+alongside the December 19 W-051 reference through pilot disposition. This
+cycle resolves replacement discovery. It cannot fill the December 16 gaps
+or settle W-052 resource, dual-stack, alert or service acceptance.
+
+Workspace verification covered WORK and RESULT and selected no additional tests. Portfolio audit, whitespace and scoped hooks including Gitleaks passed.
+
+## W-052 December 20 reconciliation
+
+**Original day reviewed. Acceptance withheld.** The enrolled interval
+ran December 16 at 00:35 CST through December 17 at 00:35 CST.
+Monitoring compared retained five-minute summaries with the
+[baseline](#w-043-reassessment), [day measurements](#day-measurements)
+and [operating margins](PLAN.md#approved-masked-installation-limits).
+These margins screen for risk. They do not establish a new daily cost
+allowance or make the expected writer pause a failed installation.
+
+### Kuma correlation
+
+Aaron authorized a read-only inspection on j2-svpi3bmf. Monitoring read
+only Nautobot monitor IDs 25–27, status and time for 03:10 through 04:12
+CST on both dates. This resolves the earlier lookup on the wrong host.
+
+| Day | Retained events across all three monitors | Interpretation |
+| --- | --- | --- |
+| December 16 | DOWN 03:22:49–50 and UP 03:25:49–50. Only those two rows per monitor remain in the window. | Recovery matches Netdata HTTP success by 03:26. The first failing probe and precise outage length cannot be recovered from these rows. |
+| December 20 | Each monitor retained 62 rows. Five consecutive pending checks began 03:20:48–49. UP resumed 03:25:48–49. No DOWN row. | Consistent with the [observed recovery](#w-051-december-20-verification). Pending checks establish neither a DOWN transition nor alert delivery. |
+
+These are endpoint observations. The writer stop times come from service
+and chart evidence. The monitors cannot establish three container states
+or receipt of notifications. No alert was tested.
+
+### Acceptance disposition
+
+- **AC-011 remains open.** Both hosts retained 288 increasing uptime
+  buckets. Minimum available RAM was 5,926 MiB on the Child and 14,957 MiB
+  on the Parent. Minimum available root space was 870.775 and 1,727.064 GiB
+  respectively. Child peak host CPU 59.28%, I/O wait 0.18% and temperature
+  57.52 °C stayed within reference margins at this resolution. Peak CPU
+  exceeded the shorter baseline peak by 3.45 percentage points and minimum
+  available RAM was about 107 MiB lower. These differences do not isolate
+  Agent cost. The baseline covered only 8 h 25 min. Throughput cannot
+  establish device busy time. Continuous throttle state, brief peaks and
+  incremental Parent cost remain unproven.
+- **Original workload coverage failed.** Each writer retained only 34 of
+  288 five-minute buckets on its old series with no replacement coverage.
+  PostgreSQL and Redis continued. The later W-051 success closes the defect
+  for the tested cycle. It cannot reconstruct the original missing samples.
+- **AC-012 remains partial.** Enrollment and later paired HTTPS probes
+  passed. The original HTTP chart does not distinguish address families.
+  Complete day-end owner checks, historical family latency and continuous
+  stream identity cannot be inferred from those snapshots. AC-013 backfill
+  and reboot behavior require separate authority and evidence.
+
+**W-053 proposal.** Use a full retained day starting after the December 19
+selector handoff, including December 20 protection. Verify retention first.
+Check both nodes, chart gaps, device utilization, available controls,
+restarts, encrypted peer and repeat owner checks over both families.
+Compare like-for-like metrics. Preserve the historical baseline limitation
+and flag unsupported measurements for Aaron's disposition. No new sampler,
+job replay or deployment. This proposal schedules no observation and
+confers no rollout authority.
+
+Monitoring retains netdata-w052-kuma.7WnIBeXF (filtered events and read
+status), overdue-20261219.yLvCgh5Y (day summaries) and the W-051 reference
+through pilot disposition. No host state changed.
+
+Workspace verification covered both updated records. No further tests selected. Portfolio audit, scoped hooks including Gitleaks and whitespace checks passed.
+
+## W-053 interim review
+
+December 20, 10:24 CST. Aaron approved a retained post-correction day
+and paired read-only service checks. The interval is December 19 at
+15:10 through December 20 at 15:10 CST (21:10 UTC both days). It covers
+the [normal protection cycle](#w-051-december-20-verification). No new
+sampling job, restart or rollout. The original W-052 gaps remain.
+
+Pinned owner checks found unchanged boot IDs and Agent invocations since
+the update, one established stream socket per host, no failed units,
+zero swap and OOM counters and no throttle flags. Neither Agent unit
+reported a finite CPU quota, memory high or memory maximum. Workload
+services, Munin, both Agents and Parent Apache, Apprise and Mailrise
+were active. Backup timers were active and both jobs idle with success.
+All five current containers reported zero restarts. This does not erase
+the known writer replacements.
+
+| Interim observation | Child | Parent |
+| --- | --- | --- |
+| HTTPS 200 IPv4 / IPv6 | Nautobot 210 / 213 ms | Dashboard 63 / 63 ms |
+| Available RAM | 5,924 MiB | 14,727 MiB |
+| Minimum available space across checked paths | 870.77 GiB | 1,726.11 GiB |
+
+The Child Munin invocation changed. The journal shows an orderly stop
+and start at 00:57:38–39 CST on December 20. The nearby package log
+showed no transaction. Cause and any collection gap remain unknown.
+Check that interval independently. Netdata invocation IDs were stable.
+A socket count does not prove stream encryption or uninterrupted history.
+
+Aaron selected a 15:15 CST retained review. Verified scheduler health,
+persistence, destinations, capacity, uniqueness and the single 21:15 UTC
+occurrence. Monitoring retains the creation receipt, private readbacks
+and service checks in netdata-w053.TMzrk7un through pilot disposition.
+Delivery remains unconfirmed. The reminder cannot resume Codex.
+
+At handoff Aaron resumes Codex and signs in to the Parent. No console
+attendance needed while waiting. Use [the enrolled-day review](../../netdata/docs/OPERATIONS.md#evaluate-the-enrolled-day)
+on both hosts. Confirm endpoints, timestamps, resolution, gaps, workload
+identities, stream encryption, resource margins and end-state services.
+If missed, recover retained data promptly and report missing intervals.
+No precise retention cutoff established. Reconcile the receipt under
+standing authority. AC-011 and AC-012 remain open pending evidence.
+
+Workspace verification covered WORK and RESULT with no additional tests. Portfolio audit, upcoming review listing, scoped hooks including Gitleaks and whitespace checks passed.
+
+## W-054 Netdata MCP assessment
+
+**Recommend a Cloud MCP pilot.** December 20. Aaron explicitly approved
+Codex reading all available Netdata MCP data for portfolio work, including
+logs and diagnostic functions. This supersedes the initial metrics-only
+assumption. It does not grant mutation, external publication or unrelated
+service access. The [2.13.0 tool table](https://github.com/netdata/netdata/blob/v2.13.0/src/web/mcp/mcp-tools.c#L129-L248)
+marks all 13 active entries read-only, including function execution.
+Treat that annotation as a description. Check the actual Cloud catalog and
+function semantics before use and after upgrades. Stop on state-changing
+or ambiguous calls. Keep raw sensitive results private.
+
+### Observed access boundary
+
+Pinned read-only inspection on svmf found an active 2.13.0 Parent,
+bearer protection enabled, the packaged nd-mcp bridge and an owner-only
+0600 key file. Only file metadata was checked. Both address families
+expose forced TLS dashboard traffic on 19998 and streaming on 19999.
+The two proxy addresses are the dashboard allowlist. The enrolled Child
+is the streaming peer. No explicit MCP listener or MCP allowlist was
+found in the active host's main configuration. The [versioned listener
+contract](https://github.com/netdata/netdata/blob/v2.13.0/src/web/server/README.md)
+separates dashboard and MCP permissions.
+
+The [Caddy route](../../../homelab-server-configs/Caddy/configs/caddy/conf.d/20-netdata.caddy)
+proxies the allowed LAN to the dashboard port. On both families the
+unauthenticated control GET returned 412 and GETs to /mcp and /sse
+returned 451. WebSocket upgrade requests also returned 451 without
+switching protocols. Curl reported incomplete bodies on those two denials.
+TLS verification passed. No MCP initialization, POST or authenticated
+session was attempted. These observations cover the tested paths only.
+At the upstream socket the client is a proxy. Allowing those proxy IPs
+alone cannot distinguish Codex from another forwarded client.
+
+### Alternatives
+
+| Path | Assessment |
+| --- | --- |
+| Local Parent | The [2.13.0 MCP documentation](https://github.com/netdata/netdata/blob/v2.13.0/docs/netdata-ai/mcp/README.md) requires a claimed Agent and MCP key under bearer protection. It describes sensitive functions including logs. A bridge cannot narrow that key. Reusing the streaming port or broadening the dashboard breaks the existing boundary. No per-client revocation or useful caller attribution was established for the shared key. |
+| Netdata Cloud | [Homelab qualifies in the published offering](https://www.netdata.cloud/blog/netdata-cloud-mcp-server/). The design records this plan. No authenticated billing, Room membership or effective account permission check occurred. Cloud avoids new inbound rules. The [token scope](https://github.com/netdata/netdata/blob/master/docs/netdata-cloud/authentication-and-authorization/api-tokens.md) grants MCP endpoint access and tokens have no automatic expiry. Even a Room-limited [Observer](https://github.com/netdata/netdata/blob/master/docs/netdata-cloud/authentication-and-authorization/role-based-access-model.md) may run read-only functions. No evidence establishes a server-side per-tool restriction or complete audit trail. |
+| Workstation | Codex CLI 0.179.0 was present. No matching Netdata server appeared in the user configuration. [Codex](https://developers.openai.com/codex/mcp/) supports Streamable HTTP, a bearer environment reference and tool allowlists. Such filtering constrains this client only. Avoid a new bridge, paid upgrade or custom gateway without demonstrated need. |
+
+### W-055 proposed Cloud pilot
+
+Use the existing Homelab subscription if the actual Space supports it.
+The [Cloud endpoint](https://learn.netdata.cloud/docs/netdata-ai/mcp)
+uses outbound HTTPS and needs no new Caddy path, firewall opening or
+Parent key. The 451 responses describe the current end-to-end route.
+They do not identify Caddy as the rejecting component. Anonymous denial
+is desirable. The dashboard listener does not advertise MCP, so passing
+a key through that route is not a supported plan. Keep the browser fallback.
+
+1. Check connected nodes, Space membership and the available token scope
+   without displaying tokens. Prefer a separate Space-appropriate identity
+   where it improves attribution. Observer omits sensitive diagnostics.
+   Evaluate Troubleshooter for those reads. Do not add seats or grant admin
+   privileges just for this integration. Verify actual role enforcement.
+2. Propose a dedicated revocable scope:mcp token. Store it separately
+   in Doppler. The [Doppler CLI](https://docs.doppler.com/docs/accessing-secrets)
+   supports named retrieval. On local Codex, qualify a small trusted
+   [HTTP header helper](https://developers.openai.com/codex/mcp/) with a
+   dummy value before provisioning. Request just the named secret, return
+   its authorization header only to the client over the private process pipe
+   and fail closed on missing access. Never log headers, put values in
+   settings or launch Codex under Doppler. Follow [workspace custody](../../../homelab-docs/docs/doppler-secrets-management.md).
+   A named lookup does not narrow the underlying Doppler principal.
+3. Verify tools, attribution and actual data visibility. Compare [W-051](#w-051-december-20-verification)
+   and [W-052](#w-052-december-20-reconciliation) within retention. Require
+   matching node identities, timestamps, five CPU/RAM pairs, three
+   replacements, database continuity and honest gap and rollup reporting.
+   Check alert history and one bounded read-only diagnostic. If expired,
+   use a matched normal cycle. Keep producer receipts, Kuma and native
+   service proof independent. Do not replay jobs.
+4. Assess time and sign-ins saved on a second session. Verify revocation
+   at Netdata, end cached sessions, verify denial and retain browser
+   access. Rotate by replacing the credential and testing the new connection
+   before revoking the old one. Removing a Doppler value alone does not
+   revoke a token. Prefer local Parent access only if Cloud fidelity,
+   availability or data handling is inadequate and a separate protected
+   route is justified.
+
+Monitoring retains netdata-w054.5OAzk5pY privately through disposition for
+the sanitized Parent and edge findings and reviewed upstream references.
+No key contents, credential creation, server registration, proxy changes
+or subscription changes. Cloud access and Doppler integration remain untested. W-053 remains independent.
+
+Workspace verification covered all three records with no additional tests selected. Six portfolio tests, audit, whitespace and scoped hooks including Gitleaks passed.
+
+## W-055 Netdata Cloud MCP pilot
+
+December 20. **Workstation integration qualified.** Installed the
+[helper](../../netdata/codex_headers.py) owner-only and added one
+[Codex entry](../../netdata/docs/CODEX_MCP.md) without changing existing
+servers. The operator provisioned the dedicated Doppler secret. The
+client reached the existing Homelab Space and both expected nodes. The
+Cloud catalog differed from the local Agent table. Fourteen tools were
+marked read-only. The installed allowlist exposes those 14 and excludes
+trigger_report. Newly published tools require review. No paid change,
+report creation, service restart or infrastructure modification.
+
+- Local tests covered named lookup, missing, malformed and multiline
+  values, timeout and refusal of regular-file output. Codex 0.179.0
+  accepted a helper path string. A disposable loopback server confirmed
+  authentication, refresh with a changed dummy credential and refusal of
+  an unchanged rejected one. An isolated Cloud client with the helper
+  unavailable discovered zero tools. A fresh client using the installed
+  registration recovered the same historical CPU and alert results without
+  browser sign-in. No live token revocation was attempted. The configured
+  token's exact scope and account audit history were not independently read.
+- Profile, node discovery, metric metadata search, alerts, node tool
+  discovery and one bounded mount-point read worked. Metric node filtering
+  required a UUID. The 62-minute W-051 interval returned eight CPU and eight
+  memory series covering three replacements and two continuing databases.
+  Narrowed one-second windows matched all three last prior and first new
+  timestamps against the [Parent record](#w-051-december-20-verification).
+  The Child alert query returned six transitions. This comparison verifies
+  timing and gaps, not every raw dimension or the fidelity of every tool.
+- The single W-052 day request counted 288 timestamps but omitted the
+  full table. Four six-hour queries per metric reproduced 34 populated
+  five-minute buckets per writer and 288 per database in both contexts.
+  No missing interval was filled. W-053 must check actual rows and use
+  independent service evidence. Its existing reminder and holds stand.
+
+December 20. [Methodology W-039](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#ac-020-evidence-storage)
+retired nine unintended plugin clones from the isolated client directory
+and confirmed the retained evidence by content. Treat the remaining
+client files as historical evidence. Never launch a client from this copy.
+
+Monitoring retains netdata-w055.0E5G0rhD privately through integration
+review. It contains bounded tool responses, isolated client checks and
+the nonsecret registration. Keep historical evidence private. No header
+values belong in logs. The running conversation may need a fresh Codex
+session to discover the installed tools.
+
+Workspace verification covered seven files. Both helper tests and all six portfolio tests passed, as did the audit, scoped hooks, whitespace and Gitleaks checks.
+
+## W-053 corrected day
+
+December 20, 2026. Resumed at 15:15 CST. The retained window covers
+December 19 at 15:10 through December 20 at 15:10 CST, 21:10 UTC on
+both dates. The enrolled Child and Parent were reachable in Cloud.
+Checked four six-hour tables per metric with the node UUID, 72 rows
+each. Three final requests hit rate limiting. Bounded retries returned
+the missing tables. Verified all 288 distinct interval ends per host
+metric at five-minute spacing. Uptime increased throughout.
+
+### Corrected measurements
+
+Paired values are nearest-rank p95 and maximum of five-minute means.
+Host CPU includes wait. Agent CPU uses one core as 100 percent.
+Service memory is anonymous memory only. Disk utilization covers sda
+on the Child and nvme0n1 on the Parent.
+
+| Measurement | Child | Parent |
+| --- | --- | --- |
+| Agent process CPU, percent | 7.86 / 8.10 | 4.06 / 6.37 |
+| Netdata service CPU, percent | 12.59 / 12.88 | 6.11 / 8.41 |
+| Service anonymous memory, MiB | 150.00 / 150.49 | 603.28 / 609.59 |
+| Minimum available RAM, MiB | 5,921.49 | 14,691.23 |
+| Host CPU, percent | 8.85 / 59.47 | 4.18 / 4.70 |
+| CPU wait, percent | 0.15 / 0.19 | 0.17 / 0.20 |
+| Disk busy, percent | 0.52 / 1.08 | 0.19 / 0.25 |
+| Combined disk throughput, KiB/s | 135.73 / 617.30 | 960.49 / 1,625.70 |
+| Root used change, GiB at reported precision | 0.00 | +0.30 |
+| CPU temperature, Celsius | 49.24 / 55.68 | 41.04 / 41.38 |
+
+**AC-011.** The [reference margins](PLAN.md#approved-masked-installation-limits)
+held at this resolution. Neither host showed swap traffic or OOM kills.
+Child peak CPU exceeded the shorter baseline by 3.64 percentage points.
+The Parent service anonymous memory peak increased by about 161 MiB
+from the [first day](#day-measurements). W-006 should compare the trend
+against retention and available RAM before adding peers. This is not
+an estimate of incremental Child cost. The accepted baseline covers
+8 h 25 min. Short peaks, matched full-day cost and continuous throttle
+state remain unproven. Hold final cost acceptance for disposition.
+
+### Coverage and owner checks
+
+- Both CPU and memory covered every five-minute bucket for PostgreSQL
+  and Redis. Each writer had 147 consecutive old and 142 consecutive
+  new buckets overlapping in the replacement bucket. That is 288 unique
+  buckets, not uninterrupted operation. The [one-second review](#w-051-december-20-verification)
+  identifies the actual pauses, recovery, integrity and freshness.
+  [Kuma events](#kuma-correlation) record the associated outage.
+  All five latest chart suffixes matched current payloads.
+- Pinned paired checks found unchanged boots and Agent invocations,
+  unchanged resource controls, active owner services and timers, idle
+  successful backups, no failed units or throttle flags. All five
+  workloads matched the interim identities with zero restarts.
+  Minimum free space across checked paths was 870.77 and 1,726.03 GiB
+  respectively. Nautobot HTTPS returned 200 in 208 / 220 ms over IPv4
+  and IPv6. Parent HTTPS returned 200 in 70 / 63 ms. Nautobot history
+  showed 289 / 313 ms without a family split.
+- Cloud lacked the streaming function. Direct browser requests returned
+  412. The authenticated Parent Live view returned 200. After normalizing
+  IPv6 socket brackets, two advancing reads matched exactly one online
+  encrypted inbound Child by node ID and both socket endpoints. InSince
+  was December 19 at 15:08:39 CST. This supports continuity without
+  proving every second, cipher or certificate check. Browser closed.
+- **AC-012.** Paired end checks passed. Child Munin service CPU had
+  45 populated one-second rows ending 00:57:16–00:58:00 CST, including
+  the [observed restart](#w-053-interim-review). This cannot establish
+  master collection or cause. Monitoring to check retained polling
+  evidence or document the accepted limitation. Historical dual-stack
+  latency remains unknown. Keep overall acceptance open.
+
+### Handoff
+
+Aaron confirmed the reminder. Discord recorded the matching Netdata
+check-in at 15:15:00 CST. The first scheduler reads needed JSON content
+negotiation and nested limits parsing. No mutation occurred on either
+failure. The protected preview matched one successful unchanged run.
+Immediate recheck and retirement preserved the three unrelated records,
+with three of 100 slots used. Monitoring retains private end samples,
+chart summaries, reminder and retirement receipts in netdata-w053.TMzrk7un
+through pilot disposition. No new send, restart, replay or rollout.
+
+W-056 reopens the access choice for the demonstrated streaming gap.
+Prefer checking whether a restricted Parent alone can answer it before
+considering any per-host access. Preserve Cloud, authenticated fallback,
+Doppler custody, current ingress restrictions and cost. No deployment
+authority. AC-010 training, AC-013 interruption and expansion remain
+separate. Do not repeat the day automatically.

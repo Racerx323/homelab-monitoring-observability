@@ -142,19 +142,57 @@ receipts; never delete active data to make a restore pass.
 
 ## Application release checks and upgrades
 
-The Pi checks for stable upstream releases on Mondays at 09:00 America/Chicago with up to one hour of jitter. The timer takes effect after installation. Discovery reads registry metadata for the Linux ARM64 slim-rootless image and reports available updates to the saved fleet Apprise configuration on svmf. Aaron reviews each release before installation. Host APT maintenance follows its own schedule.
+The Pi checks for stable upstream releases on Mondays at 09:00 America/Chicago with up to one hour of jitter. The replacement timer requires separate activation. Discovery reads registry metadata for the Linux ARM64 slim-rootless image and reports available updates to the saved fleet Apprise configuration on svmf. Aaron reviews each release before installation. Host APT maintenance follows its own schedule.
 
 ### Enable release notifications
 
-From the monitoring repository, use the verified Pi SSH host key and an existing reviewed inventory for the Pi. The repository inventory expects a bundled known-hosts file. With a trusted workstation SSH configuration, the following invocation selects strict workstation host-key checking explicitly. First activation includes one labeled delivery confirmation through the real fleet route and requires authorization for that send and the installation.
+The installed checker stays in place until [W-035](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md)
+passes the fleet gates. The following steps cover the replacement source.
+The old combined activation option is retired. The checker never installs
+an application upgrade.
 
-```bash
-ansible-playbook -i uptime-kuma/ansible/inventory.yaml uptime-kuma/ansible/application-release-check.yaml \
-  -e activate_check=true \
-  -e '{"ansible_ssh_common_args":"-o BatchMode=yes -o StrictHostKeyChecking=yes"}'
-```
+1. Verify W-015 acceptance, then W-022 and the separately reviewed Kuma
+   identity on both proxies. Confirm the Pi by pinned SSH. Retain installed
+   files, timer enablement and next trigger, journal, last successful key
+   and any pending attempt. For replacement, pause and disable the timer
+   under change authority and wait for the running check to finish.
+   A fresh installation must start with no unexplained state.
+2. Run the [checker playbook](../ansible/application-release-check.yaml)
+   against the approved inventory for one authorized phase at a time.
+   Set `checker_phase=stage` to copy the reviewed files only. Verify unit
+   contents and run the installed checker with `--dry-run` on the Pi under
+   approved discovery scope. This reads upstream metadata without delivery.
+3. Provision a distinct root-owned 0400 password at
+   `/etc/kuma-release-check/apprise-password` in a root-only directory.
+   The service loads it as `kuma-weekly`. Check verifier ownership and
+   peer isolation under the [fleet procedure](../../../homelab-notification/apprise-api/docs/FLEET_SENDERS.md).
+   Keep credentials out of inventory, environment values and command lines.
+4. With separate approval for the labeled message and exact destinations,
+   use `checker_phase=confirm` once. Verify HTTP 200 and actual receipt.
+   Confirmation preserves the six-day reminder history. Check persistent
+   timer catch-up for an immediate real alert before enabling it.
+5. Only after receipt and catch-up review, use `checker_phase=activate`
+   with `receipt_and_catchup_reviewed=true` under activation authority.
+   Verify the next local trigger, service journal and first scheduled
+   result. Review a same-version digest change as a new candidate.
 
-Confirm the labeled message at a destination, then inspect the next scheduled trigger with `systemctl list-timers kuma-release-check.timer`. On the Pi, run `sudo python3 -IB /usr/local/libexec/kuma-release-check.py --dry-run` for notification-free discovery. Read `journalctl -u kuma-release-check.service` for the last outcome. A sent alert records an Apprise HTTP 200; the recipient confirms downstream delivery. Repeated checks suppress the same alert for six days. Service failures retry at 15-minute intervals. To suspend checks, disable and stop the timer and stop the checker service.
+### Recover a release check
+
+Keep the timer paused during recovery or rotation. A locked state directory
+excludes concurrent checks. The replacement disables whole-service retries.
+Before sending, it persists `last.pending` under `/var/lib/kuma-release-check`.
+A lost response, rejection or interrupted write can leave this file or
+`last.new`. Preserve both and `last.json`. Correlate the candidate, time
+and confirmation flag with the journal, proxy response, Apprise record
+and recipient evidence. Never rerun just to find out what happened.
+
+For confirmed acceptance, reconcile the reminder key and send time from
+verified evidence before retiring pending state under recovery authority.
+A confirmation must leave the prior reminder key intact. For proven
+non-delivery, correct the cause before a separately approved retry.
+Keep ambiguous outcomes paused. Restore only compatible files and state.
+Never restore plaintext delivery, a revoked credential or an automatic
+replay. Defer to manual release review if needed. Leave Kuma running.
 
 ### Prepare an application upgrade
 

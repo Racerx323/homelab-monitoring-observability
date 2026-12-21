@@ -1,4 +1,7 @@
 import importlib.util
+import base64
+import os
+import ssl
 import json
 import hashlib
 import runpy
@@ -69,41 +72,93 @@ class ReleaseChecks(unittest.TestCase):
             state = Path(work) / "last.json"
             info = {"prerelease": False, "draft": False, "tag_name": "2.5.10", "html_url": "notes"}
             image = {"local_image_id": "image", "image": "digest"}
-            calls = []
-
-            def request(url, *args):
-                if args:
-                    calls.append(args)
-                    return (503 if len(calls) == 1 else 200), b""
-                return 200, json.dumps(info).encode()
-
-            with patch.object(release, "installed", return_value="2.5.9"), patch.object(release, "installed_id", return_value="image"), \
-                    patch.object(release, "STATE", state), patch.object(release, "request", side_effect=request), \
-                    patch.object(release, "candidate", return_value=image):
+            pending = state.with_suffix(".pending")
+            password = Path(work) / "kuma-weekly"
+            with patch.object(release, "installed", return_value="2.5.9"), patch.object(
+                    release, "installed_id", return_value="image"), patch.object(release, "STATE", state), patch.object(
+                    release, "request", side_effect=lambda url: (200, json.dumps(info).encode())), patch.object(
+                    release, "candidate", return_value=image), patch.dict(os.environ, CREDENTIALS_DIRECTORY=work), patch.object(
+                    release, "HTTPSConnection") as https:
                 release.check(True)
                 self.assertFalse(state.exists())
-                with self.assertRaises(RuntimeError):
+                with self.assertRaises(FileNotFoundError):
                     release.check(False)
-                self.assertFalse(state.exists())
+                password.write_bytes(b"x"*32)
+                password.chmod(0o644)
+                with self.assertRaises(PermissionError):
+                    release.check(False)
+                password.chmod(0o400)
+                https.assert_not_called()
+                conn = https.return_value
+                conn.connect.side_effect = ssl.SSLCertVerificationError()
+                with self.assertRaises(ssl.SSLCertVerificationError):
+                    release.check(False)
+                self.assertFalse(pending.exists())
+                conn.request.assert_not_called()
+                conn.connect.side_effect = None
+                for code in (302, 401, 403, 503):
+                    conn.getresponse.return_value.status = code
+                    with self.assertRaises(RuntimeError):
+                        release.check(False)
+                    self.assertTrue(pending.exists())
+                    self.assertFalse(state.exists())
+                    with self.assertRaisesRegex(RuntimeError, "unresolved"):
+                        release.check(False, confirmation=True)
+                    pending.unlink()  # simulate a reviewed rejection
+                self.assertEqual(conn.request.call_count, 4)
+                conn.getresponse.return_value.status = 200
+                conn.request.reset_mock()
                 release.check(False)
                 release.check(False)
-                self.assertEqual(len(calls), 2)
-                update = json.loads(calls[-1][1])
+                conn.request.assert_called_once()
+                self.assertEqual(https.call_args.args, ("apprise.local.theama.co", 443))
+                self.assertTrue(https.call_args.kwargs["context"].check_hostname)
+                method, path, payload, headers = conn.request.call_args.args
+                self.assertEqual((method, path), ("POST", "/notify/apprise"))
+                self.assertEqual(base64.b64decode(headers["Authorization"].split()[1]), b"kuma-weekly:" + b"x"*32)
+                update = json.loads(payload)
                 self.assertEqual(update["format"], "text")
                 self.assertIn("\n\nNext step\n\n- ", update["body"])
                 self.assertIn("\n\nRelease notes\nnotes", update["body"])
+                prior = state.read_bytes()
                 release.check(False, confirmation=True)
-                confirmation = json.loads(calls[-1][1])
+                confirmation = json.loads(conn.request.call_args.args[2])
                 self.assertIn("delivery test", confirmation["title"])
                 self.assertIn("- Installed version: 2.5.9\n- Latest stable version: 2.5.10", confirmation["body"])
                 self.assertTrue(confirmation["body"].endswith("\n\nRelease notes\nnotes"))
                 self.assertNotIn("digest", confirmation["body"])
+                self.assertEqual(state.read_bytes(), prior)
                 info["tag_name"] = "2.5.9"
                 release.check(False)
+                self.assertEqual(conn.request.call_count, 2)
                 info["prerelease"] = True
                 with self.assertRaises(ValueError):
                     release.check(False)
-                self.assertEqual(len(calls), 3)
+                info["prerelease"] = False
+                image.update(local_image_id="changed", image="replacement")
+                conn.getresponse.side_effect = TimeoutError()
+                with self.assertRaises(TimeoutError):
+                    release.check(False)
+                with self.assertRaisesRegex(RuntimeError, "unresolved"):
+                    release.check(False)
+                self.assertEqual(conn.request.call_count, 3)
+                self.assertIn("image changed", json.loads(conn.request.call_args.args[2])["title"])
+                self.assertNotIn("x"*32, pending.read_text())
+                pending.unlink()
+                conn.getresponse.side_effect = None
+                with patch.object(release.os, "replace", side_effect=OSError), self.assertRaises(OSError):
+                    release.check(False)
+                self.assertEqual(prior, state.read_bytes())
+                with self.assertRaisesRegex(RuntimeError, "unresolved"):
+                    release.check(False)
+                self.assertEqual(conn.request.call_count, 4)
+                fd = os.open(work, os.O_RDONLY | os.O_DIRECTORY)
+                try:
+                    release.fcntl.flock(fd, release.fcntl.LOCK_EX)
+                    with self.assertRaises(BlockingIOError):
+                        release.check(False)
+                finally:
+                    os.close(fd)
 
     def test_missing_arm64(self):
         responses = [(200, b'{"token":"example"}'), (200, b'{"manifests":[]}')]

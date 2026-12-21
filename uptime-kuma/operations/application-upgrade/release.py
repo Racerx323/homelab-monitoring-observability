@@ -1,22 +1,30 @@
 #!/usr/bin/python3
 """Discover stable Kuma ARM64 images and notify through the fleet Apprise API."""
 import argparse
+import base64
+import fcntl
 import json
 import os
-from pathlib import Path
 import re
+import ssl
+import stat
 import subprocess
 import time
+from contextlib import closing
+from http.client import HTTPSConnection
+from pathlib import Path
 from urllib.request import Request, urlopen
 
 REPO = "louislam/uptime-kuma"
 REGISTRY = f"https://registry-1.docker.io/v2/{REPO}/manifests/"
 DIGEST = r"sha256:[0-9a-f]{64}"
+ACCOUNT = "kuma-weekly"
+HOST = "apprise.local.theama.co"
 STATE = Path("/var/lib/kuma-release-check/last.json")
 
 
-def request(url, headers=None, data=None):
-    with urlopen(Request(url, data=data, headers=headers or {}), timeout=20) as response:
+def request(url, headers=None):
+    with urlopen(Request(url, headers=headers or {}), timeout=20) as response:
         body = response.read(2_000_001)
         if len(body) > 2_000_000:
             raise ValueError("release API response exceeds limit")
@@ -56,7 +64,44 @@ def installed():
                                     "require('/app/package.json').version"], timeout=15, text=True).strip()
 
 
+def authorization():
+    directory = os.environ.get("CREDENTIALS_DIRECTORY")
+    if not directory or not os.path.isabs(directory):
+        raise PermissionError("missing service credential directory")
+    path = Path(directory) / ACCOUNT
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
+        st = os.fstat(stream.fileno())
+        if (not stat.S_ISREG(st.st_mode) or st.st_uid != os.geteuid()
+                or st.st_nlink != 1 or stat.S_IMODE(st.st_mode) not in (0o400, 0o600)):
+            raise PermissionError("unsafe service credential")
+        password = stream.read(74).removesuffix(b"\n")
+    if not re.fullmatch(rb"[!-~]{24,72}", password):
+        raise PermissionError("invalid service credential")
+    return "Basic " + base64.b64encode(ACCOUNT.encode() + b":" + password).decode("ascii")
+
+
+def persist(path, data):
+    with path.open("x") as stream:
+        json.dump(data, stream)
+        stream.flush()
+        os.fsync(stream.fileno())
+
+
 def check(dry, confirmation=False):
+    if dry:
+        return discover(True, confirmation)
+    # Lock before reading last.json so a concurrent timer cannot use stale state.
+    directory = os.open(STATE.parent, os.O_DIRECTORY | os.O_RDONLY)
+    try:
+        fcntl.flock(directory, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if any(os.path.lexists(STATE.with_suffix(ext)) for ext in (".pending", ".new")):
+            raise RuntimeError("unresolved delivery, reconcile before another attempt")
+        discover(False, confirmation, directory)
+    finally:
+        os.close(directory)
+
+
+def discover(dry, confirmation, directory=None):
     current = installed()
     info = json.loads(request(f"https://api.github.com/repos/{REPO}/releases/latest")[1])
     latest = info["tag_name"].removeprefix("v")
@@ -99,14 +144,23 @@ def check(dry, confirmation=False):
     )
     body += f"\n\nRelease notes\n{info['html_url']}"
     message = {"type": "info", "format": "text", "title": title, "body": body}
-    status, _ = request("http://10.1.3.83:8000/notify/apprise", {"Content-Type": "application/json"},
-                        json.dumps(message).encode())
+    headers = {"Content-Type": "application/json", "Authorization": authorization()}
+    pending = STATE.with_suffix(".pending")
+    with closing(HTTPSConnection(HOST, 443, context=ssl.create_default_context(), timeout=10)) as conn:
+        conn.connect()
+        persist(pending, dict(key=key, started=now, confirmation=confirmation))
+        os.fsync(directory)
+        conn.request("POST", "/notify/apprise", json.dumps(message).encode(), headers)
+        status = conn.getresponse().status
     if status != 200:
-        raise RuntimeError(f"Apprise returned HTTP {status}")
+        raise RuntimeError(f"Apprise returned HTTP {status}, reconcile pending attempt")
     if not confirmation:
         temp = STATE.with_suffix(".new")
-        temp.write_text(json.dumps({"key": key, "sent": now}))
+        persist(temp, dict(key=key, sent=int(time.time())))
         os.replace(temp, STATE)
+        os.fsync(directory)
+    pending.unlink()
+    os.fsync(directory)
 
 
 def installed_id():
@@ -121,6 +175,7 @@ if __name__ == "__main__":
     modes.add_argument("--dry-run", action="store_true")
     modes.add_argument("--confirm-delivery", action="store_true")
     args = parser.parse_args()
+    os.umask(0o077)
     if args.prepare:
         print(json.dumps(candidate(args.prepare)))
     else:

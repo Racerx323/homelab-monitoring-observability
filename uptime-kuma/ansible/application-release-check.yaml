@@ -1,42 +1,83 @@
 ---
-- name: Install the approved release check on the Kuma Pi
+- name: Manage one approved Kuma checker phase
   hosts: uptime_kuma
   become: true
   gather_facts: false
   vars:
     source_dir: '{{ playbook_dir }}/../operations/application-upgrade'
+    artifacts:
+      - {src: release.py, dest: /usr/local/libexec/kuma-release-check.py, mode: '0755'}
+      - {src: kuma-release-check.service, dest: /etc/systemd/system/kuma-release-check.service, mode: '0644'}
+      - {src: kuma-release-check.timer, dest: /etc/systemd/system/kuma-release-check.timer, mode: '0644'}
   tasks:
+    - name: Require a single reviewed phase and reject the old combined invocation
+      ansible.builtin.assert:
+        that:
+          - checker_phase | default('') in ['stage', 'confirm', 'activate']
+          - activate_check is not defined
+          - not ansible_check_mode
+          - checker_phase != 'activate' or receipt_and_catchup_reviewed | default(false) | bool
     - name: Identify the target
       ansible.builtin.command: hostname -s
       register: hostname
       changed_when: false
-    - name: Bind the Pi and explicit installation approval
+    - name: Bind the Pi
       ansible.builtin.assert:
-        that:
-          - hostname.stdout == 'j2-svpi3bmf'
-          - activate_check | default(false) | bool
-    - name: Install the checker
-      ansible.builtin.copy:
-        src: '{{ source_dir }}/release.py'
-        dest: /usr/local/libexec/kuma-release-check.py
-        mode: '0755'
-    - name: Install service and timer
-      ansible.builtin.copy:
-        src: '{{ source_dir }}/{{ item }}'
-        dest: '/etc/systemd/system/{{ item }}'
-        mode: '0644'
+        that: hostname.stdout == 'j2-svpi3bmf'
+    - name: Require a paused checker and disabled timer before every phase
+      ansible.builtin.command: systemctl show --property={{ item.property }} --value {{ item.unit }}
       loop:
-        - kuma-release-check.service
-        - kuma-release-check.timer
-    - name: Run notification-free discovery
-      ansible.builtin.command: /usr/bin/python3 -IB /usr/local/libexec/kuma-release-check.py --dry-run
+        - {unit: kuma-release-check.timer, property: ActiveState, allowed: [inactive]}
+        - {unit: kuma-release-check.timer, property: UnitFileState, allowed: [disabled, '']}
+        - {unit: kuma-release-check.service, property: ActiveState, allowed: [inactive]}
+        - {unit: kuma-release-confirm.service, property: ActiveState, allowed: [inactive]}
+      register: unit_state
       changed_when: false
-    - name: Confirm delivery to the reviewed fleet route
-      ansible.builtin.command: /usr/bin/python3 -IB /usr/local/libexec/kuma-release-check.py --confirm-delivery
+      failed_when: unit_state.rc != 0 or unit_state.stdout not in item.allowed
+    - name: Check for unresolved attempts
+      ansible.builtin.stat:
+        path: /var/lib/kuma-release-check/last.{{ item }}
+      loop: [pending, new]
+      register: pending
+      failed_when: pending.stat.exists
+    - name: Stage approved files or compare installed files without changing them
+      ansible.builtin.copy:
+        src: '{{ source_dir }}/{{ item.src }}'
+        dest: '{{ item.dest }}'
+        owner: root
+        group: root
+        mode: '{{ item.mode }}'
+      loop: '{{ artifacts }}'
+      check_mode: "{{ checker_phase != 'stage' }}"
+      register: artifact
+      failed_when: artifact.failed | default(false) or (checker_phase != 'stage' and artifact.changed)
+    - name: Load staged units without starting the timer
+      ansible.builtin.systemd_service:
+        daemon_reload: true
+      when: checker_phase == 'stage'
+    - name: Check the separately provisioned credential without reading it
+      ansible.builtin.stat:
+        path: /etc/kuma-release-check/apprise-password
+        get_checksum: false
+        get_mime: false
+      register: secret
+      when: checker_phase != 'stage'
+      failed_when: >-
+        not secret.stat.exists or not secret.stat.isreg or secret.stat.uid != 0
+        or secret.stat.mode != '0400' or secret.stat.nlink != 1
+    - name: Submit one separately authorized confirmation
+      ansible.builtin.command: >-
+        systemd-run --unit=kuma-release-confirm --wait --collect
+        -p LoadCredential=kuma-weekly:/etc/kuma-release-check/apprise-password
+        -p StateDirectory=kuma-release-check -p StateDirectoryMode=0700
+        -p UMask=0077 -p TimeoutStartSec=3min
+        /usr/bin/python3 -IB /usr/local/libexec/kuma-release-check.py --confirm-delivery
       changed_when: true
-    - name: Enable the weekly schedule
+      when: checker_phase == 'confirm'
+    - name: Activate only after receipt and catch-up review
       ansible.builtin.systemd_service:
         name: kuma-release-check.timer
         daemon_reload: true
         enabled: true
         state: started
+      when: checker_phase == 'activate'

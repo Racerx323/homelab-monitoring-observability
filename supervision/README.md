@@ -90,6 +90,17 @@ operation directory. The dispatcher checks its owner, permissions and
 instance binding. Neither the credential nor recipient details belong
 in the unit, arguments, repository or journal.
 
+For the W-022 successor the dispatch unit also loads
+`monitoring-supervision` from the separate root-owned 0400 file
+`/etc/operation-supervision/apprise-password`. Give the service account
+only its systemd credential. Never share the Kuma password or put
+authentication material in the incident grant. Keep the existing deployed
+unit and adapter together until a separately approved replacement. A
+missing source can prevent the unit from starting. Verify startup and
+credential access before arming and observe the timer independently.
+Follow [delivery recovery](../../homelab-notification/supervision/README.md#fleet-transport-and-recovery)
+before resuming.
+
 The [dispatch timer](operation-dispatch@.timer) runs independently of
 the network-isolated deadline evaluator. It schedules a pass one second
 after activation and two seconds after each pass ends, with one second

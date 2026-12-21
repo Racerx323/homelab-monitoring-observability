@@ -2,19 +2,44 @@
 
 ## Current position
 
-December 19 CST. [Evidence review](RESULT.md#december-19-enrolled-day-review)
-found enrollment evidence only. W-051 and W-052 remain open for proof.
-No new observation or rollout is authorized.
+December 20. [W-051 passed](RESULT.md#w-051-december-20-verification).
+All five chart pairs continued or recovered across normal protection.
+The scheduled freshness check passed. Aaron confirmed the reminder and
+its completed definition was retired. [W-052 reconciled](RESULT.md#w-052-december-20-reconciliation). AC-011 and AC-012 remain open. Expansion stays on hold.
 
 - December 16, 2026 at 00:35 CST. [Pilot enrolled](RESULT.md#persistent-pilot-enrollment) on j2-svpi4mf. Active and enabled. Aaron accepted response and review. No second start or fleet rollout.
 
+[W-053 corrected day](RESULT.md#w-053-corrected-day) reviewed December 20.
+Workload coverage and paired end checks passed. Reminder retired.
+
 ## Next action
 
-W-052 with W-051. Monitoring to seek separate read-only scope for
-[retained history](../../netdata/docs/OPERATIONS.md#evaluate-the-enrolled-day)
-on both hosts for the day ending December 17 at 00:35 CST. Check retention
-first. If unavailable record the gap and propose another interval without
-starting it. No reminder scheduled.
+W-053. Aaron and Monitoring to disposition the incomplete baseline,
+historical family latency and Munin restart evidence. Preserve the day.
+No automatic repeat, interruption or expansion. W-056 can assess local
+read-only access independently.
+
+## W-051 attended change
+
+December 19. Aaron approved the proposed deployment, verification and
+conditional recovery in chat. One enrolled Child configuration update
+using the reviewed pair in `w051-20261219.fvUz5htt`, with private backup,
+Child restart, diagnostics, conditional restoration and read-only review
+through December 20 protection and freshness. Parent read-only.
+No backup, notification, Nautobot or rollout changes. Consumed once at 15:08 CST. Read-only verification remains authorized.
+The masked diagnostic requires an inactive Child. Use the enrolled
+procedure and test its active-state guard and reverse replacement locally
+before applying. A local test cannot establish Agent rediscovery.
+
+## W-051 replacement coverage
+
+The operator reports daily Kuma outages around 03:20–03:25 CST during
+scheduled protection. The intended writer pause explains the interruption.
+Missing charts after recovery are the defect. The original renderer test
+only compares admission paths. Extend it to check replacement IDs,
+unrelated paths and unchanged defaults. Check the native matcher once
+against the rendered rules. Only a real protection cycle can establish
+Agent rediscovery and recovery.
 
 ## Managing the change record
 
@@ -33,7 +58,7 @@ starting it. No reminder scheduled.
 | W-003 | Signed packages | [AC-002,AC-003](RESULT.md#acceptance-results) | Resolved | Verify signed closure and first-start controls on both releases | Updated. Both native closures and contained installations passed. Fleet rebuilds remain W-002. [Result](RESULT.md#pilot-installation-attempt) |
 | W-004 | Parent readiness | [AC-003–AC-007](RESULT.md#acceptance-results) | Resolved | Verify Parent identity, storage, TLS, listeners and access boundaries | Already covered. Child-specific enforcement remains W-041. [Result](RESULT.md#parent-acceptance) |
 | W-005 | Cloud and collectors | [AC-008–AC-010](RESULT.md#acceptance-results) | In progress | Verify Room, authorized journal, application metrics, health and trained models | Outstanding. W-037 and W-041 cover gaps. [Result](RESULT.md#parent-acceptance) |
-| W-006 | Capacity and reconnect | [AC-011–AC-013](RESULT.md#acceptance-results) | In progress | Measure enrolled day, interruption and backfill at agreed limits | Outstanding. Baseline accepted, runtime unproven. [Result](RESULT.md#w-043-reassessment) |
+| W-006 | Capacity and reconnect | [AC-011–AC-013](RESULT.md#acceptance-results) | In progress | Measure enrolled day, interruption and backfill at agreed limits | Baseline limitations accepted. [Runtime comparison](RESULT.md#w-053-corrected-day) available. Interruption and backfill unproven. [Result](RESULT.md#w-043-reassessment) |
 | W-007 | Fleet rollout | [AC-014](RESULT.md#acceptance-results) | Open | Accept eligible hosts individually and reconcile inventory | Outstanding. Pilot must pass before expansion. [Result](RESULT.md#pilot-installation-review) |
 | W-008 | Closeout | [AC-015](RESULT.md#acceptance-results) | In progress | Resolve every required criterion and review residual risks | Outstanding. Results now tracked as work proceeds. [Result](RESULT.md#completion-decision) |
 | W-009 | Repository trust | [AC-002](RESULT.md#acceptance-results) | Resolved | Resolve signature ambiguity without expanding trust | Already covered. Require scoped APT verification. [Result](RESULT.md#w-045-signed-refresh) |
@@ -68,7 +93,7 @@ starting it. No reminder scheduled.
 | W-038 | Activation reassessment | [AC-003,AC-008](RESULT.md#acceptance-results) | Resolved | Correct observation sequence before new attempt | Updated. W-039 demonstrated retained chart points. [Result](RESULT.md#parent-acceptance) |
 | W-039 | Parent activation | [AC-003,AC-008,AC-012](RESULT.md#acceptance-results) | Resolved | Verify restart, charts, enablement and cleanup | Already covered. Parent scope only. [Result](RESULT.md#parent-acceptance) |
 | W-040 | Shutdown diagnostics | [AC-012](RESULT.md#acceptance-results) | Resolved | Assess recurring TLS and shutdown symptoms | Not applicable. No onboarding blocker, reopen on recurrence. [Result](RESULT.md#parent-acceptance) |
-| W-041 | Pilot enrollment | [AC-005–AC-010](RESULT.md#acceptance-results) | In progress | Prove isolated peer, verified streaming, log access and metrics | Updated. Renderer tests alone could not establish installed key continuity. Private comparison and [live receiver](RESULT.md#receiver-attempt) passed. Interval replay passed with explicit masked and active states. HTTP parser rejected the raw dashboard denial. Exact raw denial checks rejected swapped responses. Pilot stopped and remasked after missing workload charts. [W-048 and remaining checks](RESULT.md#child-activation). [Local sender trial](RESULT.md#w-041-sender-trust-trial) passed. [Attended checks and recovery passed](RESULT.md#w-041-attended-outcome). [Persistent enrollment](RESULT.md#persistent-pilot-enrollment) started. Day review and AC-010 remain open. |
+| W-041 | Pilot enrollment | [AC-005–AC-010](RESULT.md#acceptance-results) | In progress | Prove isolated peer, verified streaming, log access and metrics | Updated. Renderer tests alone could not establish installed key continuity. Private comparison and [live receiver](RESULT.md#receiver-attempt) passed. Interval replay passed with explicit masked and active states. HTTP parser rejected the raw dashboard denial. Exact raw denial checks rejected swapped responses. Pilot stopped and remasked after missing workload charts. [W-048 and remaining checks](RESULT.md#child-activation). [Local sender trial](RESULT.md#w-041-sender-trust-trial) passed. [Attended checks and recovery passed](RESULT.md#w-041-attended-outcome). [Persistent enrollment](RESULT.md#persistent-pilot-enrollment) started. W-053 acceptance and AC-010 remain open. |
 | W-042 | Pilot readiness | [AC-002,AC-010–AC-014](RESULT.md#acceptance-results) | Resolved | Measure baseline and reconcile package and owner limits | Already covered. Baseline and owner limits reconciled for installation. Runtime overhead remains W-006. [Result](RESULT.md#pilot-installation-attempt) |
 | W-043 | Baseline disposition | [AC-011,AC-012](RESULT.md#acceptance-results) | Resolved | Account for early stop and agree comparison evidence | Not applicable. Aaron accepted incomplete coverage without replay. [Result](RESULT.md#w-043-reassessment) |
 | W-044 | First pilot comparison | [AC-002,AC-003](RESULT.md#acceptance-results) | Resolved | Verify original ordered actions and unchanged state | Not applicable. Passed for the former inventory only. [Result](RESULT.md#trixie-closure-and-workload-history) |
@@ -78,8 +103,12 @@ starting it. No reminder scheduled.
 | W-048 | Rootless workload coverage | [AC-009](RESULT.md#w-041-attended-outcome) | Resolved | Select only the five Nautobot payloads and compare advancing CPU and memory to native readings | Updated. Historical samples alone could not test the selector. [Offline qualification](RESULT.md#w-048-workload-qualification) passed against captured paths and tagged defaults. All five live chart pairs matched two intervals. Refresh identities before future use. |
 | W-049 | Native database metrics | [AC-016](RESULT.md#acceptance-results) | Resolved | Aaron withdrew the original requirement for native PostgreSQL and Redis metrics | [Cancelled](RESULT.md#w-049-cancellation) after the [identity check](RESULT.md#w-049-pilot-identity-inspection) and [interface review](RESULT.md#w-049-pinned-interface-review). No live jobs to remove. W-048 retains workload CPU and memory. |
 | W-050 | Diagnostic exit status | [Attended outcome](RESULT.md#w-041-attended-outcome) | Retired | Preserve discrepancy for any future diagnostic maintenance | Outer exit 1 remains unexplained. Enrollment does not use this caller. |
-| W-051 | Payloads across backup | [Evaluation decision](RESULT.md#w-051-evaluation-decision) | Open | Aaron and Codex compare CPU and memory for all five roles across normal protection | Check during AC-011. Preserve any gaps and correct confirmed defects before fleet expansion. |
-| W-052 | Native 24-hour review | [AC-011 and AC-012](PLAN.md#native-history-and-enrolled-day) | In progress | Codex reviews available metrics and existing controls. Aaron receives Uptime Kuma alerts and reviews the day | Bespoke sampling retired. Include W-051 at review. Day began December 16 at 00:35 CST. Verify coverage before acceptance. |
+| W-051 | Payloads across backup | [December 20 verification](RESULT.md#w-051-december-20-verification) | Resolved | Monitoring verified all three replacements and both unchanged workloads | Normal protection and freshness passed. Preserve the original gap under W-052. |
+| W-052 | Native 24-hour review | [Reconciliation](RESULT.md#w-052-december-20-reconciliation) | Resolved | Monitoring reviewed original day and Kuma evidence | Review complete with coverage failure. Acceptance transferred to W-053. |
+| W-053 | Post-correction evidence | [AC-011 and AC-012](PLAN.md#native-history-and-enrolled-day) | In progress | Aaron and Monitoring | [December 20 review](RESULT.md#w-053-corrected-day) complete. Disposition of historical limits and Munin continuity pending. Fleet expansion held. |
+| W-054 | Codex access to Parent history | [Assessment](#w-054-codex-access-to-the-netdata-parent) | Resolved | Monitoring and workstation maintainers | Aaron approved all read-only MCP data. Cloud preferred. |
+| W-055 | Cloud MCP pilot | [Qualification](RESULT.md#w-055-netdata-cloud-mcp-pilot) | Resolved | Monitoring and workstation maintainers | Local integration enabled. See [recovery](../../netdata/docs/CODEX_MCP.md#recovery-and-retirement). |
+| W-056 | Local MCP reassessment | [W-053 access gap](RESULT.md#w-053-corrected-day) | Open | Monitoring and workstation maintainers, medium | Compare restricted Parent access with Cloud plus dashboard for authenticated stream evidence. Require material benefit, no new exposed listener or write access and revocable credentials. Record decision before implementation. |
 
 ### W-006 prior offline evaluation review
 
@@ -232,20 +261,30 @@ authority carries forward from a dated record.
   "schema": 1,
   "project": "netdata",
   "owner": "homelab-monitoring-observability",
-  "status": "blocked",
-  "last_reconciled": "2026-12-19",
-  "next_action": "W-052",
+  "status": "in-progress",
+  "last_reconciled": "2026-12-20",
+  "next_action": "W-053",
   "blocked_by": [
-    "W-052 enrolled day and W-051 workload continuity unverified"
+    "AC-011 and AC-012 incomplete. No fleet expansion"
   ],
-  "decisions": [
-    "W-052 Aaron to consider separate read-only retention review"
-  ],
-  "reviews": [
-    {
-      "task": "W-052",
-      "due": "2026-12-17"
-    }
-  ]
+  "decisions": ["W-053 Aaron to disposition remaining history and service evidence limits"],
+  "reviews": []
 }
 ```
+
+## W-054 Codex access to the Netdata Parent
+
+December 20. Aaron approved access to all read-only Netdata MCP data
+for portfolio work. [Revised decision](RESULT.md#w-054-netdata-mcp-assessment).
+Prefer Cloud to avoid new ingress. W-055 covers credential and client
+provisioning, verification and recovery under a separate proposal. No
+write access, subscription change or deployment. W-053 remains independent.
+
+## W-055 Cloud integration
+
+December 20. Aaron approved workstation implementation and qualification
+with Doppler and all read-only MCP data. No service changes or subscription
+changes. Use the local HTTP header helper. Existing chart evidence cannot
+test helper failure or header handling. Check a dummy value and refusal
+paths locally before live access. Compare authenticated history against
+W-051 and W-052. Stop at credential or permission gaps. Preserve W-053.

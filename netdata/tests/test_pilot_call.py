@@ -131,6 +131,32 @@ class Caller(unittest.TestCase):
                 w.execute()
         self.assertEqual(actions, ['probe', 'backup', 'apply', 'start'])
 
+    def test_enrolled_guard(self):
+        workloads = {name: {'pid': i} for i, name in enumerate(fixtures.NAMES, 1)}
+        req = dict(boot=self.boot, action='update', vm={}, workloads=workloads)
+        state = dict(UnitFileState='enabled', LoadState='loaded', DropInPaths='', ActiveState='active')
+        protection = dict(ActiveState='inactive')
+        observed = dict(workloads=workloads, vm={}, failed_count=0, health={'-4': [200, .2, 0], '-6': [200, .2, 0]},
+                        units={target.UNIT: state, 'nautobot-protection.service': protection},
+                        memory_kib={'MemAvailable': 5000000}, free_bytes={'/': 20 * 2**30},
+                        temperature_mC=50000, throttling='throttled=0x0')
+        with (patch.object(target, 'continuity'), patch.object(target, 'files'),
+              patch.object(target, 'unit', return_value=state), patch.object(target, 'sample', return_value=observed)):
+            self.assertTrue(target.workload_guard(req))
+            protection['ActiveState'] = 'active'
+            with self.assertRaises(ValueError):
+                target.workload_guard(req)
+            protection['ActiveState'] = 'inactive'
+            state['ActiveState'] = 'failed'
+            observed['failed_count'] = 1
+            with self.assertRaises(ValueError):
+                target.workload_guard(req)
+            req['action'] = 'revert'
+            self.assertTrue(target.workload_guard(req))
+            observed['failed_count'] = 2
+            with self.assertRaises(ValueError):
+                target.workload_guard(req)
+
     def test_private_recovery(self):
         from types import SimpleNamespace
         from contextlib import ExitStack
@@ -180,5 +206,19 @@ class Caller(unittest.TestCase):
                 self.assertEqual(config.read_bytes(), original)
                 change('cleanup')
                 self.assertFalse(folder.exists())
+                marker = b'\n[plugin:cgroups]\n    enable by default cgroups matching = '
+                prior = original + marker + b'old\n'
+                new = original + marker + b'new\n'
+                config.write_bytes(prior)
+                req.update(original_sha=call.sha(prior), candidate_sha=call.sha(new),
+                           candidate=new.decode(), action='update')
+                self.assertEqual(target.enrolled_update(req), 'updated')
+                self.assertEqual(config.read_bytes(), new)
+                with self.assertRaises(ValueError):
+                    target.enrolled_update(req)
+                req['action'] = 'revert'
+                self.assertEqual(target.enrolled_update(req), 'restored')
+                self.assertEqual(config.read_bytes(), prior)
+                commands.assert_called_with('systemctl', 'restart', 'netdata.service')
             finally:
                 os.umask(old)

@@ -2,11 +2,11 @@
 
 ## Current position
 
-December 19. W-007 remains open for backup and restore evidence. No retirement authorized.
+December 19. W-007 verified the December 9 scheduled backup and isolated restore. Rollback copies remain outside cleanup authority.
 
 ## Next action
 
-W-007. Monitoring to check retained December 9 scheduled backup and isolated restore evidence. Preserve rollback copies until separately authorized.
+None for backup verification. Any retirement requires separate approval and fresh identification of the rollback copies.
 
 ## Prior record
 
@@ -22,6 +22,7 @@ W-007. Monitoring to check retained December 9 scheduled backup and isolated res
 | W-004 | Resolved | Discord showed the original confirmation as a dense block. The local revision uses fleet plain-text sections and bullets, keeps the digest in the journal and places the release URL on a separate line for Discord previews, including delivery tests. November 26: six tests passed, the approved revision was installed and its hash verified, and Apprise accepted one labeled confirmation. Timer active and enabled. Aaron confirmed delivery to email, Discord and Pushover. The supplied Discord receipt shows the section headings, version bullets and GitHub release preview. Private receipt: `check-format-dlM8tipq`. |
 | W-005 | Resolved | November 27 scheduled archive and isolated restore verified on svmf. The 2.5.9 rollback archive was present during verification. Aaron subsequently approved removal; both hosts passed cleanup readback. Private receipt: `post-upgrade-backup-tmxPr7cF/receipt`. |
 | W-006 | Resolved | December 8: installed the interactive workstation launcher and documented it in Operations. Seven local tests passed, including cancel, approved digest handoff and rejection after candidate modification. Verified PATH lookup outside the repository. Aaron used the launcher to approve the 2.5.13 upgrade. The accepted receipt matched the manifest; see the December 8 result. |
+| W-007 | Resolved | [December 9 restore verified](RESULT.md#december-9-scheduled-restore). No retirement performed. |
 
 ## W-003 release review and candidate
 
@@ -41,18 +42,11 @@ authority carries forward from a dated record.
   "schema": 1,
   "project": "kuma-application-upgrades",
   "owner": "homelab-monitoring-observability",
-  "status": "blocked",
+  "status": "resolved",
   "last_reconciled": "2026-12-19",
-  "next_action": "W-007",
-  "blocked_by": [
-    "W-007 restore evidence before any retirement"
-  ],
+  "next_action": null,
+  "blocked_by": [],
   "decisions": [],
-  "reviews": [
-    {
-      "task": "W-007",
-      "due": "2026-12-09"
-    }
-  ]
+  "reviews": []
 }
 ```

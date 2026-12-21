@@ -5,6 +5,7 @@ Description=Process approved incident alerts for %i
 Type=oneshot
 User=operation-supervision
 UMask=0077
+LoadCredential=monitoring-supervision:/etc/operation-supervision/apprise-password
 LoadCredential=incident:/etc/operation-supervision/%i/incident.approved
 ExecStart=/usr/bin/python3 -EsB /usr/libexec/operation-supervision/observer.py --dispatch %i
 TimeoutStartSec=8s

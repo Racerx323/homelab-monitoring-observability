@@ -16,3 +16,5 @@ Inventory and package preparation belong to
 The adjacent checkout must retain that repository name.
 Only hand-authored templates, non-secret defaults, procedures and tests belong here.
 Keep private inputs, rendered files and receipts outside both repositories.
+
+For local Codex access, see [Netdata Cloud MCP](docs/CODEX_MCP.md).

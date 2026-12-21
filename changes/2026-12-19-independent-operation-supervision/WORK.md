@@ -2,7 +2,9 @@
 
 ## Current position
 
-2026-12-19 CST. The staged candidate has offline evidence only. Independent recovery,
+2026-12-20 CST. The [W-035 return](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-035-shared-host-qualification)
+covers the separate repository credential and offline adapter checks.
+The installed pilot has not received this revision. Independent recovery,
 schedule continuity and operational notification remain unqualified.
 Development stays frozen pending a demonstrated gap.
 
@@ -34,7 +36,7 @@ Link proof back to each requesting owner for independent acceptance.
   "project": "independent-operation-supervision",
   "owner": "homelab-monitoring-observability",
   "status": "in-progress",
-  "last_reconciled": "2026-12-19",
+  "last_reconciled": "2026-12-20",
   "next_action": "W-021",
   "blocked_by": [
     "W-021 requires W-022 delivery and independent recovery before live qualification"

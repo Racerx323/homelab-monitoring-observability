@@ -87,13 +87,21 @@ def files(req):
 
 def workload_guard(req):
     continuity(req)
-    masked()
+    if req['action'] in ('update', 'revert'):
+        state = unit()
+        require(state['UnitFileState'] == 'enabled' and state['LoadState'] == 'loaded'
+                and not state['DropInPaths'] and (req['action'] == 'revert'
+                or state['ActiveState'] == 'active'), 'unexpected enrolled unit')
+    else:
+        masked()
     files(req)
     row = sample(PILOT, req['boot'], attended=True)
     for name, expected in req['workloads'].items():
         current = row['workloads'][name]
         require(all(current[k] == v for k, v in expected.items()), 'workload drift')
-    require(row['vm'] == req['vm'] and len(req['workloads']) == 5 and not row['failed_count']
+    failed_agent = req['action'] == 'revert' and row['units'][UNIT]['ActiveState'] == 'failed'
+    require(row['vm'] == req['vm'] and len(req['workloads']) == 5
+            and row['failed_count'] == int(failed_agent)
             and row['units']['nautobot-protection.service']['ActiveState'] == 'inactive'
             and all(v[0] == 200 and v[2] == 0 and 0 < v[1] <= 1 for v in row['health'].values())
             and row['memory_kib']['MemAvailable'] >= 3 * 1024**2
@@ -117,6 +125,38 @@ def receipt(folder, name, value=None):
     data = path.read_bytes()
     require(value is None or data == value, 'receipt readback')
     return data
+
+
+def enrolled_update(req):
+    """Change only the selector of an already enabled Child."""
+    restore = req['action'] == 'revert'
+    owner = (0, grp.getgrnam('netdata').gr_gid)
+    folder = RECOVERY / ('netdata-selector-' + UUID(req['id']).hex)
+    workload_guard(req)
+    if not restore:
+        original = read_config(CONFIG, owner)[-1]
+        require(digest(original) == req['original_sha'], 'enrollment drift')
+        folder.mkdir(mode=0o700)
+        receipt(folder, 'original', original)
+        receipt(folder, 'boot', req['boot'].encode())
+    st = folder.lstat()
+    require(stat.S_ISDIR(st.st_mode) and st.st_uid == ROOT_UID and stat.S_IMODE(st.st_mode) == 0o700,
+            'recovery directory')
+    require(receipt(folder, 'boot') == req['boot'].encode(), 'backup boot')
+    original = receipt(folder, 'original')
+    candidate = req['candidate'].encode()
+    marker = b'\n[plugin:cgroups]\n    enable by default cgroups matching = '
+    require(digest(original) == req['original_sha'] and digest(candidate) == req['candidate_sha']
+            and original.count(marker) == candidate.count(marker) == 1
+            and original.partition(marker)[0] == candidate.partition(marker)[0]
+            and candidate.partition(marker)[2].splitlines() == [candidate.partition(marker)[2].rstrip(b'\n')],
+            'selector pair drift')
+    receipt(folder, req['action'], digest(candidate).encode())
+    replace_bytes(CONFIG, original, candidate, owner, restore=restore, guard=lambda: workload_guard(req))
+    continuity(req)
+    require(read_config(CONFIG, owner)[-1] == (original if restore else candidate), 'readback')
+    read('systemctl', 'restart', UNIT)
+    return 'restored' if restore else 'updated'
 
 
 def change(req):
@@ -205,7 +245,9 @@ def run(req):
         result = row
     else:
         require(req['host'] == PILOT, 'read-only Parent')
-        if action == 'probe':
+        if action in ('update', 'revert'):
+            result = enrolled_update(req)
+        elif action == 'probe':
             masked()
             with redirect_stdout(io.StringIO()) as output:
                 probe_pilot.main(req['leaf'])

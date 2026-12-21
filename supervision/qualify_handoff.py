@@ -39,7 +39,7 @@ class Handoff(unittest.TestCase):
         directory.mkdir(mode=0o700)
         path = directory / "incident.db"
         target = dict(actor="operator", route="apprise-api", role="primary",
-                      host="example.invalid", port=443, key="apprise")
+                      host=delivery.HOST, port=443, key="apprise")
         grant = dict(kind="incident-v1", operation="pilot", incident="test-1",
                      start=0, expires=180, events=["observer-loss"], targets={"primary": target})
         approved = delivery.encode(grant)
@@ -57,7 +57,7 @@ class Handoff(unittest.TestCase):
         for tick in range(1, 62, 10):
             store(path, tick, tick=True)
         with patch("observer.time.time", return_value=sent), patch("delivery.HTTPSConnection") as https:
-            https.return_value.getresponse.return_value.status = 202
+            https.return_value.getresponse.return_value.status = 200
             for drift in (dict(grant, incident="other"), dict(grant, events=["worker-exit"]),
                           dict(grant, targets={"primary": dict(target, key="changed")})):
                 with self.assertRaises(PermissionError):
@@ -72,6 +72,9 @@ class Handoff(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     scheduled_pass("../pilot", delivery)
                 https.assert_not_called()
+                password = self.path.parent / delivery.ACCOUNT
+                password.write_bytes(b"p"*32)
+                password.chmod(0o400)
                 credential.write_bytes(approved)
                 self.assertEqual(scheduled_pass("pilot", delivery), {"primary/observer-loss": "accepted"})
                 self.assertEqual(scheduled_pass("pilot", delivery), {})

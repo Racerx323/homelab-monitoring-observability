@@ -7,8 +7,9 @@ After=network-online.target uptime-kuma.service
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/python3 -IB /usr/local/libexec/kuma-release-check.py
-Restart=on-failure
-RestartSec=15min
+Restart=no
+InaccessiblePaths=-/etc/operation-supervision
+LoadCredential=kuma-weekly:/etc/kuma-release-check/apprise-password
 StateDirectory=kuma-release-check
 StateDirectoryMode=0700
 UMask=0077

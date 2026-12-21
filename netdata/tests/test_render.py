@@ -1,4 +1,5 @@
 import configparser
+from fnmatch import fnmatchcase
 import json
 from pathlib import Path
 import subprocess
@@ -71,7 +72,24 @@ class Fleet(unittest.TestCase):
         self.assertTrue(config.startswith(base.pop('netdata.conf')))
         self.assertEqual(files, base)
         pattern = parse(config)['plugin:cgroups']['enable by default cgroups matching']
-        self.assertEqual(pattern.split(), list(paths.values()) + render.CGROUP_DEFAULTS.split())
+        self.assertTrue(pattern.endswith(' ' + render.CGROUP_DEFAULTS))
+
+        def selected(path):
+            rule = next(r for r in pattern.split() if fnmatchcase(path, r.removeprefix('!')))
+            return not rule.startswith('!')
+
+        replaced = dict(paths)
+        for index, (role, path) in enumerate(paths.items(), 10):
+            self.assertTrue(selected(path))
+            self.assertFalse(selected(path + '/sub'))
+            self.assertFalse(selected(path[:-64]))
+            self.assertFalse(selected(path.replace('1234', '1235')))
+            self.assertFalse(selected(path.replace(f'nautobot-{role}.', 'nautobot-other.')))
+            self.assertFalse(selected(path.replace('libpod-payload-', 'libpod-conmon-')))
+            if role in ('web', 'worker', 'scheduler'):
+                replaced[role] = path[:-64] + f'{index:064x}'
+                self.assertTrue(selected(replaced[role]))
+        self.assertEqual(pattern, render.pilot_cgroups({'uid': 1234, 'paths': replaced}))
         for host in ('svmf', 'j2-svpi3bmf'):
             with self.assertRaisesRegex(ValueError, 'pilot-only'):
                 render.render(host, dict(access, peers={} if host == 'svmf' else {host: self.peer}))
