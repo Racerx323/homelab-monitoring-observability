@@ -1,6 +1,6 @@
 # Homelab monitoring and observability
 
-See [operation supervision](supervision/README.md) for the offline pilot.
+For consequential unattended work, review [independent supervision](supervision/README.md#reuse-decision) during planning.
 
 The [Netdata](netdata/README.md) Parent runs on svmf. Caddy serves the
 [LAN dashboard](https://netdata.local.theama.co) over IPv4 and IPv6.

@@ -3,9 +3,39 @@
 See [supervision readiness](../changes/2026-12-19-independent-operation-supervision/WORK.md) before use. A running process or a successful transport response cannot
 establish coverage.
 
+## Component guide
+
+W-021 is reusable engineering with controlled test evidence. Production
+coverage remains unqualified. Start with the [operator guide](docs/operations.md)
+for installation, configuration, recovery and the evidence required for reuse.
+The [NTP integration](integrations/ntp/README.md) is paused.
+
+## Reuse decision
+
+Use this review when missed failure could affect service, data,
+a recovery deadline or a material observation. Routine retained-data
+reviews need no deployment. The service owner records the decision
+in the existing plan and ledger before exposure.
+
+1. Name the failure, observable progress, deadline, responder and safe
+   recovery. Compare native monitoring and recovery with those needs.
+2. If a gap remains, review the [W-021 results](../changes/2026-12-19-independent-operation-supervision/RESULT.md)
+   and [Notification delivery](../../homelab-notification/supervision/README.md).
+   Reuse only applicable detection, delivery or attendance components.
+   The .51 collector and receiver procedures are specific to that pilot.
+3. Record the chosen coverage and evidence, or keep the operation
+   attended where allowed or defer it. Verify independent observer-loss
+   detection, acknowledgement and escalation on the intended path.
+   Solo operation requires proven independent automatic recovery.
+   Recheck at handoff. Prior tests confer no live authority.
+
+Maintain shared code, tests and units here. Keep qualifications and
+limitations in W-021, service recovery with its owner, and credentials
+and private receipts outside Git. Never reuse an incident, grant or key.
+
 ## Integration
 
-Run [observer.py](observer.py) with Python 3 and SQLite on a trusted timer
+Run [observer.py](scripts/observer.py) with Python 3 and SQLite on a trusted timer
 host independent of the worker, workstation and reporting observer. Before
 mutation, verify the timer, failure paths and responder coverage. Use a new
 incident and operation ID for every run. Protect the database and outputs
@@ -14,7 +44,7 @@ from the timer host for every call. Stop on clock regression or storage loss.
 Never initialize a replacement database to resume an uncertain run.
 
 1. Arm with `store(path, now, policy)`. The
-   [offline example](test_observer.py) shows the required fields. Supply
+   [offline example](tests/test_observer.py) shows the required fields. Supply
    independently admitted boot and invocation IDs, absolute restoration
    time and approved durations in seconds. Its receipt age, lead time and
    synthetic IDs are test inputs. Use the actual trial contract at deployment.
@@ -72,7 +102,7 @@ Set `policy["alert_grant"] = grant_id(approved)` once from that record.
 This local binding grants no authority by itself. Never derive approval
 from a pending message or modify the armed policy to fit a later request.
 
-The [dispatch service](operation-dispatch@.service) runs
+The [dispatch service](systemd/operation-dispatch@.service) runs
 `dispatch_incidents(path, directory, delivery, approved)` with the original
 bytes and the same private operation directory on each pass. It checks
 the binding, operation, incident, staffing and expiry before selecting
@@ -94,14 +124,20 @@ For the W-022 successor the dispatch unit also loads
 `monitoring-supervision` from the separate root-owned 0400 file
 `/etc/operation-supervision/apprise-password`. Give the service account
 only its systemd credential. Never share the Kuma password or put
-authentication material in the incident grant. Keep the existing deployed
-unit and adapter together until a separately approved replacement. A
+authentication material in the incident grant. Install the dispatch template, Notification delivery.py and Monitoring
+observer.py together on the deadline host. Keep collector.py and both
+timer templates compatible. Verify Python imports as the service user
+and run systemd-analyze verify on both service and timer pairs. Reload
+definitions and check the effective credential paths, deadline network
+isolation and idle state before any separately authorized arming. When
+replacing an existing set, retain verified root-only backups and restore
+the matched set on failed installation under the approved recovery plan. A
 missing source can prevent the unit from starting. Verify startup and
 credential access before arming and observe the timer independently.
 Follow [delivery recovery](../../homelab-notification/supervision/README.md#fleet-transport-and-recovery)
 before resuming.
 
-The [dispatch timer](operation-dispatch@.timer) runs independently of
+The [dispatch timer](systemd/operation-dispatch@.timer) runs independently of
 the network-isolated deadline evaluator. It schedules a pass one second
 after activation and two seconds after each pass ends, with one second
 of timer accuracy. A pass has eight seconds to run and one second for
@@ -146,6 +182,15 @@ Missing timely receipt after the limit raises `warning-unconfirmed`.
 Never infer a restart from silence. Keep the original 1,920-second
 deadline, independent verification, fresh client checks and attendance.
 
+## Inactive supervision pairing
+
+Follow [Caddy W-065](../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/WORK.md) and [Notification W-022](../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md). Use Python 3 with PyYAML on the controller, Python bcrypt on the dispatcher and the established SSH agent. Keep the sibling server checkout. The controller reuses the weekly admission pipes only. Never invoke weekly staging for Monitoring.
+
+1. Verify the selected supervision-only credential operation, reviewed controller and outer identities, dispatcher identity and sudo access. Confirm idle units, absent source directory and both exact protected imports absent. Verify the weekly route and existing file on each proxy. Hold on conflicting state.
+2. Only with exact pairing approval, use `python3 -IB supervision/scripts/pair_supervision.py --stage "$reviewed_pair" "$reviewed_outer"` from Monitoring. Do not recalculate authorization at launch. Both proxies admit before the dispatcher generates a random password in a root-only directory. Only its bcrypt verifier travels to the edges. Verify readback, boot and parent continuity and temporary payload cleanup. Keep the protected pair through replacement. Never log credential contents.
+3. If interrupted, stop. Inventory the source and both imports by metadata, verify bindings privately and preserve partial state. Never repeat generation or overwrite files. Obtain a separate disposition for recovery. Inactive files cannot enable dispatch. For fresh replacement retain the approved sender source under protected custody or rotate the complete pair between operations.
+4. Activate the source-restricted edge separately before replacing the dispatch unit, delivery adapter and evaluator together. Verify a controlled receipt and challenge-bound response before trusting attendance. Keep the operator-independent recovery requirement for solo operations. No credentials belong in a grant or repository.
+
 ## Solo attendance
 
 For W-022 the timer host can verify Aaron's existing personal Linux
@@ -178,7 +223,9 @@ check. The dispatcher and the timer do not need a new listener.
    sudo -u operation-supervision /usr/bin/python3 -I -B /usr/libexec/operation-supervision/observer.py --attend
    ```
 
-   Enter the operation, incident and challenge from the alert. Confirm
+   Copy the operation, incident and challenge exactly, including case.
+   Type lowercase `yes` for compatibility with earlier installations.
+   The updated prompt also accepts `YES` and mixed-case `yes`. Confirm
    only if you received it and are taking responsibility. No receipt
    timestamp or identity is taken from your input. If the result is
    uncertain, reconcile the private incident record before proceeding.
@@ -193,20 +240,20 @@ must leave automatic recovery independent of Aaron and delivery.
 
 ## First pilot
 
-Run `python3 -m unittest discover -s supervision` here. With the sibling
+Run `python3 -B -m unittest discover -s supervision/tests` here. With the sibling
 homelab-notification checkout and its proof dependency, run
-`python3 supervision/qualify_handoff.py`. It uses W-006 relative times and
+`python3 supervision/tests/qualify_handoff.py`. It uses W-006 relative times and
 local signatures and simulated login identities. Neither command sends messages.
 
 Check units at least every minute and flag seven minutes without progress.
 For this [NTP pilot](../../homelab-ntp/changes/2026-12-13-serial-shm-trial/WORK.md#proposed-minimum-controls-for-attended-long-runs),
-use `exit_limit=180` seconds from actual worker or workstation monitor
+use `exit_limit=180` seconds from actual worker or Jetson monitor
 exit to confirmed operator receipt. Report immediately on detection.
 The 60-second test input exercises a stricter boundary. Preserve that
 test. The current sampled time cannot prove the exit instant. Check the
 matching invocation even when recovery precedes the next poll. Hold on
 missing evidence. The paired backup receipt limit stays 60 seconds.
-For the rehearsal, 60 seconds of silence plus 30 seconds awaiting primary
+For observer loss, worker exit and monitor exit, escalate after 30 seconds without confirmed receipt. A signed acknowledgement alone does not supply the separate receipt. A verified solo attendance confirmation supplies both. For the rehearsal, 60 seconds of silence plus 30 seconds awaiting primary
 receipt plus 60 seconds for confirmed backup receipt leaves 30 seconds
 for scheduling and clock uncertainty within three minutes. Reserve margin
 within each limit, including polling and transport. A known failure
@@ -249,7 +296,7 @@ IPv6 outcomes separate. A timeout leaves that path unverified. A
 rejected readiness check alone cannot establish an outage or incorrect
 time. Diagnostic samples cannot refresh the observer heartbeat, clear
 the hold or extend the original 32-minute window. Continue independent
-detection and escalation if the workstation monitor exits.
+detection and escalation if the Jetson monitor exits.
 
 ### Independent coverage before an NTP observation
 
@@ -264,7 +311,7 @@ The target's original deadline remains binding. Hold if the mapping is
 uncertain, the boot changes or the clock steps.
 
 Verify the collector and timer are independent of the worker and
-workstation before exposure. Require evidence of timer execution during
+Jetson and workstation before exposure. Require evidence of timer execution during
 report silence, persistent incident state and bounded detection and
 receipt times. A lost observer sets a hold immediately. Later reports
 can document recovery but cannot restore continuous coverage. Continue
@@ -279,7 +326,7 @@ a deployment. Neither assignment establishes installed coverage.
 
 - [svmf](../../homelab-server-configs/inventory/prod/hosts/svmf.yaml)
   is the Munin master. A read-only collector here would need trusted
-  reports from both the NTP worker and the workstation monitor. Record
+  reports from both the NTP worker and the Jetson monitor. Record
   the time of the last real observation. Never renew a heartbeat from
   cached data.
 - [j2-svpi3bmf](../../homelab-server-configs/inventory/prod/hosts/j2-svpi3bmf.yaml)
@@ -307,12 +354,12 @@ unit instance and database path. Never reuse an operation ID.
 
 | Host | Timer | Service | Proposed cadence |
 | --- | --- | --- | --- |
-| svmf | [operation-collector@OP.timer](operation-collector@.timer) | [operation-collector@OP.service](operation-collector@.service) | 20 seconds |
-| j2-svpi3bmf | [operation-deadline@OP.timer](operation-deadline@.timer) | [operation-deadline@OP.service](operation-deadline@.service) | 10 seconds |
-| j2-svpi3bmf | [operation-dispatch@OP.timer](operation-dispatch@.timer) | [operation-dispatch@OP.service](operation-dispatch@.service) | 2 seconds after completion |
+| svmf | [operation-collector@OP.timer](systemd/operation-collector@.timer) | [operation-collector@OP.service](systemd/operation-collector@.service) | 20 seconds |
+| j2-svpi3bmf | [operation-deadline@OP.timer](systemd/operation-deadline@.timer) | [operation-deadline@OP.service](systemd/operation-deadline@.service) | 10 seconds |
+| j2-svpi3bmf | [operation-dispatch@OP.timer](systemd/operation-dispatch@.timer) | [operation-dispatch@OP.service](systemd/operation-dispatch@.service) | 2 seconds after completion |
 
-The [collector](collector.py) runs one round per activation. The
-[deadline evaluator](observer.py) runs locally without network access.
+The [collector](scripts/collector.py) runs one round per activation. The
+[deadline evaluator](scripts/observer.py) runs locally without network access.
 Budget one second of timer accuracy and up to five seconds per SSH step.
 Measure actual latency before admission. The 60-second heartbeat and
 three-minute observer-loss receipt limit still apply.
@@ -322,7 +369,7 @@ three-minute observer-loss receipt limit still apply.
 On svmf the reviewed root-owned file
 `/etc/operation-supervision/OP/ssh_config` must bind the literal aliases
 `worker`, `monitor` and `ingest` to the admitted .51 worker host,
-workstation monitor host and independent timer host respectively.
+Jetson monitor host and independent timer host respectively.
 Pin each host key, account and distinct operation-specific identity file.
 Require identities-only authentication, no agent, proxy or forwarding,
 and restricted server-side forced commands without shell or PTY access.
@@ -391,11 +438,11 @@ process can detect its own outage while it is down. Retain native
 receipts and timer-host clock evidence separately. The database alone
 cannot prove an external action, independent recovery or receipt.
 
-Offline checks use `systemd-analyze verify supervision/operation-*@*`
+Offline checks use `systemd-analyze verify supervision/systemd/operation-*@*`
 and the first-pilot tests above. Before deployment qualify native source
 adapters, restricted SSH bindings, pre-exposure identity admission,
 clock mapping, timer continuity and the separate acceptance and delivery
-paths. The [source sampler](native.py) is an offline candidate. No credentials
+paths. The [source sampler](integrations/ntp/native.py) is an offline candidate. No credentials
 or live approvals ship with these templates.
 
 ### Native reporting boundary
@@ -405,27 +452,27 @@ The forced source commands run `python3 -IB native.py ROLE OP ROOT`
 with absolute, administrator-bound arguments and a private operation
 root. Install the reviewed sampler outside that root. Restrict the
 worker command to the protected .51 stage and the monitor command to
-the workstation bundle under its user manager. Verify access to the
-correct user bus. Never grant arbitrary paths, commands or unit selection.
+the Jetson bundle under its system manager. Check both service identities. Never grant arbitrary paths, commands or unit selection.
 
-1. Start the proposed `ntp-receiver-monitor.service` user unit in the
-   workstation bundle. It publishes its boot and invocation and waits.
+1. Start the proposed `ntp-receiver-monitor.service` system unit in the
+   Jetson bundle. It publishes its boot and invocation and waits.
    The system worker `ntp-receiver-baseline.service` publishes its own
    identity before receiver activation. Both working directories must
    match their roots. Independently admit these identities, the reviewed
    stage and the unchanged operation policy. Never learn trusted IDs
    from the first incoming pair.
-2. Bind the verified admission receipt's original UTC timestamp as
+2. Supply the protected clock record described in step 4 before
+   collection. Bind the verified admission receipt's original UTC timestamp as
    `receipt_utc` in the approved policy. Arm a fresh database and start
    the deadline timer. Require a tick followed by a matching active pair.
    Follow the [publication contract](#admission-publication-and-evidence).
 3. Once NTP confirms the same worker started capture, release the waiting
-   workstation unit as documented by NTP. The source reads the accepted
+   Jetson unit as documented by NTP. The source reads the accepted
    binary checkpoint until the first accepted monitor receipt. It uses
    the original receipt time and the explicit segment commit marker.
    Without that marker the segment stays at −1. Never count files left
    by interrupted writes.
-4. Before relying on a restart mapping, the independent timing owner
+4. Before the first pair, the independent timing owner
    must provide a protected `/etc/operation-supervision/OP/clock.json`
    on .51. Bind `operation`, `boot` and `worker` invocation to a
    `monotonic` reading bracketed by `earliest` and `latest` independent
@@ -441,7 +488,7 @@ correct user bus. Never grant arbitrary paths, commands or unit selection.
    identity or timing evidence can interrupt collection. The independent
    timer must continue and NTP must honor the original recovery limit.
 
-The [offline handoff test](test_native.py) substitutes unit properties
+The [offline handoff test](tests/test_native.py) substitutes unit properties
 and clocks. It does not qualify SSH, privileged access, publication,
 systemd retention, cross-host timing or live admission latency.
 
@@ -467,7 +514,7 @@ Keep the publication identity separate from collection and ingestion.
 Require a fixed, operation-bound receiver on .51 that authenticates
 the issuer, matches the stage, incident and both unit identities, and
 atomically creates the private decision once. The NTP owner separately
-releases the workstation after confirming capture. Preserve the issue
+releases the Jetson after confirming capture. Preserve the issue
 record and destination receipt privately. On missing confirmation,
 stop and reconcile. Never repeat an export. Use `publication(decision)` to obtain
 canonical bytes and the expected acknowledgement. Compare all three
@@ -484,7 +531,7 @@ on boot change, reference loss, clock step or expired bounds. NTP owns
 the original monotonic restart deadline. Always honor the earlier limit.
 
 **Exit evidence.** NTP retains the system manager records for the worker
-and verifier. The workstation owner retains the monitor's user manager
+and verifier. The Jetson owner retains the monitor's system manager
 records. Preserve the unit, boot, invocation, entry and exit times,
 process result and unit result in private operation storage before unit
 unload or journal rotation. Correlate system records using `UNIT` and
@@ -551,7 +598,7 @@ account name or a host key alone does not establish the publisher.
 Hold if that binding, the protected export handoff or the authenticated
 acknowledgement path is missing.
 
-For a new publisher host, the [one-pass bootstrap](provision_publisher.py)
+For a new publisher host, the [one-pass bootstrap](scripts/provision_publisher.py)
 requires separate approval and verified SSH host identity. It creates
 only the locked local account, private home and W-021 key pair on the
 named timer host. It refuses existing state. Verify the private receipt
@@ -573,10 +620,102 @@ frequency correction as a future maximum.
 
 For an anchor at baseline worker start, budget conservatively for the
 56-hour runtime, 360-second stop allowance and 1,920-second verification
-window. This covers 203,880 seconds. Include any earlier anchor lead.
+window. This covers 203,880 seconds. The sampler requires coverage through
+that interval from the worker's fixed `ready_mono` timestamp before
+reporting preparation. It checks the record again on each worker read.
+Keep the protected clock record unchanged and stop on source or identity
+drift. Include any earlier anchor lead.
 Use the actual monotonic interval through expiry for the calculation.
 Given the approved error ceiling, subtract the half bracket, reference
 error and remaining timer uncertainty. Divide the positive remainder
 by the interval and multiply by one million to obtain the largest
 permissible relative rate in ppm. Verify the actual bound independently.
 Keep the three-clock transfer margin separate from the recovery budget.
+
+## Controlled failure checks
+
+Use [qualify_failures.py](tests/qualify_failures.py) only under a reviewed,
+single-use test grant on the Monitoring host. Bind fresh operation and
+incident IDs before review. Verify the installed collector, evaluator,
+dispatcher, target account and recipients. Keep production instances idle.
+The runner uses disposable local processes. It cannot prove remote source
+identity, clock alignment or receiver recovery.
+
+Start the attendance prompt from the responder’s personal session.
+Copy both IDs exactly, including case. Enter the challenge only there.
+Confirm “Attendance recorded” against the private incident record and
+verify each destination separately. On an unconfirmed response, stop
+and reconcile the original incident without resubmitting. Check timer
+and service inactivity and grant retirement before another case.
+
+Keep the worker’s active state in recovery reports. If recovery starts
+between polls, an inactive worker without a successful measurement
+still requires a hold. Recovery cannot erase the failed measurement.
+
+## Receiver-free rehearsal
+
+Use [the rehearsal controller](integrations/ntp/run_rehearsal.py) only for a fresh,
+reviewed, attended operation. The system manager runs a bounded sleep
+process on .51 and the Jetson under temporary unprivileged identities.
+This avoids depending on a personal session. The
+[restricted handler](integrations/ntp/rehearse_transport.py) accepts only the fixed
+request from the pinned svmf source. The exercise tests identity
+and transport through preparation. It cannot enter capture or publish
+a decision. The production baseline monitor still needs its own reviewed
+access to peer status and receipt submission.
+
+The operator workstation uses Aaron’s existing SSH identity for
+administration. Disable agent forwarding. svmf generates a distinct
+temporary Ed25519 key per destination and uses only public-key
+authentication for the three forced commands. Transfer only the public
+halves. Never copy the workstation key or configure password fallback.
+Render the same absolute expiry on each server in its own unambiguous
+local time. OpenSSH 8.2 rejects the UTC suffix used by R2. The handler
+also checks the original epoch. Requalify expiry on server upgrades
+or timezone changes.
+
+1. Verify the host identities, SSH source address, system manager bus,
+   idle names, native sandbox and .50 selection. Bind the four Python
+   inputs, controller, three independent public pins and unused test ID
+   in the private review. Keep private keys on svmf.
+2. Compare clock readings against .50 before and after. Check both
+   boot continuity and UTC against monotonic elapsed time. Keep a
+   rejected packet separate from the selected source. Do not infer
+   the full interval budget from a short comparison.
+3. Use finite transient systemd timers on svmf and the independent
+   database host. Verify systemd-run is available on both. Arm only the
+   private database. Collect five pairs 20 seconds apart and check
+   independent ticks every ten seconds. Require matching operations,
+   boots, invocations, stage and timing across a heartbeat. Stop on a
+   pending failed round, gap, drift or hold. Never replay a missed round.
+4. Register each role before its first setup request. On failure,
+   stop progression and retire verified test state in
+   reverse order. Check any interrupted setup against the recorded
+   role, UID, script hashes, boot and unit identity before removal.
+   After revoking the key, allow up to 16 seconds for the verified
+   systemd user manager to drain. On timeout, identity drift or an
+   unrelated process, preserve the account for reconciliation. Do not
+   force account deletion or kill processes. Expiry limits key use and service
+   lifetime. It does not remove the account or prove cleanup.
+
+Use `/bin/systemctl` and `/bin/sleep` on both split and merged
+filesystems. Verify the resolved executable, ownership, writable bits
+and parent directories before staging. Recheck after platform changes.
+Do not create compatibility links. Bind the staging marker to the boot,
+role, operation and reviewed digest. A missing ready record after launch
+requires an exact unit description, user and working directory match.
+Verify saved invocation, login UID and authorized-key digest when present.
+On conflicting metadata or unexpected contents, retain the state for
+manual reconciliation. A lost SSH session cannot prove retirement.
+
+For the [isolated test](tests/test_transport.py), use a disposable Debian
+systemd container with OpenSSH client and server, dbus and Python,
+hostname `w023-lab`, networking disabled and this directory mounted
+read-only at `/source`. Run `python3 -IB /source/tests/test_transport.py`
+once per image variant with systemd PAM sessions enabled. For the
+8.2 comparison mount the extracted Ubuntu Focal openssh-server and
+libssl1.1 packages together at `/opt/focal` read-only. Also run with
+the native Debian daemon. Require a valid pair, denial of expired and
+cross-role keys, and verified account retirement. The container
+supplies isolation for this test. Confirm native
+unit controls separately on each approved target.

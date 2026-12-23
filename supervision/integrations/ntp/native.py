@@ -19,8 +19,8 @@ def record(path):
         return json.loads(file.read(16385))
 
 
-def unit(name, user=False):
-    command = ["/usr/bin/systemctl"] + (["--user"] if user else [])
+def unit(name):
+    command = ["/bin/systemctl"]
     output = subprocess.check_output(command + ["show", name,
         "--property=InvocationID,ActiveState,Result,ExecMainStatus,ExecMainCode,WorkingDirectory"],
         text=True, timeout=2)
@@ -86,14 +86,16 @@ def recovery(root, host, window, clock, verifier, now):
                 local_health=status, service=window["service"])
 
 
-def sample(root, role, operation, clock_path):
+def sample(root, role, operation, clock_path, *, rehearsal=False):
     ready = record(root / (role + "-ready.json"))
     boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
     worker = role == "worker"
     name = "ntp-receiver-baseline.service" if worker else "ntp-receiver-monitor.service"
     restart = root / "cleanup/restart.json"
     try:
-        props = unit(name, not worker)
+        if rehearsal:
+            name = "w023-" + role + ".service"
+        props = unit(name)
     except subprocess.CalledProcessError as error:
         if error.returncode != 4 or not worker or not restart.exists():
             raise
@@ -108,6 +110,9 @@ def sample(root, role, operation, clock_path):
     row = dict(ready, role=role, utc=int(time.time()), active=props["ActiveState"] == "active")
     if not worker:
         return row
+    if rehearsal:
+        # No baseline or recovery paths are accessible to the exercise.
+        return dict(row, phase="preparing")
     host = record(root / "host.json")
     if host["boot"] != boot:
         raise ValueError("worker reboot")
@@ -118,10 +123,18 @@ def sample(root, role, operation, clock_path):
             raise ValueError("worker admission changed")
     elif restart.exists() or (baseline / "started.json").exists():
         raise ValueError("missing worker admission")
+    clock = record(clock_path)
+    if (clock["operation"] != operation or clock["worker"] != ready["invocation"]
+            or clock["boot"] != boot):
+        raise ValueError("clock belongs to another operation")
+    # A late first report must not move the bound. Worker readiness is
+    # strictly after launch, so this also covers its entire runtime.
+    origin = row.pop("ready_mono")
+    now = time.monotonic()
+    if type(origin) not in (int, float) or not 0 < origin <= now:
+        raise ValueError("invalid worker readiness time")
+    clock_budget(clock, now, origin + 56 * 3600 + 360 + 1920, now)
     if restart.exists():
-        clock = record(clock_path)
-        if clock["operation"] != operation or clock["worker"] != ready["invocation"]:
-            raise ValueError("clock belongs to another operation")
         try:
             verifier = unit("ntp-receiver-verification.service")
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired):

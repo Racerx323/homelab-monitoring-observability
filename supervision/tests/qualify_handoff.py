@@ -4,11 +4,13 @@ import sys
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
 import test_observer
 from observer import store, pending, dispatch_once, dispatch_incidents, grant_id, scheduled_pass, attend, session_uid
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "homelab-notification/supervision"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "homelab-notification/supervision"))
 import delivery
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
@@ -181,6 +183,20 @@ class Handoff(unittest.TestCase):
         self.assertNotIn(key, previews)
         self.assertIn("backup/worker-exit", previews)
 
+    def test_ack_alone_does_not_prove_receipt(self):
+        self.report(1, worker=False)
+        self.reply(5, "primary/worker-exit", "ack")
+        self.assertIn("backup/worker-exit", store(self.path, 31)["alerts"])
+
+    def test_exit_silence(self):
+        self.report(1, worker=False)
+        self.assertNotIn("backup/worker-exit", store(self.path, 30)["alerts"])
+        state = store(self.path, 31)
+        self.assertEqual(state["alerts"]["backup/worker-exit"]["receipt_due"], 91)
+        state = self.reply(45, "backup/worker-exit", "received")
+        self.assertNotIn("missed", state["alerts"]["primary/worker-exit"])
+        self.assertIsNone(state["incident"]["ack"])
+
     def test_early_exit(self):
         # Offset 1 is 19:26:23 UTC on December 13. Recovery started 14 s later.
         self.report(1, worker=False)
@@ -189,7 +205,7 @@ class Handoff(unittest.TestCase):
         for now in (15, 65, 111, 161, 211, 261):
             self.report(now, monitor=now < 111, **recovery)
         self.assertIn("primary/monitor-exit", store(self.path, 111+150)["alerts"])
-        self.assertEqual(store(self.path, 301)["incident"]["escalation"], 301)
+        self.assertEqual(store(self.path, 301)["incident"]["escalation"], 161)
         self.reply(302, "primary/worker-exit", "ack")
         state = self.reply(361, "backup/worker-exit", "received")
         self.assertNotIn("missed", state["alerts"]["backup/worker-exit"])
@@ -202,6 +218,7 @@ class Handoff(unittest.TestCase):
 
     def test_attendance_does_not_erase_failure(self):
         self.report(1, worker=False)
+        self.reply(4, "primary/worker-exit", "received")
         self.reply(5, "primary/worker-exit", "ack")
         state = self.report(30, phase="final", local_health="verified", measurement="failed", restart=15,
                             cleanup=True, fresh_client=True, attended=True)

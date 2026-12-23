@@ -175,6 +175,17 @@ def session_uid():
     return uid
 
 
+def attendance_prompt():
+    operation = input("Operation (exact case): ")
+    incident = input("Incident (exact case): ")
+    challenge = input("Alert challenge: ")
+    answer = input("Received and attending this incident? [yes/no] ")
+    if not answer.isascii() or answer.lower() != "yes":
+        return False
+    attend(operation, incident, challenge)
+    return True
+
+
 def attend(operation, incident, challenge):
     """Record one authenticated solo confirmation in the timer transaction."""
     database = incident_database(operation)
@@ -335,7 +346,7 @@ def evaluate(s, now, report=None, delivery=None, worker_unavailable=False, atten
         raise ValueError("one input at a time")
 
     def alert(reason, at, critical=True):
-        if reason == "observer-loss":
+        if reason in ("observer-loss", "worker-exit", "monitor-exit", "capture-stalled"):
             s["hold"] = True
         if critical:
             if s["incident"] is None:
@@ -349,6 +360,14 @@ def evaluate(s, now, report=None, delivery=None, worker_unavailable=False, atten
                 reason=reason, severity="critical" if critical else "info",
                 action="attend" if critical else "review", role="primary",
                 deadline=s["recovery"] or p["end"])
+
+    def recovery_failure(row, observed):
+        # Cleanup can start and finish between two polls. Preserve a failed
+        # worker's exit even when the first observation is during recovery.
+        s["outcome"] = "failed"
+        if row.get("worker") is False:
+            alert("worker-exit", observed)
+        alert("measurement-failed", observed)
 
     if worker_unavailable and not s["final"]:
         s["hold"] = True
@@ -407,8 +426,7 @@ def evaluate(s, now, report=None, delivery=None, worker_unavailable=False, atten
                 s["recovery"] = start + p["window"]
                 s["phase"] = "recovery"
             if r["measurement"] == "failed":
-                s["outcome"] = "failed"
-                alert("measurement-failed", at)
+                recovery_failure(r, at)
             if r["cleanup"] is False:
                 alert("cleanup-failed", at)
             if r.get("local_health") == "failed":
@@ -493,8 +511,7 @@ def evaluate(s, now, report=None, delivery=None, worker_unavailable=False, atten
                     s["recovery"] = start + p["window"]
                     warn()
                     if r["measurement"] != "complete":
-                        s["outcome"] = "failed"
-                        alert("measurement-failed", at)
+                        recovery_failure(r, at)
                     if r["cleanup"] is not True:
                         alert("cleanup-failed", at)
                     else:
@@ -553,12 +570,12 @@ def evaluate(s, now, report=None, delivery=None, worker_unavailable=False, atten
                 incident["ack"] = a["ack"]
             urgent = a["reason"] in ("recovery-overdue", "deadline-expired", "monitor-unavailable", "worker-unavailable")
             immediate = "failed" in a or urgent
-            fallback = a["reason"] == "observer-loss" and "received" not in a
+            receipt_required = a["reason"] in ("observer-loss", "worker-exit", "monitor-exit")
             triggers = []
             if immediate:
                 triggers.append(a["event"] if urgent else a["failed"])
-            if fallback or (a["reason"] == "observer-loss" and
-                            a.get("received", 0) > a["event"] + p["fallback"]):
+            if receipt_required and (
+                    "received" not in a or a["received"] > a["event"] + p["fallback"]):
                 triggers.append(a["event"] + p["fallback"])
             if incident["ack"] is None:
                 triggers.append(max(due, a["event"]))
@@ -604,12 +621,8 @@ if __name__ == "__main__":
         if args.database is not None:
             parser.error("attendance requires a fixed instance database")
         try:
-            operation = input("Operation: ")
-            incident = input("Incident: ")
-            challenge = input("Alert challenge: ")
-            if input("Received and attending this incident? [yes/no] ") != "yes":
+            if not attendance_prompt():
                 parser.exit(1, "No confirmation recorded.\n")
-            attend(operation, incident, challenge)
         except Exception:
             parser.exit(1, "Attendance unconfirmed. Reconcile private state.\n")
         print("Attendance recorded. Existing holds and deadlines still apply.")

@@ -64,7 +64,7 @@ def combine(operation, worker, monitor, now):
                 or worker.get("measurement") not in ("failed", "complete")
                 or type(worker.get("cleanup")) is not bool):
             raise ValueError("incomplete recovery evidence")
-        report.update(restart=worker["restart"], measurement=worker["measurement"],
+        report.update(worker=worker["active"], restart=worker["restart"], measurement=worker["measurement"],
                       cleanup=worker["cleanup"])
         if worker.get("local_health") in ("pending", "recorded", "failed"):
             report["local_health"] = worker["local_health"]
@@ -76,7 +76,11 @@ def combine(operation, worker, monitor, now):
 
 
 def collect(operation):
-    config = Path("/etc/operation-supervision") / operation / "ssh_config"
+    collect_with_config(Path("/etc/operation-supervision") / operation / "ssh_config")
+
+
+def collect_with_config(config):
+    """Read both sources and deliver one pair through a reviewed SSH configuration."""
     ssh = ["/usr/bin/ssh", "-T", "-F", str(config), "-oBatchMode=yes",
            "-oStrictHostKeyChecking=yes", "-oUpdateHostKeys=no",
            "-oClearAllForwardings=yes", "-oForwardAgent=no", "-oConnectTimeout=3",

@@ -5,11 +5,28 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from collector import collect, combine, read_record
-from observer import store
+from observer import attendance_prompt, store
+
+
+class AttendancePrompt(unittest.TestCase):
+    def test_only_answer_is_case_insensitive(self):
+        fields = ("Test-Case", "Id", "aB")
+        for answer in ("yes", "YES", "Yes", "no", "", "y", "yes "):
+            with self.subTest(answer=answer), patch("observer.attend") as attend, patch(
+                    "builtins.input", side_effect=(*fields, answer)):
+                if answer in ("yes", "YES", "Yes"):
+                    self.assertTrue(attendance_prompt())
+                    attend.assert_called_once_with(*fields)
+                else:
+                    self.assertFalse(attendance_prompt())
+                    attend.assert_not_called()
 
 
 class Pilot(unittest.TestCase):
@@ -45,7 +62,36 @@ class Pilot(unittest.TestCase):
     def test_stall(self):
         for now in range(50, 420, 50):
             self.report(now)
-        self.assertEqual(store(self.path, 420)["incident"]["first"], 420)
+        self.assertIsNone(store(self.path, 419)["incident"])
+        state = store(self.path, 420)
+        self.assertEqual(state["alerts"]["primary/capture-stalled"]["event"], 420)
+        self.assertTrue(state["hold"])
+        resumed = self.report(421, segment=1, committed=421)
+        self.assertTrue(resumed["hold"])
+        self.assertEqual(resumed["incident"]["first"], 420)
+
+    def test_recovery_first_poll(self):
+        for outcome, paired in (("failed", True), ("failed", False), ("complete", True)):
+            with self.subTest(outcome=outcome, paired=paired):
+                path = self.path.with_name(outcome + str(paired))
+                store(path, 1, self.policy)
+                store(path, 2, operation="pilot", tick=True)
+                worker = dict(operation="pilot", role="worker", utc=22, boot="a", invocation="c",
+                              active=False, phase="recovery", measurement=outcome, restart=15,
+                              cleanup=True, local_health="pending")
+                monitor = dict(operation="pilot", role="monitor", utc=22, boot="b",
+                               invocation="d", active=True) if paired else None
+                report = combine("pilot", worker, monitor, 22)
+                state = store(path, 22, operation="pilot", report=report)
+                self.assertEqual(state["recovery"], 15 + 1920)
+                self.assertEqual("primary/worker-exit" in state["alerts"], outcome == "failed")
+                if outcome == "failed":
+                    self.assertEqual(state["outcome"], "failed")
+                    self.assertTrue(state["hold"])
+                    self.assertIn("primary/measurement-failed", state["alerts"])
+                    if paired:
+                        self.assertNotIn("backup/worker-exit", store(path, 51)["alerts"])
+                        self.assertIn("backup/worker-exit", store(path, 52)["alerts"])
 
     def test_failure_and_deadlines(self):
         self.report(1, monitor=False)
