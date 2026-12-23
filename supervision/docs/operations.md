@@ -47,6 +47,24 @@ coverage until safe state and service acceptance are verified. Retire
 only owned timers, grants and credentials after reconciliation. Record
 failure, recovery and acceptance separately in the owning ledger.
 
+## Pause or retirement
+
+Pause leaves the shared capability available. Before reuse, Monitoring
+checks the installed versions, timer and incident state against the
+owner's current requirements. Keep earlier operation IDs and approvals
+retired. The [pilot status](../../changes/2026-12-19-independent-operation-supervision/WORK.md)
+identifies the remaining service-specific checks.
+
+If a project is cancelled, its service owner first reconciles workload
+state, deadlines, safe recovery and client health. Keep existing
+coverage until the service is safe. Monitoring accounts for owned
+timers, temporary users, keys, grants and private evidence. Notification
+reconciles uncertain delivery and pending check-ins. Before revoking a
+shared credential or route, Monitoring and Caddy must verify remaining
+consumers and agree on restoration if removal fails. Obtain explicit
+authority for live changes, delivery, cleanup and publication. Record
+what remains and why. Cancellation cannot convert failure into acceptance.
+
 ## Local qualification
 
 Run from the Monitoring repository with Python 3.12, SQLite, bcrypt,

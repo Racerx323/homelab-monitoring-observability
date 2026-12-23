@@ -3,7 +3,8 @@
 ## Current position
 
 December 22. W-021 is a [reusable capability](../../supervision/docs/operations.md) with production qualification open. Pause the .51
-integration. [NTP W-018](../../../homelab-ntp/changes/2026-12-13-serial-shm-trial/WORK.md#w-018-serial-fallback-assessment)
+integration. [Publication and pause record](RESULT.md#december-22-publication-and-pause) covers all five repositories.
+[NTP W-018](../../../homelab-ntp/changes/2026-12-13-serial-shm-trial/WORK.md#w-018-serial-fallback-assessment)
 uses existing monitoring. It needs no timer, incident or publisher.
 No operational authority carries forward.
 
@@ -34,12 +35,12 @@ recovery with that owner. No recurring job or general rollout.
 
 ## Paused NTP integration
 
-W-021. The [inactive pair is staged](RESULT.md#w-021-qualification-and-staging). [W-065 edge accepted](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-065-live-edge). [Remote readiness reviewed](RESULT.md#w-023-remote-readiness). The [receiver-free path](RESULT.md#receiver-free-transport-rehearsal) passed in isolation. [Live R1 stopped during Jetson setup. Cleanup verified](RESULT.md#r1-live-setup-and-retirement). [R2 path and partial retirement checks passed](RESULT.md#r2-entry-decision). [R2 failed and cleanup was verified](RESULT.md#r2-live-failure-and-retirement). [R3 compatibility and bounded retirement passed in isolation](RESULT.md#r3-entry-decision). [Live R3 transport and retirement passed](RESULT.md#r3-live-transport-and-retirement). [R4 passed five rounds](RESULT.md#r4-sustained-rehearsal). [Full-duration enforcement passed offline](RESULT.md#production-access-and-clock-coverage). Verify physical clock limits, reference continuity and restricted production roles. Coordinate independent recovery with [NTP W-023](../../../homelab-ntp/changes/2026-12-13-serial-shm-trial/WORK.md) before solo admission.
+W-021. The [inactive pair is staged](RESULT.md#w-021-qualification-and-staging). [W-065 edge accepted](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-065-live-edge). [Remote readiness reviewed](RESULT.md#w-023-remote-readiness). The [receiver-free path](RESULT.md#receiver-free-transport-rehearsal) passed in isolation. [Live R1 stopped during Jetson setup. Cleanup verified](RESULT.md#r1-live-setup-and-retirement). [R2 path and partial retirement checks passed](RESULT.md#r2-entry-decision). [R2 failed and cleanup was verified](RESULT.md#r2-live-failure-and-retirement). [R3 compatibility and bounded retirement passed in isolation](RESULT.md#r3-entry-decision). [Live R3 transport and retirement passed](RESULT.md#r3-live-transport-and-retirement). [R4 passed five rounds](RESULT.md#r4-sustained-rehearsal). [Full-duration enforcement passed offline](RESULT.md#production-access-and-clock-coverage). Only if the pilot resumes, verify physical clock limits, reference continuity and restricted production roles. Coordinate independent recovery with [NTP W-023](../../../homelab-ntp/changes/2026-12-13-serial-shm-trial/WORK.md) before solo admission.
 
 ## Standing limits and handoffs
 
 Pairing, installation, diagnostic and test approvals are spent. No incident, publication, cutover, live installation, send,
-reboot, retry or cleanup is authorized. Keep W-021 and the NTP retry held.
+reboot, retry or cleanup is authorized. Keep production activation and the NTP retry held. Prior publication authority is spent.
 Use the [plan](PLAN.md) for incoming dependencies and [results](RESULT.md)
 for returned evidence. Preserve IDs from the [origin](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/WORK.md#service-handoffs).
 Link proof back to each requesting owner for independent acceptance.

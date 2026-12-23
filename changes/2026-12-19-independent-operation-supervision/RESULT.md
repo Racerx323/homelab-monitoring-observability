@@ -626,3 +626,33 @@ seven Notification checks passed with unit validation. The pairing test
 uses the published W-065 revision because current server-configs main
 lacks its helper. Keep private split1 and jt-layout21 receipts through
 the next qualification. W-021 remains unqualified for production.
+
+## December 22 publication and pause
+
+The scoped commits reached the verified main branches. Repository
+validation passed in all five. Monitoring and Notification also passed
+CodeQL. NTP passed Harness Score. The committed supervision files
+passed the 39 local tests again with the published Caddy dependency.
+NTP passed its offline suite. The live failure exercise was not repeated.
+
+| Owner | Published revision | Scope |
+| --- | --- | --- |
+| Monitoring | a2881d4 | Reusable component, operation guide and NTP integration |
+| Notification | 97acb79 | W-022 reader, route guidance and controlled results |
+| NTP | f37858f | Recovery and source checks, passive assessment |
+| Homelab Docs | 342394f | Portfolio intake |
+| Personal Codex Skills | 3c42db9 | Methodology evidence links |
+
+Monitoring retains the private layout publication, test and validation
+receipts through the next qualification. Reconcile any later retirement
+separately. No temporary worktree, test image or build scratch remains
+from this reorganization. Earlier live test grants were retired and R4
+temporary access removal was verified. This pause did not inspect live
+state. The installed components, existing route and credential pairing
+remain under their owners. No teardown or incident was requested.
+
+[Operating and retirement duties](../../supervision/docs/operations.md#pause-or-retirement)
+apply on resumption or cancellation. W-022 controlled primary delivery
+is complete. Human backup delivery remains unproven if a future owner
+requires it. W-023 and AC-014 remain open for the separate unattended
+pilot. No reactivation, receiver retry or publication carries forward.
