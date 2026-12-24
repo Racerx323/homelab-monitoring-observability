@@ -1,0 +1,10 @@
+[Unit]
+Description=Collect local workload metrics for Netdata
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -IB /usr/local/lib/netdata-fleet/collect.py
+TimeoutStartSec=25
+UMask=0077
+# Require an owner drop-in and a pre-created setgid snapshot directory.
+User=netdata-fleet-unconfigured

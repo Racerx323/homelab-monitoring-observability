@@ -31,7 +31,7 @@ def addresses(values):
     return values
 
 
-# Netdata v2.13.0 sys_fs_cgroup.c, enabled_cgroup_paths. A configured
+# Netdata v2.13.0 and v2.13.1 sys_fs_cgroup.c, enabled_cgroup_paths. A configured
 # value replaces the entire list. Recompare on every package upgrade.
 CGROUP_DEFAULTS = (
     '!*/init.scope !/system.slice/run-*.scope *user.slice/docker-* !*user.slice* *.scope '
@@ -126,7 +126,7 @@ def render(host, access, inventory=INVENTORY):
             fqdn=members[parent], fleet=fleet, peer=peers[host])
         if host == fleet['pilot']:
             if 'pilot_cgroups' in access:
-                if read(ROOT / 'manifests/packages.yaml')['version'] != '2.13.0':
+                if read(ROOT / 'manifests/packages.yaml')['version'] not in ('2.13.0', '2.13.1'):
                     raise ValueError('review cgroup defaults for this Netdata version')
                 patterns = pilot_cgroups(access['pilot_cgroups'])
                 result['netdata.conf'] += (

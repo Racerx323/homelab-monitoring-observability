@@ -1,0 +1,111 @@
+---
+- name: Install only the reviewed proxy Child under masks
+  hosts: proxies
+  gather_facts: false
+  become: true
+  vars:
+    netdata_component: "{{ (playbook_dir + '/..') | realpath }}"
+    fleet_server_root: "{{ (netdata_component + '/../../homelab-server-configs') | realpath }}"
+    foundation:
+      inventory_key: "{{ inventory_hostname }}"
+      host_components: [netdata]
+    netdata_version: '2.13.1'
+    netdata_candidate: "{{ operation_dir }}/{{ inventory_hostname }}"
+    netdata_archives: "{{ stage }}/archives/"
+    netdata_review: "{{ lookup('file', operation_dir + '/review.json', rstrip=false) | from_json }}"
+    netdata_reviewed_delta: "{{ netdata_review.netdata_reviewed_delta }}"
+    ansible_python_interpreter: /usr/bin/python3
+    ansible_ssh_args: -F /dev/null -o BatchMode=yes -o StrictHostKeyChecking=yes -o ControlMaster=no
+    helper: "/usr/bin/python3 -EBs {{ stage }}/proxy_child.py"
+    binding: "{{ netdata_admitted_boot }} {{ review_digest }}"
+  tasks:
+    - name: Require one inventory target and reviewed inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == [inventory_hostname]
+          - not ansible_check_mode
+          - ansible_user == 'pi' and inventory_hostname in ['pihole0', 'pihole00']
+          - ansible_host == ('10.1.0.53' if inventory_hostname == 'pihole0' else '10.1.0.54')
+          - netdata_review.inventory_key == inventory_hostname
+          - ansible_connection == 'ssh' and ansible_port | int == 22 and ansible_host_key_checking | bool
+          - stage is match('^/var/tmp/netdata-proxy-[A-Za-z0-9]{10}$')
+          - operation_dir is abs
+          - lookup('file', operation_dir + '/review.json', rstrip=false) | hash('sha256') == review_digest
+          - netdata_review.archives_sha256 | length == 23
+          - netdata_reviewed_delta | length == 46
+    - name: Check current system
+      ansible.builtin.setup:
+        gather_subset: ['!all', min]
+    - name: Verify proxy profile and package selection
+      ansible.builtin.import_tasks: "{{ fleet_server_root }}/foundation/ansible/netdata.yaml"
+      vars:
+        netdata_phase: prepare
+    - name: Assert the selected roots and profile
+      ansible.builtin.assert:
+        that:
+          - netdata_host.netdata.profile == 'child'
+          - netdata_roots.stdout_lines == netdata_review.roots
+    - name: Verify staged code before execution
+      ansible.builtin.stat:
+        path: "{{ stage }}/{{ item }}"
+        checksum_algorithm: sha256
+        follow: false
+      loop: [proxy_child.py, kuma_child.py, parent_host.py, verify_cache.py]
+      register: staged
+      failed_when: not staged.stat.isreg or staged.stat.checksum != netdata_review.files[item]
+    - name: Verify private controller render
+      ansible.builtin.stat:
+        path: "{{ netdata_candidate }}/{{ item }}"
+        checksum_algorithm: sha256
+        follow: false
+      delegate_to: localhost
+      become: false
+      loop: [inventory-key, netdata.conf, stream.conf, parent-ca.pem, netdata.sources]
+      register: rendered
+      failed_when: not rendered.stat.isreg or rendered.stat.mode != '0600' or rendered.stat.checksum != netdata_review.files[item]
+    - name: Retain original state on controller
+      ansible.builtin.fetch:
+        src: "{{ stage }}/state.json"
+        dest: "{{ operation_dir }}/before.json"
+        flat: true
+      no_log: true
+    - name: Enter one guarded installation
+      block:
+        - name: Pause APT timers and publish verified masks and source
+          ansible.builtin.command:
+            cmd: "{{ helper }} controls {{ binding }}"
+            chdir: "{{ stage }}"
+        - name: Confirm masks
+          ansible.builtin.import_tasks: child-masks.yaml
+        - name: Run guarded offline transaction using private lists and preference
+          ansible.builtin.import_tasks: package-window.yaml
+          environment:
+            APT_CONFIG: "{{ stage }}/apt.conf"
+        - name: Verify retained masks
+          ansible.builtin.import_tasks: child-masks.yaml
+        - name: Check package delta and apply exact holds
+          ansible.builtin.command:
+            cmd: "{{ helper }} installed {{ binding }}"
+            chdir: "{{ stage }}"
+      always:
+        - name: Restore only matching controls or retain containment after entry
+          ansible.builtin.command:
+            cmd: "{{ helper }} restore {{ binding }}"
+            chdir: "{{ stage }}"
+          register: disposition
+        - name: Require successful containment
+          ansible.builtin.assert:
+            that: disposition.stdout == 'contained'
+    - name: Recheck proxy health and installed files after timer restoration
+      ansible.builtin.command:
+        cmd: "{{ helper }} final {{ binding }}"
+        chdir: "{{ stage }}"
+      changed_when: false
+    - name: Allow five minutes to distinguish installation pressure from continued swapping
+      ansible.builtin.pause:
+        seconds: 300
+    - name: Require stable post-installation counters and services
+      ansible.builtin.command:
+        cmd: "{{ helper }} final {{ binding }}"
+        chdir: "{{ stage }}"
+      changed_when: false

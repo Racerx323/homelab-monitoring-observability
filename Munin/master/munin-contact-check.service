@@ -1,0 +1,16 @@
+[Unit]
+Description=Report Munin contact integrity to the private Kuma monitor
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=munin
+EnvironmentFile=/etc/munin-contact-check/binding
+LoadCredential=push-token:/etc/munin-contact-check/push-token
+ExecStart=/usr/bin/python3 -IB /usr/local/libexec/munin-contact-check.py ${CONFIG_SHA256} ${GATE_SHA256} ${HELPER_SHA256} --report
+TimeoutStartSec=30
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+LimitCORE=0

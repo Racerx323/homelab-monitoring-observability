@@ -1,0 +1,10 @@
+[Unit]
+Description=Check held Netdata releases across the enrolled fleet
+
+[Service]
+Type=oneshot
+Environment=NETDATA_RELEASE_PIN=1
+UMask=0077
+ExecStart=/usr/bin/python3 -IB %h/code/homelab-monitoring-observability/netdata/fleet_release.py --notify
+TimeoutStartSec=270
+NoNewPrivileges=yes

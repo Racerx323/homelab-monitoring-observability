@@ -17,7 +17,7 @@ The daily 05:30 needrestart schedule and Mailrise default are accepted. Aaron ve
 
 ### Monitor ownership and coverage
 
-Aaron operates Kuma, the status page and alert assignments. The component owners below maintain the targets and investigate failures. Service and host monitors send alerts through Apprise Alert. Healthchecks emails Aaron directly when Kuma misses its outbound heartbeat. After changing alert routing, Aaron repeats the controlled DOWN/UP test and confirms both messages at the intended destinations.
+Aaron operates Kuma, the status page and alert assignments. The component owners below maintain the targets and investigate failures. Service and host monitors send alerts through Apprise Alert. Use the [private relay](../operations/alerts/README.md) and verify its namespace after every container replacement. Healthchecks emails Aaron directly when Kuma misses its outbound heartbeat. After changing alert routing, Aaron repeats the controlled DOWN/UP test and confirms both messages at the intended destinations.
 
 | Monitors | What an UP result establishes | Component owner |
 | --- | --- | --- |
@@ -142,14 +142,23 @@ receipts; never delete active data to make a restore pass.
 
 ## Application release checks and upgrades
 
-The Pi checks for stable upstream releases on Mondays at 09:00 America/Chicago with up to one hour of jitter. The replacement timer requires separate activation. Discovery reads registry metadata for the Linux ARM64 slim-rootless image and reports available updates to the saved fleet Apprise configuration on svmf. Aaron reviews each release before installation. Host APT maintenance follows its own schedule.
+The Pi checks for stable upstream releases on Mondays at 09:00 America/Chicago with up to one hour of jitter. W-035 restored the authenticated checker timer on December 24. Verify the first scheduled result December 28. Discovery reads registry metadata for the Linux ARM64 slim-rootless image and reports available updates to the saved fleet Apprise configuration on svmf. Aaron reviews each release before installation. Host APT maintenance follows its own schedule.
+
+### Prepare inactive Kuma credentials
+
+Use [Caddy paired staging](../../../homelab-server-configs/Caddy/docs/APPLICATION_ONBOARDING.md#kuma-credential-stage)
+and the existing Monitoring controller. Only after both proxies admit
+the exact release may the controller create a fresh sender password.
+Keep the weekly timer unchanged at this stage. On a conflict or partial
+result preserve all three hosts for readback. Never reuse the supervision
+credential or restage an existing password.
 
 ### Enable release notifications
 
-The installed checker stays in place until [W-035](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md)
-passes the fleet gates. The following steps cover the replacement source.
-The old combined activation option is retired. The checker never installs
-an application upgrade.
+The [Pi 3 checker](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-035-checker-activation)
+uses its own authenticated HTTPS account. Preserve its credential and
+reminder history during replacement. The checker never installs an upgrade.
+Keep dashboard notifications and availability probes separate.
 
 1. Verify W-015 acceptance, then W-022 and the separately reviewed Kuma
    identity on both proxies. Confirm the Pi by pinned SSH. Retain installed

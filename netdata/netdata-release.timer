@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly Netdata review with waking-hours catch-up
+
+[Timer]
+OnCalendar=*-*-* 07..23:15:00 America/Chicago
+Persistent=yes
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

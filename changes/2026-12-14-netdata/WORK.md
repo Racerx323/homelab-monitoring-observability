@@ -2,10 +2,21 @@
 
 ## Current position
 
+[Parent rules installed, weekly service recovered](RESULT.md#december-24-held-release-and-health-checks). [Parent transitions passed](RESULT.md#december-24-silent-alert-verification). Patch acceptance remains open.
+
+December 24. [Version 2.13.1 is live](RESULT.md#december-24-agent-upgrade)
+on J1-SVMF and four Children. [Both proxies accepted](RESULT.md#december-24-proxy-acceptance). W-057 covers nine containers in three
+stores. The Pi 3 is enabled and reporting. Keep 18 package holds per
+host between attended upgrades.
+
+December 24. Aaron [accepted the measured pilot](RESULT.md#december-24-pilot-disposition)
+with the documented AC-011 and AC-012 limits. W-053 is resolved.
+Aaron provisionally approved expansion. The [memory review](RESULT.md#december-24-expansion-decision) follows independently. [AC-013 passed](RESULT.md#ac-013-recovery). Remaining hosts need individual review.
+
 December 20. [W-051 passed](RESULT.md#w-051-december-20-verification).
 All five chart pairs continued or recovered across normal protection.
 The scheduled freshness check passed. Aaron confirmed the reminder and
-its completed definition was retired. [W-052 reconciled](RESULT.md#w-052-december-20-reconciliation). AC-011 and AC-012 remain open. Expansion stays on hold.
+its completed definition was retired. [W-052 reconciled](RESULT.md#w-052-december-20-reconciliation). The December 24 decision below supersedes the prior hold on pilot acceptance.
 
 - December 16, 2026 at 00:35 CST. [Pilot enrolled](RESULT.md#persistent-pilot-enrollment) on j2-svpi4mf. Active and enabled. Aaron accepted response and review. No second start or fleet rollout.
 
@@ -14,10 +25,12 @@ Workload coverage and paired end checks passed. Reminder retired.
 
 ## Next action
 
-W-053. Aaron and Monitoring to disposition the incomplete baseline,
-historical family latency and Munin restart evidence. Preserve the day.
-No automatic repeat, interruption or expansion. W-056 can assess local
-read-only access independently.
+W-059. Review the next [weekly result](RESULT.md#w-059-scheduler-admission) and qualify the first attended patch wave.
+W-057. Reconcile Cloud zero dimensions. [W-058 passed](RESULT.md#december-24-proxy-acceptance).
+W-006 retains the training and memory comparison, including Pi 3 swap activity.
+Review Parent memory on December 31 at 18:15 CST. If missed, read retained
+metrics promptly and note any gaps. Verify reminder delivery and retire
+the unchanged definition under Notification W-028. W-056 is independent.
 
 ## W-051 attended change
 
@@ -58,8 +71,8 @@ Agent rediscovery and recovery.
 | W-003 | Signed packages | [AC-002,AC-003](RESULT.md#acceptance-results) | Resolved | Verify signed closure and first-start controls on both releases | Updated. Both native closures and contained installations passed. Fleet rebuilds remain W-002. [Result](RESULT.md#pilot-installation-attempt) |
 | W-004 | Parent readiness | [AC-003–AC-007](RESULT.md#acceptance-results) | Resolved | Verify Parent identity, storage, TLS, listeners and access boundaries | Already covered. Child-specific enforcement remains W-041. [Result](RESULT.md#parent-acceptance) |
 | W-005 | Cloud and collectors | [AC-008–AC-010](RESULT.md#acceptance-results) | In progress | Verify Room, authorized journal, application metrics, health and trained models | Outstanding. W-037 and W-041 cover gaps. [Result](RESULT.md#parent-acceptance) |
-| W-006 | Capacity and reconnect | [AC-011–AC-013](RESULT.md#acceptance-results) | In progress | Measure enrolled day, interruption and backfill at agreed limits | Baseline limitations accepted. [Runtime comparison](RESULT.md#w-053-corrected-day) available. Interruption and backfill unproven. [Result](RESULT.md#w-043-reassessment) |
-| W-007 | Fleet rollout | [AC-014](RESULT.md#acceptance-results) | Open | Accept eligible hosts individually and reconcile inventory | Outstanding. Pilot must pass before expansion. [Result](RESULT.md#pilot-installation-review) |
+| W-006 | Capacity and reconnect | [AC-011–AC-013](RESULT.md#acceptance-results) | In progress | Measure enrolled day, interruption and backfill at agreed limits | Baseline limitations accepted. [Runtime comparison](RESULT.md#w-053-corrected-day) available. [Interruption and backfill passed](RESULT.md#ac-013-recovery). Memory review due December 31. [Result](RESULT.md#w-043-reassessment) |
+| W-007 | Fleet rollout | [AC-014](RESULT.md#acceptance-results) | In progress | Accept eligible hosts individually and reconcile inventory | Pilot accepted with limits. [Three offline transactions](RESULT.md#remaining-child-package-review) verified. [Pi 3 enrolled](RESULT.md#december-24-agent-upgrade). Proxy installations pending. |
 | W-008 | Closeout | [AC-015](RESULT.md#acceptance-results) | In progress | Resolve every required criterion and review residual risks | Outstanding. Results now tracked as work proceeds. [Result](RESULT.md#completion-decision) |
 | W-009 | Repository trust | [AC-002](RESULT.md#acceptance-results) | Resolved | Resolve signature ambiguity without expanding trust | Already covered. Require scoped APT verification. [Result](RESULT.md#w-045-signed-refresh) |
 | W-010 | Journal package | [AC-002,AC-009](RESULT.md#acceptance-results) | Resolved | Pin separate journal and Go roots in both suites | Updated. Verify journal access under W-005. [Result](RESULT.md#foundation) |
@@ -93,7 +106,7 @@ Agent rediscovery and recovery.
 | W-038 | Activation reassessment | [AC-003,AC-008](RESULT.md#acceptance-results) | Resolved | Correct observation sequence before new attempt | Updated. W-039 demonstrated retained chart points. [Result](RESULT.md#parent-acceptance) |
 | W-039 | Parent activation | [AC-003,AC-008,AC-012](RESULT.md#acceptance-results) | Resolved | Verify restart, charts, enablement and cleanup | Already covered. Parent scope only. [Result](RESULT.md#parent-acceptance) |
 | W-040 | Shutdown diagnostics | [AC-012](RESULT.md#acceptance-results) | Resolved | Assess recurring TLS and shutdown symptoms | Not applicable. No onboarding blocker, reopen on recurrence. [Result](RESULT.md#parent-acceptance) |
-| W-041 | Pilot enrollment | [AC-005–AC-010](RESULT.md#acceptance-results) | In progress | Prove isolated peer, verified streaming, log access and metrics | Updated. Renderer tests alone could not establish installed key continuity. Private comparison and [live receiver](RESULT.md#receiver-attempt) passed. Interval replay passed with explicit masked and active states. HTTP parser rejected the raw dashboard denial. Exact raw denial checks rejected swapped responses. Pilot stopped and remasked after missing workload charts. [W-048 and remaining checks](RESULT.md#child-activation). [Local sender trial](RESULT.md#w-041-sender-trust-trial) passed. [Attended checks and recovery passed](RESULT.md#w-041-attended-outcome). [Persistent enrollment](RESULT.md#persistent-pilot-enrollment) started. W-053 acceptance and AC-010 remain open. |
+| W-041 | Pilot enrollment | [AC-005–AC-010](RESULT.md#acceptance-results) | In progress | Prove isolated peer, verified streaming, log access and metrics | Updated. Renderer tests alone could not establish installed key continuity. Private comparison and [live receiver](RESULT.md#receiver-attempt) passed. Interval replay passed with explicit masked and active states. HTTP parser rejected the raw dashboard denial. Exact raw denial checks rejected swapped responses. Pilot stopped and remasked after missing workload charts. [W-048 and remaining checks](RESULT.md#child-activation). [Local sender trial](RESULT.md#w-041-sender-trust-trial) passed. [Attended checks and recovery passed](RESULT.md#w-041-attended-outcome). [Persistent enrollment](RESULT.md#persistent-pilot-enrollment) started. W-053 accepted with limits. AC-010 training review remains open. |
 | W-042 | Pilot readiness | [AC-002,AC-010–AC-014](RESULT.md#acceptance-results) | Resolved | Measure baseline and reconcile package and owner limits | Already covered. Baseline and owner limits reconciled for installation. Runtime overhead remains W-006. [Result](RESULT.md#pilot-installation-attempt) |
 | W-043 | Baseline disposition | [AC-011,AC-012](RESULT.md#acceptance-results) | Resolved | Account for early stop and agree comparison evidence | Not applicable. Aaron accepted incomplete coverage without replay. [Result](RESULT.md#w-043-reassessment) |
 | W-044 | First pilot comparison | [AC-002,AC-003](RESULT.md#acceptance-results) | Resolved | Verify original ordered actions and unchanged state | Not applicable. Passed for the former inventory only. [Result](RESULT.md#trixie-closure-and-workload-history) |
@@ -105,10 +118,13 @@ Agent rediscovery and recovery.
 | W-050 | Diagnostic exit status | [Attended outcome](RESULT.md#w-041-attended-outcome) | Retired | Preserve discrepancy for any future diagnostic maintenance | Outer exit 1 remains unexplained. Enrollment does not use this caller. |
 | W-051 | Payloads across backup | [December 20 verification](RESULT.md#w-051-december-20-verification) | Resolved | Monitoring verified all three replacements and both unchanged workloads | Normal protection and freshness passed. Preserve the original gap under W-052. |
 | W-052 | Native 24-hour review | [Reconciliation](RESULT.md#w-052-december-20-reconciliation) | Resolved | Monitoring reviewed original day and Kuma evidence | Review complete with coverage failure. Acceptance transferred to W-053. |
-| W-053 | Post-correction evidence | [AC-011 and AC-012](PLAN.md#native-history-and-enrolled-day) | In progress | Aaron and Monitoring | [December 20 review](RESULT.md#w-053-corrected-day) complete. Disposition of historical limits and Munin continuity pending. Fleet expansion held. |
+| W-053 | Post-correction evidence | [December 24 disposition](RESULT.md#december-24-pilot-disposition) | Resolved | Aaron and Monitoring | Measured day accepted with limits. Preserve W-006 memory review. |
 | W-054 | Codex access to Parent history | [Assessment](#w-054-codex-access-to-the-netdata-parent) | Resolved | Monitoring and workstation maintainers | Aaron approved all read-only MCP data. Cloud preferred. |
 | W-055 | Cloud MCP pilot | [Qualification](RESULT.md#w-055-netdata-cloud-mcp-pilot) | Resolved | Monitoring and workstation maintainers | Local integration enabled. See [recovery](../../netdata/docs/CODEX_MCP.md#recovery-and-retirement). |
 | W-056 | Local MCP reassessment | [W-053 access gap](RESULT.md#w-053-corrected-day) | Open | Monitoring and workstation maintainers, medium | Compare restricted Parent access with Cloud plus dashboard for authenticated stream evidence. Require material benefit, no new exposed listener or write access and revocable credentials. Record decision before implementation. |
+| W-057 | Podman monitoring | AC-017 | In progress | Monitoring to verify all three stores, missing workload detection and Parent parity. Keep API sockets private. | [Eight containers live](RESULT.md#first-workload-deployment). [Pi 3 verified](RESULT.md#december-24-agent-upgrade). [Six clear instances](RESULT.md#december-24-held-release-and-health-checks). [Parent missing, stale and recovery verified](RESULT.md#december-24-silent-alert-verification). Reconcile omitted Cloud dimensions. Review Pi 3 swap with W-006. |
+| W-058 | Caddy monitoring | AC-018 | Resolved | Monitoring and Caddy to verify both proxies, bounded labels, freshness and HA continuity before acceptance. | [Offline selection verified](RESULT.md#remaining-child-package-review). [Port-specific source test passed](RESULT.md#w-058-source-qualification). [Temporary policy and package simulations passed](RESULT.md#w-058-live-source-review). [Both policies installed](RESULT.md#december-24-persistent-source-policy). [Both proxies and HA verified](RESULT.md#december-24-proxy-acceptance). Resource trend stays with W-006. |
+| W-059 | Held Agent updates | AC-014 | In progress | Monitoring, medium. Held releases can be missed. | [Checker and command](RESULT.md#december-24-held-release-and-health-checks) implemented. Timer restored after SSH identity correction. [Five-host check passed](RESULT.md#december-24-proxy-acceptance). Verify next weekly result and first approved patch wave. |
 
 ### W-006 prior offline evaluation review
 
@@ -262,13 +278,19 @@ authority carries forward from a dated record.
   "project": "netdata",
   "owner": "homelab-monitoring-observability",
   "status": "in-progress",
-  "last_reconciled": "2026-12-20",
-  "next_action": "W-053",
+  "last_reconciled": "2026-12-24",
+  "next_action": "W-059",
   "blocked_by": [
-    "AC-011 and AC-012 incomplete. No fleet expansion"
+    "Proxy streaming needs stable sources and HA qualification."
   ],
-  "decisions": ["W-053 Aaron to disposition remaining history and service evidence limits"],
-  "reviews": []
+  "decisions": [],
+  "reviews": [{
+    "task": "W-006", "due": "2026-12-31", "kind": "review",
+    "resume": "2026-12-31T18:15-06:00", "reminder": "verified", "owner": "Aaron",
+    "step": "Resume Codex for the seven-day Parent memory review. No console needed.",
+    "evidence": "Compare hourly service anon, boot and service continuity, retention, cache, RAM, swap and OOM events. Separate changes in peer count. Check ML training and Pi 3 swap pressure. Start December 24 at 18:00 CST.",
+    "deadline": null
+  }]
 }
 ```
 
@@ -288,3 +310,49 @@ changes. Use the local HTTP header helper. Existing chart evidence cannot
 test helper failure or header handling. Check a dummy value and refusal
 paths locally before live access. Compare authenticated history against
 W-051 and W-052. Stop at credential or permission gaps. Preserve W-053.
+
+### December 24 deployment preparation
+
+Aaron requested AC-013, workload installation and enrollment. Before
+live admission use an isolated network namespace to verify the exact
+pilot-only filter. Existing chart tests cannot prove automatic expiry
+after controller loss. Require both families to refuse the stream and
+recover without intervention while control traffic continues. Stop
+there and keep live reconnect and backfill evidence separate.
+
+The source samples cannot prove installation ownership or recovery.
+Use a disposable, network-disabled systemd host to check setgid handoff,
+reader denial of writes, atomic replacement, stale reporting and removal
+of only the installed files. Do not infer Agent or workload acceptance.
+
+## W-007 installation memory check
+
+The original counter comparison could not distinguish installation spikes
+from ongoing swap-out. Aaron accepted temporary installation spikes.
+Use the retained counter sequence for a focused regression covering
+the phase boundary, continued swap-out and OOM. This verifies the
+decision only. Require separate native Kuma and timer observations.
+
+## W-059 held Agent updates
+
+Aaron confirmed weekly notification and one attended fleet command on December 24.
+Keep automatic upgrades disabled. Rebase W-006 after the final Parent restart.
+
+December 24. Aaron approved the [Kuma release-checker and upgrade pattern](../../uptime-kuma/docs/OPERATIONS.md#application-release-checks-and-upgrades)
+for Netdata. Monitoring owns both deliverables.
+
+1. Check whether existing APT reports include held candidates. Reuse
+   verified coverage. Compare every enrolled Agent with its signed stable
+   candidate weekly. Send one Apprise fleet summary when updates are
+   available and identify any hosts that could not be checked. Verify
+   receipt, duplicate suppression and recovery after a failed check.
+2. Provide one workstation command that previews the release, exact
+   package changes, host order and recovery plan. Default to cancellation.
+   Bind one explicit approval to the reviewed wave. Upgrade the Parent
+   first, then one Child at a time. Manage APT holds automatically,
+   verify service health and streaming before advancing, and stop on drift
+   or failure. Report each host's version, hold state and recovery outcome.
+
+Keep installation attended. Verify that cancellation leaves hosts unchanged
+and a failed host stops the wave. Retain evidence of an approved upgrade
+and restored holds before closing W-059.

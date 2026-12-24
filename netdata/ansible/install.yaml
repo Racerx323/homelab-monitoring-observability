@@ -30,7 +30,7 @@
   ansible.builtin.set_fact:
     netdata_request: "{{ ['--no-download', '--no-remove', '-o', 'Dir::Cache::archives=' + netdata_archives, 'install'] + netdata_roots.stdout_lines }}"
 
-- name: Check all three pilot root candidates on the admitted host
+- name: Check all three Child root candidates on the admitted host
   ansible.builtin.command:
     argv: [apt-cache, policy, "{{ item.split('=')[0] }}"]
   environment:
@@ -42,7 +42,7 @@
     netdata_policy_result.rc != 0 or netdata_policy_result.stderr != '' or
     netdata_policy_result.stdout_lines | map('trim') | select('match', '^Candidate:') | list
     != ['Candidate: ' + netdata_version]
-  when: inventory_hostname == 'j2-svpi4mf'
+  when: inventory_hostname in ['j2-svpi4mf', 'j2-svpi3bmf', 'pihole0', 'pihole00']
 
 - name: Simulate offline installation against the approved cache
   ansible.builtin.command:
@@ -63,13 +63,19 @@
       - netdata_reviewed_delta | select('match', '^(Remv|Purg) ') | list | length == 0
       - netdata_simulation.stdout_lines | select('match', '^0 upgraded, ' ~ (netdata_review.archives_sha256 | length) ~ ' newly installed, 0 to remove and [0-9]+ not upgraded[.]$') | list | length == 1
 
-- name: Confirm boot continuity at the pilot apply boundary
+- name: Confirm boot continuity at the Child apply boundary
   ansible.builtin.command:
     argv: [/usr/bin/cat, /proc/sys/kernel/random/boot_id]
   register: netdata_apply_boot
   changed_when: false
   failed_when: netdata_apply_boot.rc != 0 or netdata_apply_boot.stdout != netdata_admitted_boot
-  when: inventory_hostname == 'j2-svpi4mf'
+  when: inventory_hostname in ['j2-svpi4mf', 'j2-svpi3bmf', 'pihole0', 'pihole00']
+
+- name: Record Child entry only after the exact simulation and final health check
+  ansible.builtin.command:
+    cmd: "{{ helper }} enter {{ binding }}"
+    chdir: "{{ stage }}"
+  when: inventory_hostname in ['j2-svpi3bmf', 'pihole0', 'pihole00']
 
 - name: Apply the reviewed offline selection under existing package controls
   ansible.builtin.command:

@@ -161,3 +161,76 @@ device/inode pair, two links and the exact digest for this configuration. All ot
 gate inputs and legacy markers retain single-link checks. During rollback, withdraw
 the marker first. Restore a marker only after its bound inputs pass readback.
 Restoring the incident’s stale marker leaves alert delivery impaired.
+
+## Independent binding check
+
+Use [check_contact.py](../scripts/check_contact.py) independently of the
+contact, helper and graph scheduler. It reads the current two-link master
+publication as Munin. It never imports the installed scripts, calls SMTP
+or changes the gate. Supply the reviewed master, gate and helper digests
+in that order. Pin them from the accepted sources before scheduling. Never
+adopt values from the system being checked. Review and repin explicitly on
+a new publication, including the selected origins and exclusions.
+
+Run a read-only check from the reviewed monitoring checkout with the
+pinned master SSH identity. The three shell variables hold those approved
+digests.
+
+```bash
+ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o HostKeyAlias=svmf.local.theama.co \
+  pi@10.1.3.83 "test \"\$(hostname -s)\" = J1-SVMF && sudo -n -u munin /usr/bin/python3 -IB - $config $gate $helper" \
+  < Munin/scripts/check_contact.py
+```
+
+A zero exit means that the reviewed binding passed this read. Exit 2
+means missing or changed inputs. Exit 3 means lock contention. Only
+attribute contention to maintenance after matching a reviewed active
+operation. Check again after release. Treat transport loss or a missed
+check as unknown coverage. Require a clean read after restoration.
+
+Before enabling continuous coverage, pair one independent observer with
+a route outside the Munin contact. Evaluate every five minutes, report
+critical results immediately and report missed or busy checks at the next
+miss. Check delivery with the contact unavailable and verify observer
+loss separately. Retain the receipt and recovery transition. A manual
+check cannot establish that the schedule or independent route is working.
+
+### Private Kuma observer
+
+The [timer](../master/munin-contact-check.timer) runs every five minutes.
+The [service](../master/munin-contact-check.service) runs as Munin. Use a
+private Push monitor named Munin contact integrity, heartbeat 620 seconds,
+zero retries. Keep it off the public page. Check for an existing monitor
+first. Keep Apprise Alert disabled during setup. A failed binding sends
+DOWN immediately on detection. A valid binding sends UP. A busy lock
+or failed transport leaves a missing heartbeat. Measure actual Kuma
+timeout and receipt latency. The existing external heartbeat covers
+Kuma itself. Apprise availability remains a shared dependency.
+
+Before an approved master stage, review the three pins above. Install
+the checker as /usr/local/libexec/munin-contact-check.py and both units
+under /etc/systemd/system. Keep /etc/munin-contact-check root-only (0700).
+Use a root-owned 0600 binding file with CONFIG_SHA256, GATE_SHA256 and
+HELPER_SHA256, one assignment per line. Install only the Push token as
+root 0400 in push-token. Keep the URL out of arguments, logs and Git.
+For manual custody use python3 Munin/scripts/save_push_token.py from
+the monitoring repository in a private terminal. It refuses overwrite.
+
+Confirm the master identity, service account, unit checks, baseline
+journal cursor and absence of overlaps. Verify UP before assigning
+Apprise Alert. Use a controlled incorrect pin for the test instance
+only. Check DOWN and restored UP at the monitor and destinations.
+Time observer silence and recovery separately. Never alter the live
+contact. If verification fails, stop the new timer, preserve evidence
+and return to the previous monitoring state. Keep the independent
+manual check available until scheduled coverage passes.
+
+## Contact rebuild order
+
+Start inactive. Verify the nine origins, add ntpviz, then apply the
+later disabled registration. Compare unrelated contacts and defaults
+before publication. Bind the proof and marker to the final file identity.
+On interruption restore only matching inputs under the transaction lock.
+Stop on foreign drift. After release run both gate and observer as munin
+against reviewed pins before resuming scheduled checks. See
+[W-046](../../changes/2026-12-20-munin-contact-assurance/RESULT.md#w-046-rebuild-qualification).

@@ -1,0 +1,13 @@
+[Unit]
+Description=Locate the current private Kuma network
+After=uptime-kuma.service
+BindsTo=uptime-kuma.service
+PartOf=uptime-kuma.service
+Before=kuma-alerts.service
+
+[Service]
+Type=oneshot
+RuntimeDirectory=kuma-alerts-network
+RuntimeDirectoryMode=0700
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 -IB /usr/local/libexec/kuma-alerts-network.py

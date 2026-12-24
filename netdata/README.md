@@ -18,3 +18,5 @@ Only hand-authored templates, non-secret defaults, procedures and tests belong h
 Keep private inputs, rendered files and receipts outside both repositories.
 
 For local Codex access, see [Netdata Cloud MCP](docs/CODEX_MCP.md).
+
+[Podman and Caddy host qualification](workloads/README.md) covers W-057 and W-058.

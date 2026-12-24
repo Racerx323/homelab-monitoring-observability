@@ -1,0 +1,22 @@
+[Unit]
+Description=Authenticated Kuma alert relay
+After=uptime-kuma.service kuma-alerts-network.service
+BindsTo=uptime-kuma.service kuma-alerts-network.service
+PartOf=uptime-kuma.service
+
+[Service]
+NetworkNamespacePath=/run/kuma-alerts-network/netns
+DynamicUser=yes
+LoadCredential=kuma-alerts:/etc/kuma-alerts/apprise-password
+ExecStart=/usr/bin/python3 -IB /usr/local/libexec/kuma-alerts.py
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+LimitCORE=0
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=uptime-kuma.service

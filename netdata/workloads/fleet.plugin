@@ -1,0 +1,69 @@
+#!/usr/bin/python3 -I
+"""Netdata plugins.d reader. No access to workload sockets or credentials."""
+import json
+import os
+from pathlib import Path
+import re
+import socket
+import stat
+import time
+
+PATH = Path('/run/netdata-workload/metrics.json')
+COUNTERS = {'cpu_usec': 'microseconds/s', 'requests': 'requests/s', 'errors': 'errors/s', 'traffic': 'bytes/s',
+            'responses': 'responses/s', 'duration': 'microseconds/s'}
+UNITS = {'memory_bytes': 'bytes', 'tasks': 'tasks', 'latency': 'microseconds', 'memory': 'bytes', 'reload_time': 'seconds'}
+
+
+def read():
+    with os.fdopen(os.open(PATH, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)) as f:
+        st = os.fstat(f.fileno())
+        if not stat.S_ISREG(st.st_mode) or st.st_size > 16384 or st.st_mode & 0o027:
+            raise ValueError('untrusted snapshot')
+        data = json.load(f)
+    if data['host'] != socket.gethostname().split('.')[0].lower() or not 0 <= time.time() - data['epoch'] <= 75:
+        raise ValueError('wrong or stale snapshot')
+    charts = data['charts']
+    if not isinstance(charts, dict) or not 1 <= len(charts) <= 24 or 'collector' in charts:
+        raise ValueError('invalid charts')
+    for name, fields in charts.items():
+        if not isinstance(fields, dict) or not 1 <= len(fields) <= 32:
+            raise ValueError('invalid dimensions')
+        if any(not re.fullmatch('[a-z0-9_]{1,48}', k) for k in [name, *fields]):
+            raise ValueError('invalid labels')
+        if any(type(x) is not int or abs(x) >= 2**63 for x in fields.values()):
+            raise ValueError('invalid value')
+    return charts
+
+
+def emit(charts):
+    for name, fields in charts.items():
+        unit = COUNTERS.get(name, UNITS.get(name, 'count'))
+        algorithm = 'incremental' if name in COUNTERS else 'absolute'
+        print(f"CHART fleet.{name} '' 'Fleet {name}' '{unit}' workloads fleet.{name} line 90000 30")
+        for key in fields:
+            print(f"DIMENSION {key} '' {algorithm} 1 1")
+        print('BEGIN fleet.' + name)
+        for key, value in fields.items():
+            print(f'SET {key} = {value}')
+        print('END', flush=True)
+
+
+def latency(current, prior):
+    if 'responses' in current and 'responses' in prior:
+        count = sum(current['responses'].values()) - sum(prior['responses'].values())
+        elapsed = current['duration']['microseconds'] - prior['duration']['microseconds']
+        if count > 0 and elapsed >= 0 and current.get('reload_time') == prior.get('reload_time'):
+            current['latency'] = {'mean': elapsed // count}
+
+
+if __name__ == '__main__':
+    previous = {}
+    while True:
+        try:
+            sample = read()
+            latency(sample, previous)
+        except (OSError, ValueError, TypeError, KeyError, OverflowError):
+            sample = {}
+        previous = sample
+        emit({'collector': {'fresh': int(bool(sample))}, **sample})
+        time.sleep(30)

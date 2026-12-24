@@ -1,10 +1,11 @@
-"""W-022 inactive pairing only. Use only after both edge admissions."""
+"""Monitoring credential pairing. Use only after both edge admissions."""
 import os
 import re
 import secrets
 import stat
 
 ACCOUNT = b"monitoring-supervision"
+KUMA = b"kuma-weekly"
 
 
 def require(value):
@@ -19,21 +20,31 @@ def metadata(path, mode, gid, directory=False):
     require(not {"system.posix_acl_access", "system.posix_acl_default"} & set(os.listxattr(path)))
 
 
-def validate(line):
-    require(re.fullmatch(ACCOUNT + rb" \$2b\$12\$[./A-Za-z0-9]{53}\n", line))
+def validate(line, account=ACCOUNT):
+    require(account in (ACCOUNT, KUMA))
+    require(re.fullmatch(account + rb" \$2b\$12\$[./A-Za-z0-9]{53}\n", line))
 
 
-def sender_stage(etc):
+def sender_stage(etc, account=ACCOUNT):
     import bcrypt
     gid = os.getegid()
     parent = etc.lstat()
     require(stat.S_ISDIR(parent.st_mode) and parent.st_uid == os.geteuid()
             and not parent.st_mode & 0o022 and "system.posix_acl_default" not in os.listxattr(etc))
+    require(account in (ACCOUNT, KUMA))
+    password = secrets.token_urlsafe(36).encode("ascii")
     private = etc / "operation-supervision"
+    if account == KUMA:
+        metadata(private, 0o700, gid, True)
+        peer = private / "apprise-password"
+        metadata(peer, 0o400, gid)
+        existing = peer.read_bytes()
+        require(re.fullmatch(rb"[!-~]{24,72}", existing))
+        require(not secrets.compare_digest(password, existing))
+        private = etc / "kuma-release-check"
     private.mkdir(mode=0o700)
     metadata(private, 0o700, gid, True)
     path = private / "apprise-password"
-    password = secrets.token_urlsafe(36).encode("ascii")
     digest = bcrypt.hashpw(password, bcrypt.gensalt(rounds=12))
     with path.open("xb") as out:
         os.fchmod(out.fileno(), 0o400)
@@ -48,28 +59,30 @@ def sender_stage(etc):
         finally:
             os.close(fd)
     require(bcrypt.checkpw(path.read_bytes(), digest))
-    return ACCOUNT + b" " + digest + b"\n"
+    return account + b" " + digest + b"\n"
 
 
-def issue(etc):
+def issue(etc, account=ACCOUNT):
     import bcrypt
-    line = sender_stage(etc)
-    validate(line)
-    require(bcrypt.checkpw((etc / "operation-supervision/apprise-password").read_bytes(),
+    line = sender_stage(etc, account)
+    validate(line, account)
+    folder = "kuma-release-check" if account == KUMA else "operation-supervision"
+    require(bcrypt.checkpw((etc / folder / "apprise-password").read_bytes(),
                            line.split()[1]))
     return line * 2
 
 
-def transfer(data, received, retained):
-    require(len(data) == 168 and secrets.compare_digest(data[:84], data[84:]))
-    validate(data[:84])
+def transfer(data, received, retained, account=ACCOUNT):
+    size = len(account) + 62
+    require(len(data) == 2 * size and secrets.compare_digest(data[:size], data[size:]))
+    validate(data[:size], account)
     first, second = os.fstat(received), os.fstat(retained)
     require(stat.S_ISFIFO(first.st_mode) and stat.S_ISFIFO(second.st_mode)
             and not os.path.samestat(first, second))
-    require(os.write(received, data[:84]) == 84 and os.write(retained, data[84:]) == 84)
+    require(os.write(received, data[:size]) == size and os.write(retained, data[size:]) == size)
 
 
-def remote(boot):
+def remote(boot, account=ACCOUNT):
     import resource
     import socket
     import sys
@@ -81,7 +94,7 @@ def remote(boot):
     require(os.geteuid() == os.getegid() == 0)
     require(Path("/proc/sys/kernel/random/boot_id").read_text().strip() == boot)
     require(not os.isatty(1))
-    sys.stdout.buffer.write(issue(Path("/etc")))
+    sys.stdout.buffer.write(issue(Path("/etc"), account))
 
 
 def main():
@@ -96,7 +109,10 @@ def main():
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     parser = argparse.ArgumentParser()
     parser.add_argument("--stage", nargs=2, metavar=("REVIEWED_PAIR", "REVIEWED_OUTER"))
+    parser.add_argument("--kuma", action="store_true")
     args = parser.parse_args()
+    account = KUMA if args.kuma else ACCOUNT
+    scope = "kuma-credential-only" if args.kuma else "supervision-credential-only"
     here = Path(__file__).resolve()
     root = here.parents[3] / "homelab-server-configs"
     runner = root / "Nautobot/ansible/scripts/run-weekly-sender.py"
@@ -105,7 +121,7 @@ def main():
     files = [here, runner, outer, spec, root / "Caddy/scripts/weekly_credential.py",
              root / "Caddy/scripts/apply-serving-health-deployment.sh"]
     def identity():
-        return hashlib.sha256(b"supervision-pair-v1" + b"".join(
+        return hashlib.sha256(scope.encode() + b"".join(
             hashlib.sha256(f.read_bytes()).digest() for f in files)).hexdigest()
     digest = identity()
     if not args.stage:
@@ -113,7 +129,7 @@ def main():
         return
     require(args.stage == [digest, hashlib.sha256(outer.read_bytes()).hexdigest()])
     plan = yaml.safe_load(spec.read_bytes())
-    require(plan.get("scope") == "supervision-credential-only" and
+    require(plan.get("scope") == scope and
             plan.get("status") == "defined-unexecuted")
     ssh = ["/usr/bin/ssh", "-T", "-oBatchMode=yes", "-oStrictHostKeyChecking=yes",
            "-oUpdateHostKeys=no", "-oControlPath=none", "-oForwardAgent=no",
@@ -125,11 +141,11 @@ def main():
 
     def send(received, retained):
         require(identity() == digest)
-        program = source + f"\nremote({meta[1]!r})\n".encode()
+        program = source + f"\nremote({meta[1]!r}, {account!r})\n".encode()
         result = subprocess.run(ssh + ["sudo", "-n", "/usr/bin/python3", "-IB", "-"],
                                 input=program, capture_output=True, timeout=35)
         require(result.returncode == 0 and not result.stderr)
-        transfer(result.stdout, received, retained)
+        transfer(result.stdout, received, retained, account)
 
     env = {"HOME": str(Path.home()), "PATH": "/usr/bin:/bin", "SSH_AUTH_SOCK": os.environ["SSH_AUTH_SOCK"]}
     runpy.run_path(str(runner))["coordinate"](send, env=env)

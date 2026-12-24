@@ -40,3 +40,12 @@ Registration only. No activation, target inspection, send, consumed
 receipt reuse or historical operation replay. Hold on ambiguous identity
 or recovery evidence. Return integrity and rebuild results to W-039.
 Neither establishes downstream receipt. W-044 owns shared delivery evidence.
+
+## December 24 W-045 implementation
+
+Aaron requested scheduling, detection timing and recovery evidence. This
+supersedes registration only for W-045. Use a private Kuma Push monitor
+outside the Munin contact. Keep the public page and external heartbeat
+unchanged. Require a reviewed master stage and verified destination before
+activation. Time a controlled failure and recovery, then missed checks.
+Do not withdraw the production contact or presume delivery from HTTP.

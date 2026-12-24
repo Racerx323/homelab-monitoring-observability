@@ -284,7 +284,7 @@ def restore(stage, data):
     return 'contained' if entered else 'restored'
 
 
-def verify_added(before, current, archives, held, *, count=22):
+def verify_added(before, current, archives, held, *, count=22, family_count=17):
     def rows(value):
         result = {}
         for line in value.splitlines():
@@ -300,7 +300,7 @@ def verify_added(before, current, archives, held, *, count=22):
         if name == 'netdata' or name.startswith('netdata-'):
             family.append(name)
         expected[name, arch] = (version, 'hi ' if held and name in family else 'ii ')
-    require(len(family) == 17 and len(archives) == count and expected == rows(current), 'installed set drift')
+    require(len(family) == family_count and len(archives) == count and expected == rows(current), 'installed set drift')
     return family
 
 

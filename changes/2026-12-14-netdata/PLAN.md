@@ -36,6 +36,8 @@ Stop on drift, exposure, failed recovery or regression and use the guide's recov
 | AC-014 | Reconcile accepted hosts and evidence for any exclusions with inventory. |
 | AC-015 | Account for every finding and criterion in the ledger and result. |
 | AC-016 | Withdrawn by Aaron. [Native database collection cancelled](RESULT.md#w-049-cancellation). Excluded from pilot and fleet acceptance. |
+| AC-017 | Compare named Podman workloads, resource counters, state, health and freshness locally and on the Parent for each store owner. |
+| AC-018 | Verify per-proxy request rates, status, latency, upstream health, reload and runtime metrics on the Parent with private administration preserved. |
 
 ## Parent installation review
 
@@ -656,3 +658,18 @@ updates paused until holds are proven. Never interrupt dpkg at a deadline.
 If safe restoration cannot be verified, preserve staging and control
 records and transfer diagnosis to Aaron at the console. No retry,
 replacement package or broader repair falls within this operation.
+
+## December 24 expansion decision
+
+Aaron accepted the measured pilot with its recorded limits and provisionally
+approved expansion. Review seven continuous days of Parent memory as a
+follow-up. Keep AC-013, peer health, host capacity and per-host approvals.
+Pause further additions if memory pressure or service degradation appears.
+
+### December 24 enrollment timing
+
+Aaron chose earlier enrollment. Preserve earlier samples and restart
+the seven continuous days of memory observation after the final Parent
+restart. Update W-006 and the owned reminder from the observed restart.
+Keep the current review while no restart has occurred. This timing
+decision leaves host admission, package and HA controls in force.

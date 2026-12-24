@@ -1054,13 +1054,15 @@ HTTP job and exclusions were preserved. No diagnostic caller replay.
 | AC-007 | Loopback only and four LAN denials | Pass | [Child](#child-activation) |
 | AC-008 | One Parent and one pilot in both Room sessions | Pass | [Attended outcome](#w-041-attended-outcome) |
 | AC-009 | Five workload pairs and journal checks passed after the [initial failure](#child-activation) | Pass | [Attended outcome](#w-041-attended-outcome) |
-| AC-010 | Training completion unverified | Not tested | [Diagnostics](#parent-acceptance) |
-| AC-011 | Original day reviewed with gaps | Pending | [W-052](#w-052-december-20-reconciliation) |
-| AC-012 | Enrollment setup passed. Day-end owner evidence incomplete | Partial | [W-052](#w-052-december-20-reconciliation), [Pilot installation](#pilot-installation-attempt) and [receiver](#receiver-attempt) |
-| AC-013 | Stream interruption and backfill outstanding | Not tested | [Pilot](#pilot-installation-review) |
-| AC-014 | No accepted fleet wave | Not tested | [Foundation](#foundation) |
+| AC-010 | ML online and classifying. Training coverage under review | Partial | [Recovery](#ac-013-recovery) |
+| AC-011 | Corrected day and shorter baseline | Accepted with limits | [December 24 disposition](#december-24-pilot-disposition) |
+| AC-012 | Paired checks and all 288 scheduled Munin polls | Accepted with limits | [December 24 disposition](#december-24-pilot-disposition) |
+| AC-013 | Bounded interruption, automatic reconnect and sampled backfill | Passed | [Recovery](#ac-013-recovery) |
+| AC-014 | Five Agents live. Remaining inventory review pending | Partial | [Wave](#december-24-agent-upgrade) |
 | AC-015 | Record reconciled. Final review pending | Not tested | [Ledger](WORK.md#tasks-and-findings) |
 | AC-016 | Native PostgreSQL and Redis monitoring cancelled by Aaron | Withdrawn | [Decision](#w-049-cancellation) |
+| AC-017 | Nine containers on three stores. [Parent alarms verified](#december-24-silent-alert-verification). Cloud zero dimensions incomplete | Partial | [Deployment](#december-24-agent-upgrade) |
+| AC-018 | Both proxy streams and charts verified through role changes | Passed | [Proxy acceptance](#december-24-proxy-acceptance) |
 
 ## Fresh installation and reproducibility
 
@@ -1640,3 +1642,586 @@ considering any per-host access. Preserve Cloud, authenticated fallback,
 Doppler custody, current ingress restrictions and cost. No deployment
 authority. AC-010 training, AC-013 interruption and expansion remain
 separate. Do not repeat the day automatically.
+
+## December 24 pilot disposition
+
+Aaron accepted the measured December 19–20 pilot with explicit limits on
+AC-011 and AC-012. Keep the 8 h 25 min pre-install baseline and corrected
+24-hour observation. Neither a matched baseline nor historical latency by
+IP family exists. Five-minute means cannot establish short peaks or
+continuous throttle state. Do not repeat the day or extrapolate fleet cost.
+
+The two retained master update logs cover 288 distinct five-minute polls
+ending after 15:10 CST December 19 through 15:10 December 20. Every Pi 4
+worker exited 0 without a signal. The 00:55 and 01:00 polls bracketed the
+00:57:38 node stop and start at log rotation. The installed postrotate
+action requests a restart. This establishes polling continuity at scheduled
+resolution. The journal cannot independently identify who invoked the restart.
+
+W-006 still applies. Cloud returned 114 hourly Parent service anonymous
+memory means through December 24 at 09:00 CST. Peak 616.25 MiB. The
+December 22 restart breaks trend continuity. The first complete hour
+starting at 15:00 CST after restart ended at 286.06 MiB. The last mean
+was 463.26 MiB. Available RAM at readback exceeded 14 GiB and the current
+service reported no OOM events. Review stabilization against retention
+before adding peers. Preserve the private Monitoring series
+`netdata-w053-20261224/hourly.txt` until that review and authorized retirement.
+No rollout or reboot approved.
+
+## December 24 expansion decision
+
+Aaron moved the memory review to follow-up. Cloud showed 466.26 to
+468.39 MiB in five ten-minute means ending at 09:50 CST for J1-SVMF
+`systemd.service.memory.ram.usage`, instance `systemd_netdata.mem`,
+dimension `anon`. Host MemAvailable was 15,336,128 KiB and the service
+reported zero OOM events. The service started December 22 at 14:29 CST.
+These readings establish headroom only.
+
+At December 29 16:15 CST compare 168 complete hourly intervals starting
+December 22 at 15:00 CST with effective retention, cache, peer changes,
+available RAM, swap and OOM counters. Verify uptime and service continuity.
+Split at restarts and report missing samples. Investigate sustained growth
+or pressure before proceeding further. No new collector or enrollment.
+
+W-028 verified a single enabled occurrence for 22:15 UTC in both lists.
+Monitoring retains the saved definition under netdata-w053-20261224
+as w006-checkin.json through delivery review and authorized retirement.
+The reminder does not start Codex.
+
+## December 24 workload samples
+
+W-057 and W-058. Read-only collection under the existing owners found
+three svmf, one Pi 3 and five Pi 4 containers. All nine returned CPU,
+memory and task counters from matching cgroups. No missing or unmapped
+containers in those stores. Both proxies returned native HTTP, upstream,
+reload and runtime metrics without exposing another listener. Monitoring
+retains the five portfolio-20261224-review .resources snapshots through
+host qualification. These samples establish source access only.
+[Host acceptance](../../netdata/workloads/README.md) still needs installed
+service timing, restricted reader access, overhead, local charts and
+Parent parity. No stream interruption, new enrollment or workload change.
+
+## AC-013 readiness
+
+December 24. Pilot system.cpu reported a 4096-second span at one-second
+resolution. The Parent enables one hour of replication. These are bounds,
+not proof of contiguous samples. Monitoring retains the private
+portfolio-20261224-review admission log through AC-013 acceptance.
+
+For an attended pilot, first check the [authenticated peer](../../netdata/docs/OPERATIONS.md#verify-the-authenticated-stream)
+and capture aligned one-second samples on both hosts. Recheck retention,
+boot and service continuity. Qualify an automatically expiring interruption
+limited to the pilot and the Parent stream port on both configured families.
+Require independent expiry even if the controller disappears. Leave Agent,
+SSH, dashboard, workload and Munin traffic intact. Obtain scoped approval
+before interrupting anything.
+
+Proposed test window is 60 seconds of interruption and five minutes to
+reconnect and compare. Verify a real gap in Parent arrivals, uninterrupted
+Child collection, then compare the complete interval and both shoulders
+by timestamp and dimension without averaging. Confirm exactly one
+encrypted peer, unchanged identities, no duplicate points, normal Parent
+health and continuing model training. On drift or failed recovery remove
+only the owned interruption if still present, verify connectivity and
+stop expansion. Do not restart the RAM-backed Child or replay the test.
+
+## December 24 enrollment checks
+
+W-006. The isolated kernel test blocked only TCP 19999 to both Parent
+addresses. Port 19998 remained reachable. Both families were blocked
+at 58 seconds and reachable at 62 without cleanup. A first test could
+not inspect PID 1. The harness now compares its own namespaces before
+and after isolation. Native Pi 4 check-only validation passed with no
+table installed. All 150 one-second CPU points had values. Cloud showed
+both nodes but lacked the streaming function. Require a signed-in Parent
+view before any live interruption. No backfill claim.
+
+W-057 and W-058. Three native samples on each of five hosts completed
+in at most 1.018 seconds. The disposable Bookworm systemd test verified
+the proxy drop-in, read-only setgid handoff, two atomic writes, duplicate
+installation refusal, retention and removal. This did not run a real
+Agent. Verify reader discovery, timer cost, alerts and Parent parity
+under the approved node stages.
+
+| Prospective Child | Admission findings |
+| --- | --- |
+| Pi 3 | Trixie, constrained profile, stable route sources. No configured Netdata candidate. Check live memory and storage limits. |
+| Preferred proxy | Bookworm, IPv6 source was the floating .56 VIP. Do not use that identity for streaming. |
+| Standby proxy | Bookworm, currently uses its own .54 address. Verify source stability through role changes on both nodes. |
+
+Both proxies offer a different distribution package. Both reported
+failed certificate expiry checks tracked by Caddy W-024. Caddy and
+Keepalived remained active. No occupied Agent ports on the three hosts.
+Direct signature checking reported a second unknown signer alongside
+a valid pinned signature. Isolated APT using the scoped key accepted
+both upstream indexes. All six ARM64 root hashes matched 2.13.0.
+Complete per-host dependency simulation, archive verification and
+admission before changing packages. Never replay the Pi 4 installer.
+
+Monitoring retains fleet-20261224-next expiry2, pilotvalidate, measure,
+host cost and route summaries, insttest, instfinal, signed and aptiso receipts
+through rollout review.
+
+The service now defaults to an unconfigured account. An explicit drop-in
+and a matching effective owner are required. The final isolated install
+and recovery test passed again after that change. Workload and renderer
+tests passed. The workspace verifier covered 19 of 24 files across this
+review. Native nft check-only validation, systemd verification, sender
+registry tests, isolated Caddy and candidate policy covered the five
+omitted formats. No live stream operation or installation started.
+
+## AC-013 recovery
+
+December 24, 2026, CST. Aaron authorized one attended Pi 4 interruption.
+The authenticated Parent showed one matching TLS peer. Both clocks were
+synchronized. The initial 30 seconds matched across 120 CPU values.
+
+At 13:15:17 the Pi 4 filter interrupted only the Parent stream for 60
+seconds. Both address families recorded rejects. The Child lost its
+socket and 21 of 26 live samples lacked Child user CPU. The filter
+expired independently. The same Child reconnected over TLS at 13:16:26,
+nine seconds after expiry. Replication returned to 100%. Both boots and
+Agent invocations stayed unchanged. Only the matching temporary table
+was removed and its absence verified. This approval is consumed.
+
+The Parent returned all 100 one-second timestamps spanning the gap.
+All 400 comparisons for user, system, softirq and iowait matched within
+0.005 percentage points. This verifies sampled backfill. Live latency
+and other dimensions were outside the comparison.
+
+ML was online before and after. Trained dimensions fell from 3,224 to
+2,451, 2,400 and 2,292 at 22, 43 and 154 seconds after reconnect.
+No warning or critical alert was raised at the final room check.
+W-006 will compare training coverage and eligible dimensions during
+the December 29 memory review. The cause of the count change is unknown.
+
+Monitoring retains the private fleet-20261224-next admission, filter,
+cleanup, CPU and ac013-verified records through rollout review and
+authorized retirement. No Agent installation or restart occurred.
+
+## First workload deployment
+
+December 24, 2026. Automatic review stopped the first request before
+execution. Aaron then approved both named installations. Monitoring
+installed J1-SVMF first and checked advancing Parent charts before
+installing j2-svpi4mf. Each host passed the boot and Agent invocation
+checks, file verification and first sample before timer enablement.
+The root and Nautobot writers published 0640 snapshots for netdata.
+The reader could read but could not write the file. Neither Agent
+restarted. The existing stream and Munin nodes remained active.
+
+| Host | Running containers | Completed snapshots observed | Parent charts |
+| --- | --- | --- | --- |
+| J1-SVMF | API, sidecar and Mailrise | 18 | 8 |
+| j2-svpi4mf | Redis, PostgreSQL, web, worker and scheduler | 16 | 10 |
+
+Both timers were active and enabled. No missing or unmapped names.
+The first Pi 4 Cloud query ended before the first retained interval.
+A later query showed all five workloads. A remote filter quoting error
+was corrected by parsing loopback output locally. At 13:40 CST all 36
+returned Pi 4 dimensions agreed with the local charts within 0.001%.
+Cloud omitted 36 zero dimensions. Those lack independent readback.
+No warning or critical alert was raised in the room at review. This
+does not prove alert delivery or coverage for missing workloads.
+Anomaly classification continued on both nodes. W-006 retains training
+coverage and the memory review. Aaron chose earlier enrollment. Rebase
+the observation after the final Parent restart. No restart occurred here.
+
+## Remaining Child package review
+
+December 24. The initial request for a gzip index failed. The signed
+release lists XZ. Verified both XZ and expanded indexes. APT selected
+2.13.1 dependencies against the 2.13.0 roots. A private family preference
+resolved the mismatch. Empty-cache no-download checks failed, including
+a repeated check where the command still specified no-download.
+After reviewing the full command, separated the dependency projection
+from the cache check. All 46 distinct downloads matched expected sizes
+and hashes. Each host then verified its own files and produced the same
+ordered install and configure actions offline as in its projection.
+
+| Host | Version | New packages | Archive bytes | Upgrades or removals |
+| --- | --- | ---: | ---: | ---: |
+| j2-svpi3bmf | 2.13.0 | 24 | 175651994 | 0 |
+| j1-svpihole0 | 2.13.0 | 22 | 174915098 | 0 |
+| j1-svpihole00 | 2.13.0 | 22 | 174915098 | 0 |
+
+Only disposable staging changed on these hosts. Pi 3 had 551 MiB
+available, 7 MiB swap used, zero kernel OOM kills and no Kuma cgroup
+OOM events. Memory PSI was absent. Compare swap deltas, cgroup events,
+available memory and Kuma latency before and during installation.
+The package scripts can grant plugin capabilities, add group memberships
+and request Agent startup. The pilot caller enforces Pi 4 transport and
+a 3 GiB admission floor. Preserve it. W-007 needs a Pi 3 caller using
+the shared guarded tasks, constrained history, admission controls,
+recovery and scoped approval. No package install or peer change here.
+
+W-058. The preferred proxy selects the floating IPv6 address. Both
+IPv4 sources already carry dashboard traffic and the renderer rejects
+overlap. Qualify a destination-specific preferred source for the Parent
+ULA on each proxy with Network, following the
+[previous route work](../../../homelab-network/host-network/nautobot/HISTORY.md).
+Keep the verified TLS hostname. Verify actual socket selection across
+roles, fallback behavior and DNS and Caddy continuity. No route change
+or VIP transfer occurred. Never replay the Nautobot operation.
+
+Monitoring retains the netdata-workloads-20261224 admission, deployment,
+chart, package and simulation receipts through fleet acceptance and
+authorized retirement. The 55 Netdata tests and localhost Ansible
+syntax and foundation checks passed.
+
+## Pi 3 masked installation
+
+December 24, 2026. W-007. The separate Pi 3 entry point uses the shared
+package window and foundation selection. The Pi 4 entry point retains
+its own identity and package checks. Only the new host receives the
+private version preference. The controller binds the staged inputs,
+offline actions and package checksums. The Agent and both updater
+units must remain masked through configuration.
+
+The 55 Netdata tests and playbook syntax passed. The target verified the
+staged archives and recorded its original package inventory and control
+state. Admission observed more than 535 MiB available, stable Kuma
+invocation, HTTP 302, no new swap-out or OOM kills and over 22 GiB free.
+Monitoring owns netdata-workloads-20261224/pi3 through acceptance and
+authorized retirement. Keep the temporary target stage only through
+verification or unresolved recovery. The install stage excludes activation.
+
+Aaron approved one masked installation on j2-svpi3bmf. The approved
+play consumed that authorization. The offline simulation matched all
+48 ordered actions. The original play returned 2 on the post-install
+swap check. The recovery block restored both APT timers after verifying
+holds. No second installation ran.
+
+Independent readback compared the installed inventory with the pre-change
+copy. All 24 additions matched, with no upgrades or removals. All 17
+Netdata packages were held. The Agent and both updater units remained
+masked and inactive. File ownership, protected configuration hashes,
+temporary policy removal and the package audit passed. The first manual
+readback failed in local shell quoting. The replacement read-only check
+verified the package state without invoking the installer.
+
+Aaron accepted transient installation memory spikes. The original check
+compared the entire transaction with the admission counter. The revised
+check records installation swap-out separately and retains the OOM,
+Kuma continuity and post-installation stability checks. The original
+executed inputs and outcome remain in the private review.
+
+The swap-out counter increased from 24,538 to 39,743 pages during the
+transaction, about 59.4 MiB of cumulative writes. Six samples across
+303 seconds after timer restoration showed no further increase. No
+kernel or Kuma OOM kills occurred. The boot and Kuma invocation were
+unchanged, HTTP returned 302 and Munin remained active. The last check
+reported 557 MiB available and 30 MiB swap occupied. Repeated control
+and package checks matched. Accept the masked installation under the
+revised transient-spike decision. Runtime capacity remains untested.
+
+Cleanup initially stopped on an APT-owned auxiliary directory. Verified
+both APT-owned directories were empty, matched the review, state and
+archive hashes, then removed only the temporary host stage. The maintained
+revision passed 57 local tests and playbook syntax validation. No replay,
+activation, Parent change or reminder change occurred.
+
+## December 24 Agent upgrade
+
+Aaron approved one attended wave. W-007 upgraded J1-SVMF, j2-svpi4mf
+and j2-svpi3bmf in that order. Each host passed its own simulation
+and installed 17 upgrades plus netdata-ip-intel-data, with no removals.
+The initial selection missed the charts.d and python.d change from all
+to arm64. Reconciled both architectures and the new DEM dependency with
+signed indexes. The first no-download simulation lacked the APT cache
+filenames. Verified canonical cache names and the full offline delta
+before stopping any Agent. The 2.13.0 and 2.13.1 upstream cgroup source
+files matched byte for byte. Historical installers still describe the
+older closure. Refresh and requalify them before a fresh installation.
+
+Each host restored its cold archive into private scratch, compared
+content and checked the available SQLite databases. No downgrade ran.
+The package preset reported a masked unit during each controlled stop.
+Verified all three Agents enabled and running afterward, 18 holds each,
+updaters still masked, APT timers active and clean package audits.
+The Parent receiver matched its prior render before adding only the
+Pi 3 peer. Both HTTPS front doors returned 200. The first Pi 4 store
+read failed in the login directory. Rechecking from the filesystem root
+confirmed all five containers. The pilot returned to Cloud after a
+transient stale reading.
+
+Pi 3 verified the Parent TLS chain over both families. The first
+listener query ran before startup completed. Without another start,
+the Child exposed only the two loopback listeners and connected via
+its permanent IPv6 address. All three nodes reported 2.13.1 in the
+intended Cloud Room. At 14:26 CST the ten returned Kuma dimensions
+across six charts matched local values within 0.001%. Cloud omitted
+zero dimensions. No raised warning or critical alerts were observed.
+This did not test notification delivery or HA changes.
+
+The Parent restarted at 14:17:43 CST. W-006 compares 168 complete
+hours from December 24 at 15:00 CST through December 31 at 15:00 CST.
+The December 31 15:15 CST reminder was verified in both lists before
+retiring the unchanged December 29 entry. The bounded list includes
+occurrences in addition to the saved fields. Confirmed the single
+expected occurrence and nine occupied slots after retirement.
+Aaron resumes Codex without console access. Review promptly if missed.
+
+Monitoring retains netdata-workloads-20261224/upgrade privately for
+package, peer, chart, recovery and W-006 evidence, including the new
+w006-checkin.json. All three temporary host stages were retired.
+Each host retains its private pre-upgrade archive under
+/var/backups/netdata-20261224-pre-2.13.1 until recovery review and
+authorized retirement. Do not replay this wave.
+
+The Pi 3 recorded about 19.5 MiB of additional system swap-out during
+activation and cleanup. The counter then stayed flat from 14:27:57
+through 14:28:55. At the last sample 474 MiB remained available.
+Kuma returned HTTP 302 in under 4 ms with no service restart or OOM.
+Memory PSI was unavailable. W-006 will compare swap and service trends.
+W-059 tracks held-version visibility. No new update scheduler was deployed.
+
+The 57 Netdata and seven portfolio tests, localhost foundation check,
+Markdown checks, portfolio audit and private evidence audit passed.
+The focused test invocation needed the tests directory on the import
+path. All 11 focused checks then passed.
+
+## December 24 held release and health checks
+
+W-059. APT-only coverage was insufficient. The Pi 3 returned its installed
+version with no Netdata index. The first admission confused an idle
+shutdown helper with package activity. After checking locks and services,
+one approved signed source refresh passed. GPG initialized an incidental
+root keybox and trust database. Retain them. A truncated output pipe
+returned 141 after hold and boot checks. Independent readback confirmed
+Kuma, Agent and 18 holds. All three trusted stable candidates and installed
+versions matched 2.13.1. Cloud reported all three reachable.
+
+Aaron approved the [workstation timer and attended command](../../netdata/docs/OPERATIONS.md#held-agent-maintenance).
+The timer was enabled and active. First catch-up eligibility December 24
+at 15:15 CST. One labeled test returned 200 and Aaron confirmed all intended
+destinations. The 60 Netdata tests passed including suppression, recovery,
+cancellation and stopping on failure. Verify the first scheduled result,
+then qualify a separately reviewed patch with restored holds and streams.
+No package transaction or Agent restart occurred during this check.
+
+W-057. Installed [silent rules](../../netdata/workloads/README.md#parent-health)
+on J1-SVMF under scoped approval. Reloaded health only. All six missing
+and freshness instances reached clear with zero missing and fresh one.
+The Agent PID and both streams persisted. A dump command did not produce
+parseable JSON. Native read-only health transitions supplied the evidence.
+Verify a missing transition and recovery separately. No paging claim.
+
+W-058. Both Caddy services and Keepalived were active. Each private socket
+reported seven healthy upstreams and zero unhealthy. Preferred still selected
+the floating address ending in 56, standby selected 54. Neither has an
+Agent installed. Default Debian APT offered 1.37.1. Qualify stable source
+selection through failover and signed package projections before enrollment.
+Continue fail-forward and review resources on schedule.
+
+Monitoring retains fleet-followup-20261224 privately through the first
+patch and workload acceptance. No independent host effects are authorized
+by this record.
+
+### W-058 source qualification
+
+The default selection on the preferred proxy used the VIP even for TCP
+19999. Network found table and priority 19999 unused on both hosts.
+[Isolated routing check](../../../homelab-network/host-network/netdata/qualify-source.sh)
+uses a disposable network namespace to distinguish stream and backend
+traffic. The minimal image lacked the TCP name and the added socket probe
+reversed its address and port arguments. Numeric protocol 6 passed route
+lookups for both roles. Correcting the socket argument order verified both
+ports. TCP 19999 selected each permanent address before, during and after VIP loss. TCP 8443 retained the original selection with the VIP present.
+No live operation or successor is pending. Require real HA, fallback,
+TLS and persistence checks before acceptance.
+
+### W-059 scheduler admission
+
+December 24 at 15:15 CST. The first scheduled check failed before
+authentication. The user manager selected a different SSH identity.
+All three samples failed. The relay command returned SSH 255. A hostname
+check under the same manager failed public-key authentication. The
+manager preview failed for all three hosts and the same preview with the
+working shell agent passed for all three. Disabled the timer under the
+approved failure plan. Preserved pending.json and the failed journal under
+fleet-followup-20261224. No retry of the notification. Require scoped
+identity binding, successful manager execution and timer readback.
+The local binding test passed with an isolated Unix socket after the
+sandbox denied socket creation.
+
+Aaron approved the scoped SSH correction. The workstation now pins the
+verified public identity and refreshes a user-only runtime link from
+interactive Bash. No private key was copied. A fresh manager preview
+and actual service execution both found all three releases current.
+The old failed record remains archived. No pending record or replay.
+A second truncated display triggered the timer disable trap after the
+successful service run. Rechecked the journal and restored the timer
+without repeating the service. Full readback confirmed active and enabled.
+For future checks retain full output before limiting its display.
+After WSL restarts open Bash with the reviewed key loaded. Check Monday
+December 28 at 09:15 CST or next waking catch-up. If missed, inspect the
+user journal and agent before relying on release coverage.
+
+The final suite passed 61 Netdata tests and two relay tests. The binding
+and service fix also passed native SSH and systemd checks. The Vexp review
+omitted systemd units, the alert configuration and inactive Caddy YAML.
+Separate systemd, live health and Caddy policy checks covered those
+formats. Kuma unit verification excluded the absent workstation dependency.
+Production relay activation remains open.
+
+### December 24 follow-up admission
+
+The fresh W-059 command again found no newer candidate on any enrolled
+host. W-057 recorded only initialization and clear transitions. No actual
+outage occurred. The live W-058 route check still selected the floating
+source on the preferred proxy. Keep the two proxy packages and route
+changes out of the Caddy credential transaction.
+
+### December 24 silent alert verification
+
+The [attended test](../../netdata/workloads/verify_transitions.py)
+on J1-SVMF verified both streams and six clear rules. With automatic
+timer restoration armed, one extra expected name was absent from the
+real store. No container stopped. The missing alarm was observed
+critical 37 seconds after baseline and the stale alarm at 127 seconds.
+The timer resumed, the guard retired and all six were clear on a fresh
+sample at 157 seconds. These are observation bounds. No alert was sent.
+Retain the test interval in monitoring history. This proves the Parent
+rules, not Child-specific failure injection or omitted Cloud dimensions.
+
+### W-058 live source review
+
+On December 24 the standby and then primary temporarily selected
+permanent IPv6 sources for Parent TCP 19999. Actual socket checks on
+the primary changed from the VIP to its permanent address and back
+after removal. The standby stayed on its permanent address. TCP 8443
+was unchanged. Both checks removed their exact additions. All twelve
+independent DNS and HTTPS probes passed and all four VIPs remained on
+the primary. No failover, package installation or Parent change.
+
+The first projection stopped at shell parsing. Corrected private
+simulations on both Bookworm hosts matched all 18 verified 2.13.1
+archives, five Debian dependencies and the same 46 install and configure
+actions. Zero upgrades or removals. The older 22-package projection
+is superseded. The existing Pi 3 installer binds another host and
+release. Its package verifier expects 17 family members. Keep those
+limits for that operation. Qualify the proxy-specific 18-member
+transaction, persistent routing, IPv4 denial and separate peer admission
+before the [attended HA handoff](../../../homelab-network/host-network/netdata/README.md#dedicated-attended-handoff).
+Aaron requested preparation only for the handoff. Monitoring retains
+fleet-continued-20261224 through acceptance and recovery review.
+
+The cross-repository completion helper covered 32 of the initial 46
+paths. Remaining configuration and manifest checks used the Caddy
+policies, host profile, sender registry and paired readbacks directly.
+The sender unit tests, workload tests and fleet sender tests passed.
+
+### December 24 persistent source policy
+
+Aaron approved the persistent helper and unit. The first disconnected
+test exposed iproute2 rendering TCP as ipproto-6. After accepting that
+equivalent spelling both isolated roles passed start, duplicate rejection,
+VIP loss and return, and matching removal. Deployed on standby then
+primary. Both passed stop, removal, start, enabled state, socket selection
+and subsequent independent readback. DNS, HTTPS and TCP 8443 retained
+normal behavior. No reboot or real HA handoff was performed. Retain
+fleet-mobile-20261224 under Monitoring through HA acceptance.
+
+The proxy caller uses distinct inventory keys and Bookworm 2.13.1.
+The common package verifier preserves the original 17-package default
+and takes an explicit 18 for proxies. Syntax and 61 Netdata tests passed.
+The pinned Netdata release signature and Packages digest matched. A
+second signature has no key in the selected keyring. The reviewed
+signer remains the authority. Require exact per-peer offline admission.
+
+The workspace completion helper recognized 12 of 19 files. Direct
+checks covered both route inputs, the Ansible syntax, and native Caddy
+parsing for the mobile fragments. Both named Netdata test files passed.
+The proxy credentials and archive caches remain owner-private for the
+pending masked installations. They are not live enrollment evidence.
+
+### December 24 proxy enrollment preparation
+
+Aaron approved masked installation, then a separate receiver restart,
+standby and primary enrollment, W-059 checks and a dedicated HA handoff.
+The previous package path does not cover receiver recovery. Check that
+the receiver refuses missing peers, a changed boot or changed files and
+restores a matched pair on restart failure before use. These checks
+cannot prove live reconnection. Require actual sockets and fresh charts.
+The active receiver files matched the two-peer rendering byte for byte.
+The four-peer rendering preserves dashboard access and adds only the
+two permanent proxy ULAs for streaming.
+
+### W-058 handoff reassessment
+
+[Caddy W-068](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-068-recurring-keepalived-parser-check)
+owns recurrence prevention independently of the accepted handoff.
+
+Both configurations matched the accepted artifacts and the linked
+release. Both processes remained active with their original service
+start times and default arguments. The unnecessary Keepalived parser
+invocation returned 143 twice, consistent with the documented self
+termination on these hosts. It supplied no acceptance evidence. Do not
+repeat it. A subsequent local here-document syntax error prevented the
+timer qualification command from launching. No watchdog or handoff
+was attempted by that command. Recheck timer absence before proceeding.
+
+The two preparation errors involved ad hoc checks outside the maintained
+observation path. Use the native service manager and the approved health
+probes in one maintained procedure. Rehearse the bounded baseline and
+an idempotent timer start against active Keepalived. Check both normal
+and transferred ownership decisions and failure handling before the
+attended stop. Only live operation can establish transition behavior.
+
+The native test timer started the already-running unit and systemd
+recorded successful deactivation of the transient service. The preferred
+primary retained PID 853. The verifier expected a different journal
+phrase and stopped before any transfer. Reuse the same-boot test
+record and original PID. Match the actual successful service exit,
+then complete the full baseline. Do not rearm the qualification timer.
+
+The baseline-only argument was not accepted by the Python entrypoint.
+No SSH call ran. Reconcile the exact argument binding and exercise
+the entrypoint through baseline, transfer and recovery decisions before
+live use. Preserve the no-replay limit and the single transfer.
+
+### December 24 proxy acceptance
+
+W-058 and AC-018 passed. Monitoring installed the 23 reviewed packages
+on standby then primary. The first archive extraction preserved numeric
+ownership. Reconciled staged inputs before entry and documented root
+extraction for replacements. Both simulations matched all 46 steps.
+Each masked installation passed the five-minute checks, timer restoration,
+18 holds and independent service checks. Both new signed indexes were
+refreshed separately without list cleanup. No workload restart was needed.
+
+J1-SVMF restarted Netdata at 17:02:24 CST after matching the private
+backup. Both prior streams and six alarms recovered. Enrolled pihole00
+then pihole0. Verified each private Caddy reader, TLS, permanent stream
+source, loopback-only Child listeners, resource headroom and updater
+masks. The Parent had four streams and twelve clear silent alarms.
+Cloud reported five reachable nodes and both proxies had request,
+response class, mean latency, upstream, reload, runtime, memory and
+freshness data during the handoff. Aggregated data cannot rule out
+sub-sample interruptions. The role change did not exercise a broken
+upstream or a failed Caddy reload.
+
+Aaron attended. The [Network procedure](../../../homelab-network/host-network/netdata/README.md)
+verified the armed independent start timer before stopping primary
+Keepalived. All four VIPs moved to standby around 17:13:58 CST and
+returned to primary around 17:15:13 CST. Verified stable observations
+for at least one minute on each side, coupled ownership, unchanged
+backend selection by role, DNS, HTTPS, both permanent sources and
+timer retirement. Five queue deliveries and five Discord DNS markers
+were observed with no new pending, inflight or dead-letter residue.
+These counts do not establish receipt on every destination.
+
+W-059 verified 2.13.1 installed and current on all five nodes through
+the pinned weekly identity. The first scheduled result and an actual
+attended patch remain open. The initial sandbox suite lacked RPC,
+ACL and socket support. All 63 tests passed under native conditions.
+Monitoring retains fleet-mobile-20261224 for recovery, installation,
+health and reminder verification through the next patch and resource
+review. Both remote installer and reader stages were retired.
+
+W-006 now covers December 24 at 18:00 CST through December 31 at
+18:00 CST. The replacement 18:15 CST reminder passed full and bounded
+list checks. Retired only the matching 15:15 definition and verified
+nine occupied slots. Aaron resumes Codex without console access.
+Review retained measurements promptly if missed.

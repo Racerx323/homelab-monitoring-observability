@@ -120,6 +120,28 @@ on both ports. Verify the browser path through Caddy separately.
    backups, observation window, stop conditions and recovery for approval.
    Keep raw data private. Record approval and consumption before mutation.
 
+### Additional Child package selection
+
+When stable advances past the reviewed manifest, check every Netdata
+dependency against the selected Agent version. If APT mixes releases,
+copy the existing preferences into a private preferences directory and
+add the following stanza there, replacing VERSION with the reviewed
+manifest version. Preserve all other effective preferences.
+
+```text
+Package: netdata netdata-*
+Pin: version VERSION
+Pin-Priority: 990
+```
+
+Use the same private Dir::Etc::preferencesparts for policy, simulation
+and the reviewed installation. Never change the system default to
+resolve a simulation. Compare the projected changes with the exact
+offline run after verifying the full archive cache. An empty cache
+cannot establish offline readiness. Stop on any difference. Check
+for a newer required security release before using a retained version.
+See the [December 24 host results](../../changes/2026-12-14-netdata/RESULT.md#remaining-child-package-review).
+
 ### Native comparison for the first Parent installation
 
 Use a separately authorized inspection of svmf with temporary private
@@ -1014,6 +1036,13 @@ renewal through its [certificate procedure](../../../homelab-server-configs/Cadd
 and verify browser access separately. If the key is compromised, isolate
 access and coordinate revocation and replacement across wildcard consumers.
 
+APT manages the native packages. The [December 24 deployment](../../changes/2026-12-14-netdata/RESULT.md#december-24-agent-upgrade)
+holds all 18 Netdata packages between windows. Leave the vendor updater
+masked. Routine OS updates continue separately. Review changes in
+architecture and dependency count on every release. The 2.13.1 DEM
+plugin requires netdata-ip-intel-data. Earlier 17-package hold lists
+and first-install transactions require a fresh qualification before use.
+
 For upgrades, review release compatibility, refresh signed hashes and test
 the previous package and database recovery path. Release only owned holds
 inside the approved window. Upgrade Parent, pilot and remaining hosts in
@@ -1344,3 +1373,142 @@ copies. Preserve private logs, database, credentials and Cloud identity.
 A remote node may remain registered and offline. Reconcile it with the
 operator before retrying. Do not delete, reclaim, purge, alter other
 wildcard consumers or weaken TLS. Escalate suspected exposure promptly.
+
+### Constrained Kuma Child
+
+Use [the Pi 3 inventory](../ansible/kuma.ini) and
+[masked installation](../ansible/kuma.yaml) only for j2-svpi3bmf.
+The pilot installer remains specific to the Pi 4. Check the
+[admission record](../../changes/2026-12-14-netdata/RESULT.md#pi-3-masked-installation)
+before reusing the 2.13.0 selection. Review the package set, privileges
+and limits again after OS, workload or Agent changes.
+
+1. Follow the package selection procedure above. Bind the 24 verified
+   archives, 48 ordered actions, three roots, source files, rendered
+   Child configuration and trusted public CA in a private review.
+   Generate a unique stream credential. Keep the controller directory
+   private and each rendered file mode 0600.
+2. Verify hostname and host key. Capture the current boot. Use a new
+   root-only directory under /var/tmp. Verify the transferred archive
+   before unpacking. Check the staged helpers against the reviewed
+   sources before invoking kuma_child.py prepare with the admitted boot
+   and review digest. Keep the original package inventory off host.
+3. Attend one approved play. Before package entry require 256 MiB
+   available, 8 GiB free, temperature below 75°C, unchanged Kuma
+   invocation, no new swap-out or OOM and a responsive local endpoint.
+   The limits preserve room for Kuma and unpacking on this constrained
+   host. They do not establish capacity with the Agent running.
+   During package installation record swap-out growth separately.
+   Aaron accepts a transient installation spike. Require no OOM or
+   Kuma restart, unchanged capacity limits and no further swap-out
+   across the five-minute post-installation observation. Report any
+   threshold failure even when recovery succeeds.
+4. On interruption check the boot, package logs, control identities
+   and entry marker before recovery. Before entry restore only unchanged
+   controls. After entry never interrupt dpkg. Keep the masks and pause
+   updates until every family hold is verified. Preserve staging and
+   involve the console operator on drift or uncertain recovery.
+5. After restoration verify holds, masks, files, timers and Kuma again
+   after five minutes. Retain the private state and remove only verified
+   scratch. Review the complete Parent peer list separately before
+   enabling any stream. Never replay an existing operation.
+
+## Install masked proxy Children
+
+Use the [proxy inventory](../ansible/proxy.ini) with the
+[proxy play](../ansible/proxy.yaml) and an explicit single-host limit.
+Start with pihole00 when it is standby. Advance to pihole0 only after
+both peers and all four VIPs pass independent checks.
+
+1. Verify the [source policy](../../../homelab-network/host-network/netdata/README.md)
+   and assemble each [private review](../proxy_review.py). Check the
+   signed Bookworm index, 23 archives, 46 ordered actions, unique
+   credentials and CA. Preserve each reviewed digest separately.
+2. Bind the host key, hostname and current boot. Extract the reviewed
+   inputs as root with tar --no-same-owner in a new root-only directory
+   under /var/tmp. Otherwise tar can restore workstation numeric owners.
+   Check ownership and every file digest before invoking proxy_child.py
+   prepare with the boot and review digest. Verify the exact simulation.
+3. Apply the same interruption controls as for the Pi 3. Preserve masks,
+   verify 18 holds, remove the temporary startup denial and verify APT
+   timer restoration. Check at least 2 GiB available, 8 GiB free, below
+   75°C, unchanged service invocations and no OOM at both ends of the
+   five-minute observation. These proxy checks do not measure swap growth.
+4. Retain state privately and retire only matching installer files.
+   Keep the Agents masked until receiver enrollment. Check permanent
+   IPv6 sources, existing streams and dashboard isolation before the
+   [workload checks](../workloads/README.md) and dedicated HA handoff.
+
+## Held Agent maintenance
+
+On Aaron's workstation use `python3 -B netdata/fleet_upgrade.py` from
+Monitoring for a read-only comparison. Keep all holds and updater masks
+between releases. Update HOSTS and stream peer checks when enrolling hosts.
+Require Python 3 with python3-apt on each host and working batch SSH from
+the user service. After verifying host access, create the user-only
+~/.local/state/netdata-release directory with mode 0700. With only the
+reviewed SSH identity loaded, run
+`python3 -IB netdata/bind_release_agent.py --enroll` once. This records
+the public key without its comment. Source netdata/release-agent.bash at
+the end of interactive Bash startup after loading the key. This refreshes
+a private runtime socket link only for the pinned identity. After reboot
+open an interactive WSL Bash session and unlock that identity. Check the
+service journal after any missed run. Keep other user services unchanged.
+
+Install the matching netdata-release.service and
+netdata-release.timer under ~/.config/systemd/user and enable the timer.
+The service runs reviewed checkout code. Protect the checkout and SSH keys.
+
+Monday 09:15 America/Chicago starts the weekly check. The persistent timer
+also checks eligibility each waking hour for catch-up. WSL must be running.
+Read the user service journal if a host or J1-SVMF is unreachable.
+A missing or older than eight-day local index timestamp needs investigation.
+The timestamp measures local metadata change. A quiet upstream may have
+an unchanged index. Verify signed metadata before assuming a missed release.
+A failed fleet sample is reported once. The next successful weekly check
+reports recovery. A pending.json under ~/.local/state/netdata-release
+means delivery is uncertain. Reconcile the relay and recipients before
+promoting the matching pending record to last.json. Never resend blindly.
+
+### Attended patch upgrades
+
+1. Qualify a signed same-series patch against each host using the existing
+   package review. Stop on new dependencies, suite changes, mixed versions
+   or extra actions. Review the entire 18-package set per host. Stage a
+   new root-owned 0700 /var/tmp/nd-review.* directory per host. Include
+   upgrade_wave.py, parent_host.py, release_probe.py, the reviewed start
+   denial script named deny and the signed archives under cache only.
+2. Supply review JSON with kind held-patch, node, previous, target,
+   packages keyed by package name with SHA-256 values, files and config
+   digest maps including both configuration files, and delta containing
+   the exact simulated Inst and Conf lines. The private wave JSON contains
+   target and hosts in Parent, Pi 4, Pi 3, standby pihole00 and primary pihole0 order. Each host has stage and
+   review, the latter the exact UTF-8 text of the host review. Verify the
+   candidate and command against the independent maintenance record.
+3. Run `python3 -B netdata/fleet_upgrade.py WAVE REVIEWED_SHA256`
+   interactively under the approved maintenance window. Review the preview.
+   Enter cancels by default. APPLY consumes the wave before admission.
+   Each Agent stops for a cold archive and extraction check. APT timers
+   pause, startup is blocked and holds are restored after installation.
+   Confirm advancing Parent charts and workload health before continuing.
+4. On error stop, check the host, markers, timers, holds, policy and backup.
+   A lost SSH session leaves the operation uncertain. Preserve containment
+   after uncertain package entry. Follow the recovery review before any
+   restart or restoration. Rebase W-006 after the final Parent restart.
+   The patch path awaits its first real release qualification. Never reuse
+   the enrollment wave.
+
+### Proxy receiver enrollment
+
+For the initial two-proxy expansion only, compare both current Parent
+files byte for byte with the approved two-peer rendering. Back them up
+privately. Render four peers with the two permanent ULA sources and
+verify the existing keys and dashboard access remain unchanged.
+[The receiver helper](../proxy_receiver.py) expects the admitted boot,
+reviewed packet digest and a private JSON array on stdin containing the
+before and after file maps with base64 values. Bind the helper separately.
+It restarts Netdata and checks the two original streams. Never replay
+it against a four-peer receiver. Verify alarm recovery before activating
+each new Child and check HA via the Network procedure. Rebase W-006
+after a Parent restart. Verify the signed system APT index separately
+because offline installation uses temporary lists.

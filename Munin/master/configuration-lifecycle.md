@@ -60,3 +60,13 @@ actual CGI refresh and node restart/restoration, then seal deployment. Importing
 production does not deploy this candidate. Exact message approvals, genuine
 scheduled records, native scheduled polling/fresh graphs and delivered alerts
 remain independent acceptance gates.
+
+## Contact rebuild order
+
+Start inactive. Verify the nine origins, add ntpviz, then apply the
+later disabled registration. Compare unrelated contacts and defaults
+before publication. Bind the proof and marker to the final file identity.
+On interruption restore only matching inputs under the transaction lock.
+Stop on foreign drift. After release run both gate and observer as munin
+against reviewed pins before resuming scheduled checks. See
+[W-046](../../changes/2026-12-20-munin-contact-assurance/RESULT.md#w-046-rebuild-qualification).

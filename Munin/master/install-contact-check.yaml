@@ -1,0 +1,81 @@
+---
+- name: Install a new contact observer on the pinned master
+  hosts: all
+  gather_facts: false
+  become: true
+  vars:
+    checker: /usr/local/libexec/munin-contact-check.py
+    private_dir: /etc/munin-contact-check
+    unit: munin-contact-check
+    reviewed: "{{ playbook_dir }}/../scripts"
+    pins:
+      - "{{ lookup('file', playbook_dir + '/configs/munin.conf', rstrip=False) | hash('sha256') }}"
+      - "{{ lookup('file', reviewed + '/ntp_contact_gate.py', rstrip=False) | hash('sha256') }}"
+      - "{{ lookup('file', reviewed + '/ntp_mailrise.py', rstrip=False) | hash('sha256') }}"
+  tasks:
+    - name: Require the admitted master boot
+      ansible.builtin.shell: |
+        test "$(hostname -s)" = J1-SVMF && test "$(cat /proc/sys/kernel/random/boot_id)" = {{ admitted_boot | quote }}
+      changed_when: false
+    - name: Refuse occupied paths
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        get_checksum: false
+      register: existing
+      failed_when: existing.stat.exists
+      loop:
+        - "{{ private_dir }}"
+        - "{{ checker }}"
+        - /etc/systemd/system/munin-contact-check.timer
+        - /etc/systemd/system/munin-contact-check.service
+    - name: Check the binding without contacting Kuma
+      ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, munin, --, /usr/bin/python3, -IB, '-', "{{ pins[0] }}", "{{ pins[1] }}", "{{ pins[2] }}"]
+        stdin: "{{ lookup('file', reviewed + '/check_contact.py') }}"
+      changed_when: false
+    - name: Protect observer settings
+      ansible.builtin.file:
+        path: "{{ private_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+    - name: Bind accepted sources
+      ansible.builtin.copy:
+        content: |
+          CONFIG_SHA256={{ pins[0] }}
+          GATE_SHA256={{ pins[1] }}
+          HELPER_SHA256={{ pins[2] }}
+        dest: "{{ private_dir }}/binding"
+        mode: '0600'
+        owner: root
+        group: root
+    - name: Install only the push token
+      no_log: true
+      diff: false
+      ansible.builtin.copy:
+        src: "{{ lookup('env','HOME') }}/.local/share/munin-contact-check/push-token"
+        dest: "{{ private_dir }}/push-token"
+        mode: '0400'
+        owner: root
+        group: root
+    - name: Install the checker and its two units
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ item.dest }}"
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+        force: false
+      loop:
+        - {src: "{{ reviewed }}/check_contact.py", dest: "{{ checker }}", mode: '0755'}
+        - {src: munin-contact-check.service, dest: /etc/systemd/system/munin-contact-check.service, mode: '0644'}
+        - {src: munin-contact-check.timer, dest: /etc/systemd/system/munin-contact-check.timer, mode: '0644'}
+    - name: Validate the installed units
+      ansible.builtin.command: systemd-analyze verify /etc/systemd/system/munin-contact-check.service /etc/systemd/system/munin-contact-check.timer
+      changed_when: false
+    - name: Submit the first healthy check before timer activation
+      ansible.builtin.systemd_service:
+        name: munin-contact-check.service
+        daemon_reload: true
+        state: started

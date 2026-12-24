@@ -1,14 +1,14 @@
 ---
 # Candidate roots from signed stable Packages indexes. No deployment receipt.
-version: '2.13.0'
+version: '2.13.1'
 architecture: arm64
 signer: 6E155DC153906B73765A74A99DD4A74CECFA8F4F
 sha256:
   bookworm:
-    netdata: 760668d984ff60b3453acbdb57c4adcc5802e071baf8fc63270842b129d6924b
-    netdata-plugin-systemd-journal: 95051fb0f64d3f9cff770c942dac12ba8c00c4cc5e1b44a8e5a8c5a2d6cb3255
-    netdata-plugin-go: 6d19c4cb5c0c110012a0ae1923e548e1e7c0aa5812b4e6701a464cf1cc80fafb
+    netdata: bf080338328a58666be24819648fa02eb3dd8e58a4d6864c60cadfe7c09fabc8
+    netdata-plugin-systemd-journal: 07f0f7418962ca84ec9ca34da7201d80e336769228bc91e97bf28a8762a6a354
+    netdata-plugin-go: 09d36eb3926c93f78e562eccf538adeadbaaec85eb4f5837f5c653a4cefeeadc
   trixie:
-    netdata: a4621d618a5b9ddb6b4b45cbdad1ee6f76a6734e8085d9d834acddefe6281000
-    netdata-plugin-systemd-journal: 57aa206a028568a4cdbbeeab761ca28f97489cb7a2581a989534df7ffacfa491
-    netdata-plugin-go: 1b046c589ebad41c74eefd153fa81e83ef3c7c2fb0a989f75659722fa46d6b27
+    netdata: 7ed85a171bf2e7a1682d2ba3b5b39cde95d92b72e6036819819ce85397a54f92
+    netdata-plugin-systemd-journal: 7bb3b5d9d54103c2027d88687339df949277989af95cc34a659229e15d00cb34
+    netdata-plugin-go: 2d8f1cb3c6aea2ef25c5bdcf111dba1f1e2bca7a12445175c40d34b40697dcaf
