@@ -234,3 +234,8 @@ On interruption restore only matching inputs under the transaction lock.
 Stop on foreign drift. After release run both gate and observer as munin
 against reviewed pins before resuming scheduled checks. See
 [W-046](../../changes/2026-12-20-munin-contact-assurance/RESULT.md#w-046-rebuild-qualification).
+
+Complete the [replacement stage](../master/configuration-lifecycle.md#replacement-route-qualification)
+after the original ten routes. Review both include files before any
+publication. The accepted gate and observer reject an unexpected,
+missing or changed include. The one-use delivery procedure still applies.

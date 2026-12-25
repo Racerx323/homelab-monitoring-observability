@@ -1,4 +1,5 @@
 ---
+# Initial ten-route stage only. W-047 installs the include-aware reader and binding together.
 - name: Install a new contact observer on the pinned master
   hosts: all
   gather_facts: false

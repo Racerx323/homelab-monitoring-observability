@@ -1,0 +1,14 @@
+[Unit]
+Description=Netdata read-only Unbound statistics
+
+[Socket]
+ListenStream=/run/netdata-unbound.sock
+SocketUser=root
+SocketGroup=netdata
+SocketMode=0660
+Accept=yes
+MaxConnections=2
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

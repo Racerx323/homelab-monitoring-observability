@@ -57,6 +57,12 @@ class Fleet(unittest.TestCase):
             self.assertEqual(stream['ssl skip certificate verification'], 'no')
             self.assertEqual(stream['api key'], self.peer['key'])
             self.assertEqual('httpcheck.conf' in result, name == self.pilot)
+            self.assertEqual('unbound.conf' in result, name in ('pihole0', 'pihole00'))
+            if 'unbound.conf' in result:
+                job, = yaml.safe_load(result['unbound.conf'])['jobs']
+                self.assertEqual(job['address'], '/run/netdata-unbound.sock')
+                self.assertEqual(job['conf_path'], '')
+                self.assertIs(job['cumulative_stats'], True)
             if name == self.pilot:
                 job = yaml.safe_load(result['httpcheck.conf'])['jobs'][0]
                 self.assertEqual(job['url'], 'https://nautobot.local.theama.co/health/')

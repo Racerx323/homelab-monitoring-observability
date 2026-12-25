@@ -85,6 +85,18 @@ storage limits before selecting a future host. Record exclusions with evidence.
 
 ## Collection and privacy
 
+Every Parent and Child requires a [node integration review](OPERATIONS.md#node-integration-review)
+before installation, replacement or expansion. Identify every hardware and
+software integration supported by the selected Agent build. Reconcile
+existing nodes and repeat after device, workload or collector changes.
+Account for automatic collection, explicit configuration, unsupported
+components and approved exclusions. Preserve the restrictions below.
+
+Every node running Unbound must provide per-instance resolver statistics
+to Netdata. Require fresh query and cache counters locally and on the
+Parent. DNS reachability, Pi-hole metrics and Munin alone cannot verify
+Unbound coverage. Missing access or data leaves that requirement open.
+
 The fleet does not ingest StatsD. Disable the [independent StatsD
 collector](https://github.com/netdata/netdata/blob/v2.13.0/src/collectors/statsd.plugin/statsd.c#L2674)
 in every profile to keep TCP and UDP 8125 closed. Web listener settings

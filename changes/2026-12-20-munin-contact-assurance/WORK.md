@@ -2,6 +2,8 @@
 
 ## Current position
 
+December 25. [W-047 activated](RESULT.md#w-047-master-activation) with Aaron attending. Both scheduled checks and [delivery](RESULT.md#w-047-delivery-acceptance) passed.
+
 December 24. [W-045 passed locally and on one live read](RESULT.md#w-045-december-24-check).
 [Private monitor 29](RESULT.md#private-monitor-29) detected a bad binding and observer silence. Both recoveries reached Discord.
 
@@ -9,8 +11,7 @@ December 24. [W-045 passed locally and on one live read](RESULT.md#w-045-decembe
 
 ## Next action
 
-None for rebuild qualification. Refresh pins on an identity change and verify
-both the gate and observer. Notification W-039 retains listener evidence.
+None. W-047 complete. Requalify on a routing or include change. Do not replay activation or either delivery test.
 
 ## Tasks and findings
 
@@ -18,6 +19,13 @@ both the gate and observer. Notification W-039 retains listener evidence.
 | --- | --- | --- | --- |
 | W-045 | AC-001 | Resolved | [Observer and recovery](RESULT.md#private-monitor-29) verified on the master and Discord. W-046 owns rebuild continuity. |
 | W-046 | AC-002 | Resolved | [Rebuild and rollback](RESULT.md#w-046-rebuild-qualification) verified in isolation. |
+| W-047 | AC-003 | Resolved | Monitoring. [Live routing](RESULT.md#w-047-master-activation) and [both receipts](RESULT.md#w-047-delivery-acceptance) passed. |
+
+W-047. Monitoring, high. Earlier tests covered the ten active origins
+only. The network-disabled native limits test now checks replacement
+problem and recovery messages, unrelated exclusions and preservation of
+prior routes. Stop at local selection and message proof. Live activation
+requires separate review of the complete publication and recovery.
 
 Return each result to [Notification W-039](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md#contact-evidence)
 and keep unmet criteria open. No dependency on Pi-hole enrollment.
@@ -37,7 +45,7 @@ Munin. Stop before live publication or delivery.
   "project": "munin-contact-assurance",
   "owner": "homelab-monitoring-observability",
   "status": "resolved",
-  "last_reconciled": "2026-12-24",
+  "last_reconciled": "2026-12-25",
   "next_action": null,
   "blocked_by": [],
   "decisions": [],
@@ -67,3 +75,22 @@ monitor 29, separate bad-pin test, timed silence under 22 minutes and
 scheduled restoration. Master installation consumed. Retain the local
 owner-only monitor token under ~/.local/share/munin-contact-check for
 rebuild or authorized rotation. Keep the new monitor off the public page.
+
+### W-047 qualification reassessment
+
+The native limits run passed with the main file unchanged. The binding
+image lacks patch and the initial disposable two-link setup failed
+before admission. Keep patching on the workstation. Check both file
+identities in the isolated filesystem before exercising the real
+transition and failure recovery. Do not relax the two-link rule.
+Live readback matched the accepted configuration and both includes.
+No target writes or successor release. Require the entire offline path
+before sealing a candidate.
+
+### W-039 delivery check
+
+Aaron requested both controlled tests. The October worker validates
+only .51 and its retired activation format. Use the accepted W-047
+worker intent and readback for .50. Check exact bytes, receipt binding
+and refusal before operator acknowledgement offline. No fixture can
+prove delivery. One submission per state, no production fault or replay.

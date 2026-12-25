@@ -23,6 +23,95 @@ complete base commissioning first. For an existing server, inventory any
 installed Agent, claim, updater, database, APT sources and user overrides.
 Stop on unmanaged state until adoption or preservation is agreed.
 
+For proxy work use [Keepalived preflight](../../../homelab-server-configs/Caddy/docs/OPERATIONS.md#keepalived-preflight)
+before and after the change. Never invoke a live Keepalived parser.
+
+### Node integration review
+
+1. Before selecting packages, compare the server inventory and service
+   manifests with a read-only inspection of the actual node. For a new
+   build review declared components first and repeat on the commissioned
+   OS. Include CPU, board, sensors, fans, power, storage controllers,
+   drives, interfaces and accelerators. Inspect packages, running and
+   scheduled services, listeners, containers under each owner, databases,
+   embedded processes and planned workloads. Reconcile discrepancies.
+2. For each item compare the [integration catalog](https://www.netdata.cloud/integrations/)
+   with the exact Agent version, architecture, packaged plugins and
+   discovery rules. Include kernel and device collectors. Account for
+   multiple instances and overlapping exporters. A package or a listening
+   port alone cannot prove coverage.
+3. In the existing per-host change record capture the following fields
+   for every item. Keep raw inventories and credentials private.
+
+   | Item | Record |
+   | --- | --- |
+   | Host and component | Instance, observed or planned version, evidence date |
+   | Integration | Collector, build support and matching documentation |
+   | Disposition | Automatic, explicit job, approved exclusion, unsupported or unresolved |
+   | Preparation | Package, endpoint, permissions, configuration owner, resource cost and recovery |
+   | Proof | Expected chart and dimensions, native comparison, local and Parent sample times, result |
+   | Gap | Owner, consequence, next check and trigger for reconsideration |
+
+4. Resolve unknowns before approving the installation scope. Include
+   explicit jobs and prerequisites in maintained profiles and replacement
+   instructions. Respect exclusions such as Nautobot database credentials.
+   Record an owner decision for exceptions. Keep missing required coverage
+   open even when the Agent streams successfully.
+5. After installation compare two advancing samples per instance against
+   native counters over the same interval and verify matching node and
+   instance labels on the Parent. Check collector errors, missing or
+   duplicate jobs, resource cost and service health. Recheck after restart
+   or replacement. Restore only changed collector settings and access on
+   failure. Keep established service monitoring intact.
+
+#### Unbound on any role
+
+Check each resolver, including co-located DNS on proxy nodes. Inspect
+effective control endpoints, daemon settings, socket ownership after
+recreation, and access as the actual collector user. Compare the packaged
+[Unbound collector](https://github.com/netdata/netdata/blob/master/src/go/plugin/go.d/collector/unbound/integrations/unbound.md)
+with the installed build. Verify statistics semantics before enabling it.
+Require non-resetting collection compatible with other readers. Compare
+queries, cache hits and misses with local `unbound-control stats_noreset`.
+An idle counter may stay constant while sample timestamps advance.
+
+Control access can authorize administrative commands. Do not broaden
+socket permissions, grant group membership or expose a network listener
+to obtain metrics. Review a restricted statistics path with the DNS owner
+if direct access is unsuitable. Qualify one standby first under separate
+approval. Preserve DNS, HA and existing readers before proceeding.
+
+#### Install and check the restricted Unbound job
+
+1. On both DNS hosts verify the fixed local control socket, extended
+   statistics, Python 3, systemd and unbound-control. As unbound, check
+   stats_noreset. As netdata, confirm direct control access is denied.
+   Stop for a different layout or an existing site job. For another
+   role, add its reviewed profile before installation.
+2. Include the [four files](../ansible/unbound.yaml) in the single-host
+   review. The play installs them without activation. Keep the Agent
+   masked during a new install. Verify ownership and hashes, reload
+   systemd, verify both units and enable and start netdata-unbound.socket
+   under the activation approval. The socket unit creates
+   /run/netdata-unbound.sock as root:netdata 0660. The handler runs as
+   unbound and only executes the fixed non-resetting read.
+3. Verify access as netdata. Reject a resetting request at the adapter
+   and match a permitted query to native statistics. Keep conf_path
+   empty to prevent discovery overriding the reviewed address and
+   cumulative_stats setting. Start the Child at normal enrollment or
+   restart an enrolled Agent in its approved window.
+4. Verify advancing queries and cache charts locally and on the Parent.
+   Exclude the ten-second interval crossing each five-minute Munin reset from rate analysis. Recheck after reader changes. Check both
+   DNS families, HA ownership, service continuity and existing streams.
+   Repeat after the next socket recreation. Stop before the next host
+   on drift, missing data or service impact.
+5. For recovery disable and stop only the added socket, remove only
+   matching added files, reload systemd and restore the previous Agent
+   state under the approved recovery scope. Recheck all services.
+   Preserve the resolver, its permissions and other collectors.
+
+### Prepare access inputs
+
 Create a private directory outside Git with mode 0700. Save access inputs as
 owner-only JSON files with mode 0600. Never put tokens on a command line.
 Use the following shape, replacing each placeholder with an approved value.

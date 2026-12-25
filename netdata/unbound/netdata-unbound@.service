@@ -1,0 +1,18 @@
+[Unit]
+Description=Read one non-resetting Unbound snapshot
+
+[Service]
+User=unbound
+Group=unbound
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+ExecStart=/usr/bin/python3 -IB /usr/local/libexec/netdata-unbound.py
+RuntimeMaxSec=4s
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes

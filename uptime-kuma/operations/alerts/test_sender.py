@@ -29,7 +29,15 @@ class Sender(unittest.TestCase):
                 client.assert_called_once_with('apprise.local.theama.co', timeout=12)
                 connection.request.assert_called_once()
                 self.assertEqual(connection.request.call_args.args[:2], ('POST', '/notify/apprise'))
+                sent = json.loads(connection.request.call_args.args[2])
+                self.assertEqual(sent, dict(json.loads(data), title='Uptime Kuma DOWN'))
                 client.reset_mock()
+            connection.getresponse.return_value.status = 200
+            sender.deliver(json.dumps(dict(body='Recovered', type='success', format='text')))
+            self.assertEqual(json.loads(connection.request.call_args.args[2])['title'], 'Uptime Kuma UP')
+            client.reset_mock()
+            with self.assertRaises(ValueError):
+                sender.deliver(json.dumps(dict(body='x', type='success', format='text', title='override')))
             with self.assertRaises(ValueError):
                 sender.deliver('{"url":"other"}')
             client.assert_not_called()

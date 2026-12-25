@@ -2,6 +2,10 @@
 
 ## Current position
 
+December 25. [W-060 evidence](RESULT.md#december-25-integration-coverage)
+and [rollout](RESULT.md#w-060-rollout) cover all five hosts and both resolvers. W-058 remains accepted for Caddy.
+Use the [shared HA checks](../../../homelab-server-configs/Caddy/docs/OPERATIONS.md#keepalived-preflight).
+
 [Parent rules installed, weekly service recovered](RESULT.md#december-24-held-release-and-health-checks). [Parent transitions passed](RESULT.md#december-24-silent-alert-verification). Patch acceptance remains open.
 
 December 24. [Version 2.13.1 is live](RESULT.md#december-24-agent-upgrade)
@@ -25,12 +29,18 @@ Workload coverage and paired end checks passed. Reminder retired.
 
 ## Next action
 
-W-059. Review the next [weekly result](RESULT.md#w-059-scheduler-admission) and qualify the first attended patch wave.
+Apply the [node review](../../netdata/docs/OPERATIONS.md#node-integration-review) before every installation. Recheck the restricted job at the next socket recreation.
+
+W-059. Aaron to check the [weekly run](RESULT.md#w-059-scheduler-admission)
+on December 28 at 09:15 CST or the next waking catch-up. Keep WSL running.
+Verify all five results before relying on coverage. Notification verified the one-time reminder.
+Check the user journal promptly if missed. Qualify the first attended
+patch wave separately.
 W-057. Reconcile Cloud zero dimensions. [W-058 passed](RESULT.md#december-24-proxy-acceptance).
 W-006 retains the training and memory comparison, including Pi 3 swap activity.
 Review Parent memory on December 31 at 18:15 CST. If missed, read retained
 metrics promptly and note any gaps. Verify reminder delivery and retire
-the unchanged definition under Notification W-028. W-056 is independent.
+the unchanged definition under Notification W-028. [W-056 retained Cloud and dashboard access](RESULT.md#w-056-parent-access).
 
 ## W-051 attended change
 
@@ -121,9 +131,10 @@ Agent rediscovery and recovery.
 | W-053 | Post-correction evidence | [December 24 disposition](RESULT.md#december-24-pilot-disposition) | Resolved | Aaron and Monitoring | Measured day accepted with limits. Preserve W-006 memory review. |
 | W-054 | Codex access to Parent history | [Assessment](#w-054-codex-access-to-the-netdata-parent) | Resolved | Monitoring and workstation maintainers | Aaron approved all read-only MCP data. Cloud preferred. |
 | W-055 | Cloud MCP pilot | [Qualification](RESULT.md#w-055-netdata-cloud-mcp-pilot) | Resolved | Monitoring and workstation maintainers | Local integration enabled. See [recovery](../../netdata/docs/CODEX_MCP.md#recovery-and-retirement). |
-| W-056 | Local MCP reassessment | [W-053 access gap](RESULT.md#w-053-corrected-day) | Open | Monitoring and workstation maintainers, medium | Compare restricted Parent access with Cloud plus dashboard for authenticated stream evidence. Require material benefit, no new exposed listener or write access and revocable credentials. Record decision before implementation. |
+| W-056 | Local MCP reassessment | [W-053 access gap](RESULT.md#w-053-corrected-day) | Resolved | Monitoring and workstation maintainers | [Keep Cloud and dashboard](RESULT.md#w-056-parent-access). Reopen on a repeated unmet stream evidence need. |
 | W-057 | Podman monitoring | AC-017 | In progress | Monitoring to verify all three stores, missing workload detection and Parent parity. Keep API sockets private. | [Eight containers live](RESULT.md#first-workload-deployment). [Pi 3 verified](RESULT.md#december-24-agent-upgrade). [Six clear instances](RESULT.md#december-24-held-release-and-health-checks). [Parent missing, stale and recovery verified](RESULT.md#december-24-silent-alert-verification). Reconcile omitted Cloud dimensions. Review Pi 3 swap with W-006. |
 | W-058 | Caddy monitoring | AC-018 | Resolved | Monitoring and Caddy to verify both proxies, bounded labels, freshness and HA continuity before acceptance. | [Offline selection verified](RESULT.md#remaining-child-package-review). [Port-specific source test passed](RESULT.md#w-058-source-qualification). [Temporary policy and package simulations passed](RESULT.md#w-058-live-source-review). [Both policies installed](RESULT.md#december-24-persistent-source-policy). [Both proxies and HA verified](RESULT.md#december-24-proxy-acceptance). Resource trend stays with W-006. |
+| W-060 | Integration coverage | AC-019 | Resolved | Monitoring and DNS. Five hosts reviewed. | [Both resolvers verified](RESULT.md#w-060-rollout). Aaron accepted reset intervals. |
 | W-059 | Held Agent updates | AC-014 | In progress | Monitoring, medium. Held releases can be missed. | [Checker and command](RESULT.md#december-24-held-release-and-health-checks) implemented. Timer restored after SSH identity correction. [Five-host check passed](RESULT.md#december-24-proxy-acceptance). Verify next weekly result and first approved patch wave. |
 
 ### W-006 prior offline evaluation review
@@ -278,13 +289,17 @@ authority carries forward from a dated record.
   "project": "netdata",
   "owner": "homelab-monitoring-observability",
   "status": "in-progress",
-  "last_reconciled": "2026-12-24",
+  "last_reconciled": "2026-12-25",
   "next_action": "W-059",
-  "blocked_by": [
-    "Proxy streaming needs stable sources and HA qualification."
-  ],
+  "blocked_by": [],
   "decisions": [],
   "reviews": [{
+    "task": "W-059", "due": "2026-12-28", "kind": "review",
+    "resume": "2026-12-28T09:15-06:00", "reminder": "verified", "owner": "Aaron",
+    "step": "Check the first weekly release run from WSL. No host console needed.",
+    "evidence": "Inspect the user journal, SSH agent, five results and pending state. If missed, check the next waking catch-up. Do not replay.",
+    "deadline": null
+  }, {
     "task": "W-006", "due": "2026-12-31", "kind": "review",
     "resume": "2026-12-31T18:15-06:00", "reminder": "verified", "owner": "Aaron",
     "step": "Resume Codex for the seven-day Parent memory review. No console needed.",

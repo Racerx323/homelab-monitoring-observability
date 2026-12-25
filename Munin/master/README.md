@@ -10,8 +10,8 @@ The canonical baseline is [configs/munin.conf](configs/munin.conf), targeting
 production `/etc/munin/munin.conf`. The [configuration review](../docs/master-config-review.md)
 records accepted commissioning at 15:34:46 CDT on October 21; the canonical
 mirror matches accepted production bytes. The stale cache directive is removed,
-one canonical j2 entry and the transport plugin are installed, and contacts
-remain none. The guarded [deployment workflow](../docs/ntp-master-deployment.md)
+one canonical j2 entry and the transport plugin are installed, and generic contacts
+remain disabled. The [active replacement profile](configuration-lifecycle.md#replacement-route-qualification) selects twenty NTP alerts. The guarded [deployment workflow](../docs/ntp-master-deployment.md)
 committed after dual-family transport and independent HTTPS acceptance.
 The [master observation outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/munin-master-observation-20261021-v1/outcome.md)
 accepts three scheduled cycles, fresh RRD updates and all 40 verified dual-family
@@ -38,7 +38,7 @@ authority. Installation requires a separate sealed master operation after the
 [node and producer stages](../docs/ntp-monitoring-review.md#separate-stage-handoff).
 
 The [transport plugin](plugins/ntp_transport_j2) runs as munin. The
-[fixed Mailrise contact](../scripts/ntp_mailrise.py) submits only through the
+[rendered Mailrise contact](configuration-lifecycle.md#replacement-route-qualification) submits only through the
 observed loopback endpoint; exact test messages require separate approval.
 Missing genuine job records remain faults. Local tests do not prove scheduled
 polling, fresh graphs, limits evaluation or downstream alert delivery.

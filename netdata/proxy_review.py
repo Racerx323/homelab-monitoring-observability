@@ -48,6 +48,8 @@ def assemble(key, inputs, projection, dest):
         shutil.copyfile(src, cache/filename)
     verify(cache, expected, delta)
     private = render(key, {'peers': {key: {'key': str(uuid.uuid4()), 'sources': ['fd36:5aa8:6971:1::'+suffix]}}})
+    for file in ('netdata-unbound.py', 'netdata-unbound.socket', 'netdata-unbound@.service'):
+        private[file] = (ROOT / 'unbound' / file).read_text()
     private['parent-ca.pem'] = Path('/etc/ssl/certs/USERTrust_RSA_Certification_Authority.pem').read_text()
     for name, text in private.items():
         (dest/key/name).write_text(text)

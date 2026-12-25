@@ -70,3 +70,39 @@ On interruption restore only matching inputs under the transaction lock.
 Stop on foreign drift. After release run both gate and observer as munin
 against reviewed pins before resuming scheduled checks. See
 [W-046](../../changes/2026-12-20-munin-contact-assurance/RESULT.md#w-046-rebuild-qualification).
+
+### Replacement route qualification
+
+The [accepted W-047 profile](../../changes/2026-12-20-munin-contact-assurance/RESULT.md#w-047-master-activation)
+has 20 routes. The main file alone still shows the original transport
+exclusion. Munin merges the replacement include before evaluating limits.
+Check both the parsed configuration and the merged scheduled data.
+
+1. Rebuild the initial ten routes as above. Preserve the two-link
+   publisher proof. Start with the disabled replacement include and
+   the exact Pi 3 include. Install the initial observer before W-047.
+2. Use [prepare_replacement.py](../scripts/prepare_replacement.py) with
+   Python 3 and GNU patch on the workstation. Pass a new private output
+   directory, verified initial marker file, protected master proof path
+   and reviewed ready-manifest digest. Use the current machine's
+   publication identity. Never reuse a previous operation or marker.
+3. The [route patch](replacement-contacts.patch) and
+   [include checks](../scripts/replacement_includes.py.in) render the
+   accepted after-include, after-helper, after-gate, after-checker and
+   after-binding files. These are the active profile. The original
+   scripts and example remain the inputs for the preceding stage.
+   Compare all five outputs against the approved release. Review any
+   include change with both readers. Keep the master and Pi 3 unchanged.
+4. Qualify [native limits](../tests/test_replacement_limits.py) and
+   [binding recovery](../tests/test_replacement_binding.py) in a
+   network-disabled disposable Bookworm master. Use a new reviewed
+   single-use operation for activation. Follow the
+   [master controls](../../changes/2026-12-20-munin-contact-assurance/PLAN.md#bounded-master-activation).
+   Recheck 8 + 8 node selections, four master selections, disabled
+   defaults, two scheduled limits cycles and monitor 29. Verify actual
+   delivery independently.
+
+For recovery use only the matching reviewed release and its intent.
+Restore the prior include, helper, gate, checker, binding and marker as
+one set under the lock. Stop on foreign changes. Never reinstall the
+initial observer alone over the active profile.

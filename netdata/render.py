@@ -132,6 +132,8 @@ def render(host, access, inventory=INVENTORY):
                 result['netdata.conf'] += (
                     '\n[plugin:cgroups]\n    enable by default cgroups matching = ' + patterns + '\n')
             result['httpcheck.conf'] = (CONFIG / 'collectors/httpcheck.conf').read_text()
+    if host in groups['dns']['hosts'] and 'unbound' in read(inventory / 'groups/dns.yaml')['components']:
+        result['unbound.conf'] = (CONFIG / 'collectors/unbound.conf').read_text()
     return result
 
 

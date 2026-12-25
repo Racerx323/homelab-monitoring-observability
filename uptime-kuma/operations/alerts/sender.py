@@ -41,6 +41,9 @@ def deliver(data):
             or obj['format'] != 'text' or obj['type'] not in ('failure', 'success')
             or not isinstance(obj['body'], str) or not obj['body'].strip()):
         raise ValueError('unexpected webhook')
+    # Keep the existing dashboard contract and never copy arbitrary message
+    # text (possibly multiline or sensitive) into a provider subject.
+    obj['title'] = 'Uptime Kuma DOWN' if obj['type'] == 'failure' else 'Uptime Kuma UP'
     headers = {'Authorization': authorization(), 'Content-Type': 'application/json'}
     with closing(HTTPSConnection('apprise.local.theama.co', timeout=12)) as conn:
         conn.request('POST', '/notify/apprise', json.dumps(obj).encode(), headers)

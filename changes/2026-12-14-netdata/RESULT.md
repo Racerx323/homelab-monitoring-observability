@@ -2225,3 +2225,115 @@ W-006 now covers December 24 at 18:00 CST through December 31 at
 list checks. Retired only the matching 15:15 definition and verified
 nine occupied slots. Aaron resumes Codex without console access.
 Review retained measurements promptly if missed.
+
+## December 25 integration coverage
+
+W-060. The old preparation step inventoried Agent state without matching
+each device and workload to the integration catalog. Both DNS inventory
+members pihole0 and pihole00 run Unbound and Netdata. Both have packaged
+defaults, no site Unbound job under /etc/netdata, and extended statistics
+enabled. Neither netdata account can write the root:unbound 0660 control
+socket at /run/unbound.ctl. Both nodes were reachable in Cloud. No Unbound
+metric matched the preceding hour. The control certificate query was
+unsupported. No permission, daemon or collector change was made.
+
+[Review procedure](../../netdata/docs/OPERATIONS.md#node-integration-review)
+now covers preparation, rebuild and acceptance. Monitoring owns the
+five-host retrospective and DNS owns access review. Verify safe counters
+and socket recreation on standby before any approved rollout. W-058
+established only Caddy coverage.
+
+December 25. Notification verified the W-059 December 28 09:15 CST
+occurrence in both scheduler views. Retain the portfolio-20261225-review
+receipt through delivery and retirement. The timer still requires WSL.
+
+### Five-node review
+
+December 25, Agent 2.13.1. All five nodes reported CPU, RAM, disk I/O,
+network and temperature in the Parent view. The four Children had fresh
+local samples in the selected contexts. A short comparison did not
+prove movement for every slow sensor. The go.d package and stock job
+files establish availability only.
+
+| Node | Observed hardware and services | Coverage and disposition |
+| --- | --- | --- |
+| J1-SVMF | Pi 5 rev 1.1, NVMe, eth0, wlan0, Podman, Apache, Orb, ntpviz, Munin master, Webmin, backup jobs | SMART, voltage, Apache requests and fleet tasks for Apprise, sidecar and Mailrise. Check Orb, rendering and backups with their service owners. |
+| j2-svpi4mf | Pi 4 rev 1.4, USB sda, eth0, wlan0, zram, Webmin, rootless Nautobot stack | SMART, zram, fleet tasks and HTTP check. Keep the five containers in scope and database jobs under AC-016. |
+| j2-svpi3bmf | Pi 3 B+ rev 1.3, microSD, eth0, wlan0, zram, Podman, Kuma, relay and backup timer | zram and fleet tasks. No disk SMART for microSD. Check relay and backup results independently. |
+| j1-svpihole00 | Pi 5 rev 1.0, NVMe, eth0, PWM fan, DNS and proxy stack | SMART, voltage, fan and Caddy requests. Unbound missing at entry. Standby first. |
+| j1-svpihole0 | Pi 5 rev 1.0, NVMe, eth0, DNS and proxy stack | SMART, voltage and Caddy requests. No matching fan measurement. Unbound missing at entry. Primary second. |
+
+Both proxies run Pi-hole 5.18.3 with FTL 5.25.2. The
+[packaged integration](https://github.com/netdata/netdata/blob/v2.13.1/src/go/plugin/go.d/collector/pihole/integrations/pi-hole.md)
+requires v6. DNS owns reconsideration on upgrade. No lighttpd status
+endpoint was confirmed. DNS should check an existing private endpoint
+before adding a lighttpd job. Keep Keepalived under the existing D-Bus
+and VIP checks. No dedicated packaged collector was identified.
+Gravity Sync needs separate timer and result checks.
+
+Monitoring should compare NVMe health fields with smartctl on the three
+Pi 5s before adding privileged nvme jobs. No dedicated NVMe context was
+seen. Review eth0 driver counters against ethtool, logind sessions and
+systemdunits against active SSH, cron, time, network, Munin, Webmin and
+timer requirements at the next node review. Generic process and journal
+visibility cannot establish job success. Check dnsquery and httpcheck
+against existing service probes and Prometheus against already exposed
+endpoints before duplicating probes. Reopen on hardware, service or
+plugin changes. No additional endpoint or access grant is implied.
+
+Monitoring retains the w060-ntp-20261225 review inputs and verification
+through integration acceptance. Aaron approved the four reviewed files,
+standby before primary, with one Child restart each. The adapter exposes
+only stats_noreset. Existing Munin readers can reset counters. Check
+for discontinuities across a poll before interpreting rates.
+
+### W-060 rollout
+
+December 25 CST. Aaron authorized the standby followed by the primary.
+The existing control socket was usable by unbound. Both netdata
+accounts lacked access. Keep that boundary. The separate local socket
+rejected resetting requests. The permitted request matched native
+queries, hits and misses exactly at activation on each node.
+
+| Child | Native queries, hits, misses | Advancing local charts | Parent query and cache samples (UTC) |
+| --- | --- | --- | --- |
+| j1-svpihole00 | 154, 152, 2 | 24 of 24 | 16:57:20–16:57:40 |
+| j1-svpihole0 | 145, 117, 28 | 24 of 24 | 17:01:47–17:02:11 |
+
+An early standby read had no charts, then a 404 before the first
+data point. The next reads showed matching query and cache activity
+locally and on the Parent. The 11:00 Munin poll passed and reset
+Unbound counters. The affected ten-second standby rate fell to 0.009
+queries/s and recovered to 1.588 on the next sample. Aaron accepted
+this limitation for both nodes before primary activation. Exclude reset
+intervals from precise rate analysis. A change to Munin semantics
+requires separate review. Do not grant Netdata administrative access.
+
+Only the two Child Agents restarted, once each. Both socket units are
+enabled. DNS passed locally and via the VIP over both families.
+Unbound, FTL, Keepalived, Caddy and Munin invocations stayed unchanged.
+Both HA roles and all four VIPs were preserved. Check socket recreation
+at the next normal maintenance. No resolver restart or group change.
+
+The proxy play skips fact gathering. The replacement task reads the
+hostname explicitly. Ansible syntax and localhost checks and 64 tests
+passed. The four reviewed files ran on both existing hosts. No fresh
+machine was installed. Monitoring retains w060-ntp-20261225 through
+the next rebuild check.
+
+At 11:05 CST both Munin workers finished successfully. The primary
+rate also dipped across the reset and recovered on the next sample.
+The DNS owner should reassess Munin readers before any use requiring
+continuous rate accuracy. Keep this independent of the accepted rollout.
+
+## W-056 Parent access
+
+December 25. Authenticated Cloud discovery returned all five nodes. The
+live J1-SVMF tool list still omitted streaming. The previous authenticated
+Parent Live view proved inbound identity and advancing encrypted connections
+with paired socket evidence. Chart coverage alone cannot establish this.
+Keep Cloud first and the signed-in Parent for stream checks. No recurring
+decision needs unattended stream access. Another credential and interface
+would add maintenance without closing a current acceptance gap. Reopen if
+the dashboard cannot provide the required evidence or repeated checks
+require automation. Require read-only, revocable access with no new listener.

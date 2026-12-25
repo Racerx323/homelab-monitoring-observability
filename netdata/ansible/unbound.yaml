@@ -1,0 +1,45 @@
+---
+# Import only for a reviewed single resolver. No daemon start or restart.
+- name: Read resolver identity without fact gathering
+  ansible.builtin.command: /usr/bin/hostname
+  register: resolver_identity
+  changed_when: false
+
+- name: Confirm DNS role and one reviewed host
+  ansible.builtin.assert:
+    that:
+      - ansible_play_hosts_all == [inventory_hostname]
+      - inventory_hostname in ['pihole0', 'pihole00']
+      - resolver_identity.stdout == 'j1-sv' + inventory_hostname
+      - netdata_review.inventory_key == inventory_hostname
+      - netdata_candidate is abs
+      - netdata_candidate | basename == inventory_hostname
+
+- name: Select the statistics-only files
+  ansible.builtin.set_fact:
+    resolver_files:
+      - {name: netdata-unbound.py, dest: /usr/local/libexec/netdata-unbound.py}
+      - {name: netdata-unbound.socket, dest: /etc/systemd/system/netdata-unbound.socket}
+      - {name: netdata-unbound@.service, dest: /etc/systemd/system/netdata-unbound@.service}
+      - {name: unbound.conf, dest: /etc/netdata/go.d/unbound.conf}
+
+- name: Verify reviewed sources and refuse existing site files
+  ansible.builtin.stat:
+    path: "{{ item.dest }}"
+    follow: false
+  loop: "{{ resolver_files }}"
+  register: resolver_dest
+  failed_when: >-
+    resolver_dest.stat.exists or
+    lookup('file', netdata_candidate + '/' + item.name, rstrip=false) | hash('sha256')
+    != netdata_review.files[item.name]
+
+- name: Install the statistics adapter and collector without enabling them
+  ansible.builtin.copy:
+    src: "{{ netdata_candidate }}/{{ item.name }}"
+    dest: "{{ item.dest }}"
+    owner: root
+    group: "{{ 'netdata' if item.name == 'unbound.conf' else 'root' }}"
+    mode: "{{ '0640' if item.name == 'unbound.conf' else '0644' }}"
+    force: false
+  loop: "{{ resolver_files }}"

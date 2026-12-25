@@ -82,6 +82,10 @@
     mode: '0640'
   when: inventory_hostname == 'j2-svpi4mf'
 
+- name: Stage the reviewed resolver integration on fresh DNS nodes
+  ansible.builtin.import_tasks: unbound.yaml
+  when: inventory_hostname in ['pihole0', 'pihole00']
+
 - name: Disable anonymous statistics independently of the Cloud claim
   ansible.builtin.copy:
     content: ''

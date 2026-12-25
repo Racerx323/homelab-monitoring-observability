@@ -26,7 +26,10 @@ the Kuma namespace. Use the JSON template from
 [the intercepted webhook test](../../tests/check-alert-webhook.cjs)
 with only the Content-Type header set to application/json. Never copy
 the synthetic Authorization header. It accepts only text, body and success or failure
-type. It fixes the HTTPS destination, makes one request, refuses redirects
+type. The relay derives the Apprise title from that validated type.
+Expect `Uptime Kuma DOWN` for failure and `Uptime Kuma UP` for success.
+Keep monitor details in the body. Never accept a webhook title override.
+It fixes the HTTPS destination, makes one request, refuses redirects
 and returns HTTP 424 on partial delivery. Do not replay uncertain results.
 Confirm DOWN and UP at each destination, both probes, all 26 assignments
 and the unassigned independent heartbeat. On regression restore the prior

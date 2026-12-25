@@ -60,7 +60,16 @@
         follow: false
       delegate_to: localhost
       become: false
-      loop: [inventory-key, netdata.conf, stream.conf, parent-ca.pem, netdata.sources]
+      loop:
+        - inventory-key
+        - netdata.conf
+        - stream.conf
+        - parent-ca.pem
+        - netdata.sources
+        - unbound.conf
+        - netdata-unbound.py
+        - netdata-unbound.socket
+        - netdata-unbound@.service
       register: rendered
       failed_when: not rendered.stat.isreg or rendered.stat.mode != '0600' or rendered.stat.checksum != netdata_review.files[item]
     - name: Retain original state on controller

@@ -38,6 +38,7 @@ Stop on drift, exposure, failed recovery or regression and use the guide's recov
 | AC-016 | Withdrawn by Aaron. [Native database collection cancelled](RESULT.md#w-049-cancellation). Excluded from pilot and fleet acceptance. |
 | AC-017 | Compare named Podman workloads, resource counters, state, health and freshness locally and on the Parent for each store owner. |
 | AC-018 | Verify per-proxy request rates, status, latency, upstream health, reload and runtime metrics on the Parent with private administration preserved. |
+| AC-019 | Account for every hardware and software integration before installation. Verify required per-instance data locally and on the Parent, including Unbound on every resolver. |
 
 ## Parent installation review
 
