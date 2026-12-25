@@ -1061,7 +1061,7 @@ HTTP job and exclusions were preserved. No diagnostic caller replay.
 | AC-014 | Five Agents live. Remaining inventory review pending | Partial | [Wave](#december-24-agent-upgrade) |
 | AC-015 | Record reconciled. Final review pending | Not tested | [Ledger](WORK.md#tasks-and-findings) |
 | AC-016 | Native PostgreSQL and Redis monitoring cancelled by Aaron | Withdrawn | [Decision](#w-049-cancellation) |
-| AC-017 | Nine containers on three stores. [Parent alarms verified](#december-24-silent-alert-verification). Cloud zero dimensions incomplete | Partial | [Deployment](#december-24-agent-upgrade) |
+| AC-017 | Nine containers on three stores. [Parent alarms verified](#december-24-silent-alert-verification). [Cloud status verified](#w-057-zero-readback) | Partial | [Deployment](#december-24-agent-upgrade) |
 | AC-018 | Both proxy streams and charts verified through role changes | Passed | [Proxy acceptance](#december-24-proxy-acceptance) |
 
 ## Fresh installation and reproducibility
@@ -2337,3 +2337,21 @@ decision needs unattended stream access. Another credential and interface
 would add maintenance without closing a current acceptance gap. Reopen if
 the dashboard cannot provide the required evidence or repeated checks
 require automation. Require read-only, revocable access with no new listener.
+
+## W-057 zero readback
+
+December 25, 14:30–14:45 CST. Cloud metric metadata returned ten
+dimensions for each of nine workloads across all three stores. The
+minimum and maximum for present, running and resources_available
+were one. All 61 constant zero dimensions were explicit. Each of
+cpu_usec, memory_bytes and tasks had nine workload dimensions.
+All five nodes were reachable. Fresh local snapshots aged 2 to 21
+seconds showed matching workload identities, state and zero counts.
+This closes the current omission. It cannot reconstruct missing
+historical samples. Retain the earlier Parent alarm and recovery tests.
+
+Pi 3 used 48,896 KiB of swap. Three reads showed unchanged 55,195
+page-ins and 85,993 page-outs. Available memory exceeded 433 MiB at
+the last two reads. No PSI file. Pi 4 and svmf showed zero swap usage.
+The sample shows no active paging during the check. Retain W-006 for
+the longer trend and ML review. No service change.
