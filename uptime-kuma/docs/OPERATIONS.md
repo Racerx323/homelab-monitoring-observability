@@ -25,7 +25,7 @@ Aaron operates Kuma, the status page and alert assignments. The component owners
 | Proxy Cluster | Trusted HTTPS to `proxy.local.theama.co/` returns 204. | `homelab-server-configs/Caddy` |
 | Munin Master | HTTPS to `munin.local.theama.co/` returns 2xx and contains `munin`. | `homelab-monitoring-observability/Munin` |
 | NTP and NTP1 | Each named client endpoint (`ntp` and `ntp1` under `local.theama.co`) replies on UDP/123. | `homelab-ntp` |
-| Apprise-API and SMTP Relay | On `10.1.3.83`, HTTP port 8000 returns 2xx for `/status` and TCP port 8025 accepts a connection. | `homelab-notification` |
+| Apprise-API and SMTP Relay ([migration criteria](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#december-25-caller-and-access-evidence)) | On `10.1.3.83`, HTTP port 8000 returns 2xx for `/status` and TCP port 8025 accepts a connection. | `homelab-notification` |
 | Six host checks | Management TCP/22 answers on pihole0 (.53), pihole00 (.54), j1-svntp (.50) and j2-svntp1 (.51) on 10.1.0.0/24, plus svmf (10.1.3.83) and j2-svpi4mf (10.1.2.170). | Host operator via the server inventory, with j1-svntp in the NTP inventory |
 | Healthchecks.IO Heartbeat | The Kuma Pi can run an outbound HTTP check and reach Healthchecks. Loss of power, the process or the WAN can interrupt it. | Aaron, monitoring |
 

@@ -2,6 +2,12 @@
 
 ## Current position
 
+December 25 evening. W-015. [Parent rotated and all four streams recovered](RESULT.md#december-25-parent-rotation). The two-minute check failed.
+
+December 25 evening. [Cloud check](RESULT.md#december-25-cloud-check) passed for all five enrolled nodes.
+
+December 25 evening. [Five nodes verified](RESULT.md#december-25-evening-inventory). Two NTP profiles remain outside the enrolled set.
+
 December 25. [W-060 evidence](RESULT.md#december-25-integration-coverage)
 and [rollout](RESULT.md#w-060-rollout) cover all five hosts and both resolvers. W-058 remains accepted for Caddy.
 Use the [shared HA checks](../../../homelab-server-configs/Caddy/docs/OPERATIONS.md#keepalived-preflight).
@@ -29,9 +35,11 @@ Workload coverage and paired end checks passed. Reminder retired.
 
 ## Next action
 
+W-015. Aaron monitors the July 5, 2027 expiry. Before the next rotation review the observed recovery timing and current peer set. Never restore the exposed key.
+
 Apply the [node review](../../netdata/docs/OPERATIONS.md#node-integration-review) before every installation. Recheck the restricted job at the next socket recreation.
 
-W-059. Aaron to check the [weekly run](RESULT.md#w-059-scheduler-admission)
+W-059. [No patch delta](RESULT.md#december-25-evening-inventory). Aaron to check the [weekly run](RESULT.md#w-059-scheduler-admission)
 on December 28 at 09:15 CST or the next waking catch-up. Keep WSL running.
 Verify all five results before relying on coverage. Notification verified the one-time reminder.
 Check the user journal promptly if missed. Qualify the first attended
@@ -82,7 +90,7 @@ Agent rediscovery and recovery.
 | W-004 | Parent readiness | [AC-003–AC-007](RESULT.md#acceptance-results) | Resolved | Verify Parent identity, storage, TLS, listeners and access boundaries | Already covered. Child-specific enforcement remains W-041. [Result](RESULT.md#parent-acceptance) |
 | W-005 | Cloud and collectors | [AC-008–AC-010](RESULT.md#acceptance-results) | In progress | Verify Room, authorized journal, application metrics, health and trained models | Outstanding. W-037 and W-041 cover gaps. [Result](RESULT.md#parent-acceptance) |
 | W-006 | Capacity and reconnect | [AC-011–AC-013](RESULT.md#acceptance-results) | In progress | Measure enrolled day, interruption and backfill at agreed limits | Baseline limitations accepted. [Runtime comparison](RESULT.md#w-053-corrected-day) available. [Interruption and backfill passed](RESULT.md#ac-013-recovery). Memory review due December 31. [Result](RESULT.md#w-043-reassessment) |
-| W-007 | Fleet rollout | [AC-014](RESULT.md#acceptance-results) | In progress | Accept eligible hosts individually and reconcile inventory | Pilot accepted with limits. [Three offline transactions](RESULT.md#remaining-child-package-review) verified. [Pi 3 enrolled](RESULT.md#december-24-agent-upgrade). Proxy installations pending. |
+| W-007 | Fleet rollout | [AC-014](RESULT.md#acceptance-results) | In progress | Accept eligible hosts individually and reconcile inventory | Pilot accepted with limits. [Three offline transactions](RESULT.md#remaining-child-package-review) verified. [Pi 3 enrolled](RESULT.md#december-24-agent-upgrade). [Both proxies accepted](RESULT.md#december-24-proxy-acceptance). [Review both NTP profiles](RESULT.md#december-25-evening-inventory) after W-008. |
 | W-008 | Closeout | [AC-015](RESULT.md#acceptance-results) | In progress | Resolve every required criterion and review residual risks | Outstanding. Results now tracked as work proceeds. [Result](RESULT.md#completion-decision) |
 | W-009 | Repository trust | [AC-002](RESULT.md#acceptance-results) | Resolved | Resolve signature ambiguity without expanding trust | Already covered. Require scoped APT verification. [Result](RESULT.md#w-045-signed-refresh) |
 | W-010 | Journal package | [AC-002,AC-009](RESULT.md#acceptance-results) | Resolved | Pin separate journal and Go roots in both suites | Updated. Verify journal access under W-005. [Result](RESULT.md#foundation) |
@@ -90,11 +98,11 @@ Agent rediscovery and recovery.
 | W-012 | Debian candidate | [AC-002](RESULT.md#acceptance-results) | Resolved | Distinguish distro package from signed upstream roots | Already covered. Native delta reviewed. [Result](RESULT.md#w-012-dependency-comparison) |
 | W-013 | Webmin identity | [AC-004](RESULT.md#acceptance-results) | Resolved | Identify configured certificate path | Already covered. Configured miniserv certificate inspected. [Result](RESULT.md#parent-tls) |
 | W-014 | Parent archive integrity | [AC-002](RESULT.md#acceptance-results) | Resolved | Check every addition against authenticated metadata | Already covered. Full-cache check passed. [Result](RESULT.md#w-012-dependency-comparison) |
-| W-015 | Wildcard lifecycle | [AC-004](RESULT.md#acceptance-results) | In progress | Prove handoff, served chain, renewal and recovery | Outstanding. Aaron owns expiry and manual renewal. Prove renewal at rotation. [Result](RESULT.md#parent-tls) |
+| W-015 | Wildcard lifecycle | [AC-004](RESULT.md#acceptance-results) | In progress | Prove handoff, served chain, renewal and recovery | [Renewal and stream recovery verified](RESULT.md#december-25-parent-rotation). Retain expiry follow-up with Aaron and review the short observation bound before reuse. |
 | W-016 | First start | [AC-002](RESULT.md#acceptance-results) | Resolved | Prevent maintainer scripts from starting svmf | Updated. Persistent masks and temporary denial verified. [Result](RESULT.md#parent-installation) |
 | W-017 | Caddy deployment | [AC-004,AC-005](RESULT.md#acceptance-results) | Resolved | Verify peer deployment, TLS and recovery | Updated. Both proxy nodes accepted. [Result](RESULT.md#browser) |
 | W-018 | DNS publication | [AC-004](RESULT.md#acceptance-results) | Resolved | Prove ordinary dual-stack resolution and failover safety | Updated. Preserve rejected preflight and corrected attempt. [Result](RESULT.md#browser) |
-| W-019 | Browser authorization | [AC-004,AC-005,AC-009](RESULT.md#acceptance-results) | In progress | Verify return, logout, cancelled sign-in retry and protected queries | Outstanding. Cancellation and journal checks remain. [Result](RESULT.md#browser) |
+| W-019 | Browser authorization | [AC-004,AC-005,AC-009](RESULT.md#acceptance-results) | In progress | Verify return, logout, cancelled sign-in retry and protected queries | [Cloud journal passed](RESULT.md#december-25-evening-inventory). Browser Back and retry reached sign-in. Verify the signed-in role and journal. [Result](RESULT.md#browser) |
 | W-020 | Certificate validator | [AC-004](RESULT.md#acceptance-results) | Resolved | Exercise wrong name, key and chain rejection | Updated. Handoff checks precede transfer. [Result](RESULT.md#parent-tls) |
 | W-021 | Renewal owner | [AC-004](RESULT.md#acceptance-results) | Resolved | Identify provider and responsibility for Parent key material | Already covered. Aaron supplies approved wildcard files. [Result](RESULT.md#parent-tls) |
 | W-022 | Parent review | [AC-002,AC-003](RESULT.md#acceptance-results) | Resolved | Bind only svmf inputs to the approved version | Already covered. Historical binding only. [Result](RESULT.md#parent-installation) |
@@ -112,7 +120,7 @@ Agent rediscovery and recovery.
 | W-034 | Initial activation | [AC-003,AC-005](RESULT.md#acceptance-results) | Resolved | Account for first start and containment | Not applicable. Failed attempt closed by recovery and W-035. [Result](RESULT.md#w-034-activation-outcome) |
 | W-035 | StatsD | [AC-003,AC-005,AC-012](RESULT.md#acceptance-results) | Resolved | Eliminate TCP and UDP 8125 listeners | Updated. Both roles disable StatsD. [Result](RESULT.md#w-035-statsd-correction) |
 | W-036 | Second activation | [AC-003,AC-008](RESULT.md#acceptance-results) | Resolved | Reconcile incomplete restart checks and recovery | Not applicable. Preserve failure and superseding W-039. [Result](RESULT.md#parent-acceptance) |
-| W-037 | Collector coverage | [AC-009,AC-010,AC-012](RESULT.md#acceptance-results) | In progress | Verify advancing Apprise and Mailrise counters and training | Outstanding. Compare authenticated samples with native counters. [Result](RESULT.md#parent-acceptance) |
+| W-037 | Collector coverage | [AC-009,AC-010,AC-012](RESULT.md#acceptance-results) | In progress | Verify advancing Apprise and Mailrise counters and training | [Cloud and native CPU advanced](RESULT.md#december-25-evening-inventory). Check aligned intervals and training. [Result](RESULT.md#parent-acceptance) |
 | W-038 | Activation reassessment | [AC-003,AC-008](RESULT.md#acceptance-results) | Resolved | Correct observation sequence before new attempt | Updated. W-039 demonstrated retained chart points. [Result](RESULT.md#parent-acceptance) |
 | W-039 | Parent activation | [AC-003,AC-008,AC-012](RESULT.md#acceptance-results) | Resolved | Verify restart, charts, enablement and cleanup | Already covered. Parent scope only. [Result](RESULT.md#parent-acceptance) |
 | W-040 | Shutdown diagnostics | [AC-012](RESULT.md#acceptance-results) | Resolved | Assess recurring TLS and shutdown symptoms | Not applicable. No onboarding blocker, reopen on recurrence. [Result](RESULT.md#parent-acceptance) |

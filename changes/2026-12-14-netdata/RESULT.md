@@ -2355,3 +2355,84 @@ page-ins and 85,993 page-outs. Available memory exceeded 433 MiB at
 the last two reads. No PSI file. Pi 4 and svmf showed zero swap usage.
 The sample shows no active paging during the check. Retain W-006 for
 the longer trend and ML review. No service change.
+
+## December 25 evening inventory
+
+W-007 and W-059. Seven production profiles comprise one Parent and six
+Children. Cloud returned five reachable nodes. SSH confirmed the Parent
+and four enrolled Children active with four established stream connections
+on the Parent and one on each Child. Each Child verified the current Parent stream certificate against the SVMF name and Apache public leaf. All five native package checks
+returned installed and candidate 2.13.1 with 18 holds each. No patch
+delta exists in those indexes. The weekly scheduler check remains due.
+Neither constrained NTP host reported an installed Netdata package.
+Review both after W-008 before proposing enrollment. The development
+Jetson is outside this production inventory.
+
+W-019 and W-037. The authenticated Cloud journal query returned a matching
+Parent Netdata service entry. In an isolated profile, the ordinary LAN name denied
+anonymous access. Cancelling with browser Back and immediately retrying
+returned to Cloud sign-in. No login was submitted. Verify the intended
+browser role and authorized journal separately. Cloud CPU series advanced for Apprise API,
+sidecar and Mailrise at 00:43:30 and 00:44 UTC December 26. The last
+00:44:30 bucket was incomplete. Two later native samples 22 seconds apart
+showed the same three running processes with positive CPU deltas. This
+supports coverage, not rate equality across different windows. Fifteen
+local tests passed for TLS, release, agent, workloads, access, peers and
+resolver coverage. Keep training and patch activation open.
+
+## December 25 Cloud check
+
+Cloud returned five reachable ARM64 agents at 2.13.1 and no raised
+critical or warning alerts in the fleet room. This snapshot leaves
+browser authorization, collector gaps and the next patch review open.
+
+## December 25 Parent rotation
+
+W-015. Aaron approved one attended Parent-only stop, rotation and start.
+Exclude the previous shared key from recovery. Keep Child services and
+the W-008B observer, alert route and time service untouched. The existing
+receiver test covers two connections and returns to the prior files.
+Use disposable pairs to check atomic directory exchange and retention
+under a private parent, rejection without partial publication, and the
+four distinct peer requirement. Stop at that boundary. Verify actual
+trust files, both ports, service identity, stream return and fresh Cloud
+metrics on the enrolled fleet. Hold on uncertainty. Return results to
+[Foundation W-010](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/WORK.md).
+
+Five local tests passed. Both proxies verified the original Parent.
+The replacement passed against each installed Child root file. The
+review bound receiver configuration, source, old and new identities
+and staged file digests. Parent admission checked the live boot and
+all four connections. The old pair moved to protected storage as a
+unit. Netdata started at 21:57:39 CST with the new pair. No Child
+restart, key restore, second start or replay authorized.
+
+The operation returned failure at 120 seconds with two connections.
+This bound came from the two-peer receiver check. It did not establish
+a fleet recovery objective. Keep the failed result separate from later
+service observations. Parent logs recorded standby at 65 seconds,
+Pi 4 at 77 seconds and preferred at 122 seconds. Pi 3 recorded a
+failed TLS attempt during shutdown. Its independent trust probe passed
+against the running replacement. Both incident timers stayed active.
+
+At 22:00:31 CST Pi 3 returned at 172 seconds. All four native sessions
+had new sockets, unchanged Child invocations, boot identities and CA
+files. The Parent retained boot, receiver configuration and Apache,
+Webmin and Apprise sidecar invocations. The new service stayed active
+with zero automatic restarts. The previous pair remains under a root-only
+directory as evidence. No service reverted. No partial state occurred.
+
+Both proxies verified the replacement on 19998 and 19999 and the
+protected endpoints rejected unauthenticated access. Both LAN dashboard
+families returned trusted 200. Cloud showed exactly the five expected
+reachable nodes and five fresh CPU series through 22:01:07 CST.
+This proves service return, not complete historical backfill. The new
+expiry is July 5, 2027 at 18:59:59 CDT. Aaron monitors expiry independently.
+Do not treat the old two-peer timeout as a service failure diagnosis.
+Before reuse review the expected peer addresses and distinguish the
+first check from continuing observation. The failed invocation is consumed.
+
+W-008B advanced from 415 to 427 reports without alarms or hold. Both
+supervision timers stayed active. Each proxy obtained trusted Apprise
+status 200. No alert was sent. Monitoring retains the private nd-prefixed
+receipts in fleet-advance-sEIFpdCv through coordinated retirement review.

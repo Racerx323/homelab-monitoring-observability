@@ -185,6 +185,27 @@ Confirm the actual served chain and trust from both proxies and each Child
 during authorized acceptance. Compare the served leaf to the approved digest
 on both ports. Verify the browser path through Caddy separately.
 
+### Attended rotation on the existing Parent
+
+Use [the rotation controller](../parent_rotation.py) for the reviewed
+four-Child topology. Keep the service active during `preview`. Verify
+each Child CA, both proxy paths and the live receiver configuration.
+Review the issuance, controller sources and preview record independently
+before binding the operation. Use fresh private receipt directories.
+
+Run `activate` once under the scoped Parent approval. The controller
+stages a verified pair, stops only Netdata, exchanges complete directories
+and starts the Parent. Keep the previous pair protected. Never restore
+exposed material. On interruption or mismatch inspect the actual files,
+boot, unit, Child connections and logs. Do not repeat activation.
+
+The two-minute stream check can fail while Children are reconnecting.
+Preserve the result and continue read-only observation. Once all four
+return, use `verify` to check live identity from every Child and both
+proxy paths. Compare boot IDs, service invocations, sockets and CA files
+with admission. Verify Cloud samples, dashboard TLS, co-resident services
+and expiry coverage independently. See [observed recovery](../../changes/2026-12-14-netdata/RESULT.md#december-25-parent-rotation).
+
 ## Admission and package review
 
 1. Obtain scoped inspection authority. Verify known SSH keys, hostname, release,
